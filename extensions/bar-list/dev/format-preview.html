@@ -4,14 +4,14 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.8.0" />
+  <meta name="ext-version" content="1.9.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Bar List Plus (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.8.0" />
+  <link rel="stylesheet" href="./format.css?v=1.9.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./member-colors.js?v=1.8.0"></script>
-  <script src="./kpi-formula.js?v=1.8.0"></script>
-  <script src="./format.js?v=1.8.0" defer></script>
+  <script src="./member-colors.js?v=1.9.0"></script>
+  <script src="./kpi-formula.js?v=1.9.0"></script>
+  <script src="./format.js?v=1.9.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -52,7 +52,10 @@
                 <select name="donutHole"><option value="thin">Thin</option><option value="normal">Normal</option><option value="thick">Thick</option><option value="pie">No hole (pie)</option></select>
               </label>
               <label class="fx-field">Names and values
-                <select name="donutLegend"><option value="auto">Automatic (right or under)</option><option value="right">On the right</option><option value="bottom">Under the donut</option><option value="none">Only on hover</option></select>
+                <select name="donutLegend"><option value="auto">Automatic (right or under)</option><option value="right">On the right</option><option value="bottom">Under the donut</option><option value="lines">Next to each slice</option><option value="none">Only on hover</option></select>
+              </label>
+              <label class="fx-field" id="donutLineField">Joined by
+                <select name="donutLine"><option value="line">A line</option><option value="arrow">An arrow</option></select>
               </label>
             </div>
             <label class="fx-check"><input type="checkbox" name="donutCenter" /> Total in the middle <small>(or the part you point at)</small></label>

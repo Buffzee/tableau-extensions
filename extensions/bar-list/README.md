@@ -52,6 +52,7 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.9.0**: donut: *Next to each slice* (Chart → Names and values) puts each name beside its slice, joined by a line or an arrow. Names in the list beside the donut break only between words; when the list is narrow, the value goes under the name.
 - **1.8.0**: ⬇ next to the title (Look → Download button): the rows behind the bars as a file. Needs [Raw Data Export](../raw-data/).
 - **1.7.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.6.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.

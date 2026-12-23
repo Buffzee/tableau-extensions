@@ -9,7 +9,7 @@
  * Modified copy of Bar List 1.4.0 by Munshi Muntasir Islam
  * (https://github.com/munshi4533/tableau-extensions).
  */
-/* global d3, tableau, ExtMenu, KpiFormula, MemberColors, InfoText, RawButton */
+/* global d3, tableau, ExtMenu, KpiFormula, MemberColors, InfoText, RawButton, DonutLabels */
 'use strict';
 
 (function () {
@@ -17,7 +17,8 @@
   const DEFAULTS = {
     chart: 'bars', // bars | donut (parts of a total; an average or a ratio stays as bars)
     donutHole: 'normal', // thin | normal | thick (ring) | pie (no hole)
-    donutLegend: 'auto', // auto | right | bottom | none
+    donutLegend: 'auto', // auto | right | bottom | lines (next to each slice, joined to it) | none
+    donutLine: 'line', // line | arrow (with donutLegend: lines)
     showLegend: true, // the color names: above the bars (Breakdown) or beside the donut
     donutCenter: true, // the total (or the part pointed at) in the middle
     info: '', infoColor: '#6b6a66', infoFill: false, // text behind the ⓘ next to the title ('' = no ⓘ)
@@ -525,30 +526,63 @@
   function drawDonut (box, k, total, fmt, share, label) {
     const rows = lastRows; const W = box.clientWidth; const H = box.clientHeight;
     box.style.justifyContent = '';
+    const labS = +cfg.labelSize || 11; const valS = +cfg.valueSize || 11; const labF = `400 ${labS}px ${ExtFonts.css()}`; const valF = `${cfg.valueWeight || 400} ${valS}px ${ExtFonts.css()}`;
+    const textW = (t, f) => { ctx.font = f; return ctx.measureText(t).width; };
+    const bind = (n) => String(n).trim().replace(/^(\S{1,3}) +/, '$1\u00a0'); // "3. Rejected": the number stays with its word
     const where = !cfg.showLegend ? 'none' : cfg.donutLegend === 'auto' ? (W >= H * 1.2 ? 'right' : 'bottom') : cfg.donutLegend;
     rows.forEach((r) => { r.color = r.others ? '#a5a49e' : catColor.get(r.name); });
     const wrap = document.createElement('div'); wrap.className = `bl-donut ${where}`;
-    wrap.innerHTML = '<div class="bl-ring"></div>' + (where === 'none' ? '' : '<div class="bl-keys"></div>');
+    wrap.innerHTML = '<div class="bl-ring"></div>' + (where === 'none' || where === 'lines' ? '' : '<div class="bl-keys"></div>');
     box.appendChild(wrap);
     const keys = wrap.querySelector('.bl-keys');
     if (keys) {
       const cut = cfg.longNames === 'cut' ? ' cut' : '';
-      keys.innerHTML = rows.map((r, i) => `<div class="bl-key${cut}${r.others || r.isNull ? ' is-soft' : ''}" data-i="${i}" data-path="${esc(r.path)}"><i style="background:${r.color}"></i><span class="bl-kname" title="${esc(r.name)}">${esc(r.name)}</span><b>${esc(label(r))}</b></div>`).join('');
-      if (where === 'right') keys.style.maxWidth = Math.max(90, W - Math.min(H, W * 0.5) - 18) + 'px';
-      else keys.style.maxHeight = Math.max(20, H * 0.5) + 'px';
+      keys.innerHTML = rows.map((r, i) => `<div class="bl-key${cut}${r.others || r.isNull ? ' is-soft' : ''}" data-i="${i}" data-path="${esc(r.path)}"><i style="background:${r.color}"></i><span class="bl-kname" title="${esc(r.name)}">${esc(bind(r.name))}</span><b>${esc(label(r))}</b></div>`).join('');
+      // the names break only between words. Tried in turn: beside the value, the value under the name, a wider list with a smaller donut
+      const lim = where === 'right' ? H : H * 0.5; const base = where === 'right' ? Math.max(90, W - Math.min(H, W * 0.5) - 18) : W; const most = where === 'right' ? Math.max(base, W - 18 - Math.max(60, Math.min(H, W) * 0.45)) : W;
+      const names = rows.map((r) => bind(r.name)); const val = Math.max(...rows.map((r) => textW(label(r), valF))); const word = Math.max(...names.map((n) => Math.max(...(cut ? [n] : n.split(' ')).map((t) => textW(t, labF))))); const full = Math.max(...names.map((n) => textW(n, labF)));
+      const tryIt = (room, stack) => { keys.style.maxWidth = Math.floor(room) + 'px'; keys.classList.toggle('stack', stack); return word + (stack ? 0 : val + 16) + 30 <= room && keys.scrollHeight <= lim + 1; };
+      if (!tryIt(base, false) && !tryIt(base, true) && !tryIt(Math.min(most, word + val + 48), false) && !tryIt(Math.min(most, full + val + 48), false) && (tryIt(base, true) || keys.scrollHeight > lim + 1)) tryIt(most, false);
+      if (where === 'bottom') keys.style.maxHeight = Math.max(20, H * 0.5) + 'px';
     }
     const ring = wrap.querySelector('.bl-ring');
-    const size = Math.max(40, Math.floor(where === 'right' ? Math.min(H, W - keys.offsetWidth - 18) : where === 'bottom' ? Math.min(W, H - keys.offsetHeight - 8) : Math.min(W, H)));
+    const parts = rows.map((r, i) => ({ r, i })).filter((x) => x.r.v > 0); const slices = d3.pie().sort(null).value((x) => x.r.v)(parts);
+    const beside = where === 'lines' ? labelsBeside() : null;
+    const size = beside ? Math.round(beside.R * 2 + 4) : Math.max(40, Math.floor(where === 'right' ? Math.min(H, W - keys.offsetWidth - 18) : where === 'bottom' ? Math.min(W, H - keys.offsetHeight - 8) : Math.min(W, H)));
     const R = size / 2 - 2; const inner = R * ({ thin: 0.8, normal: 0.66, thick: 0.5, pie: 0 }[cfg.donutHole] ?? 0.66);
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', `${-size / 2} ${-size / 2} ${size} ${size}`);
     ring.style.width = ring.style.height = size + 'px'; ring.appendChild(svg);
-    const parts = rows.map((r, i) => ({ r, i })).filter((x) => x.r.v > 0);
     const gap = parts.length > 1 ? Math.min(0.02, 2 / R) : 0;
     const arc = d3.arc().innerRadius(inner).outerRadius(R).cornerRadius(Math.min(3, (R - inner) / 4)).padAngle(gap);
-    d3.pie().sort(null).value((x) => x.r.v)(parts).forEach((a) => {
+    slices.forEach((a) => {
       const p = document.createElementNS(NS, 'path'); p.setAttribute('d', arc(a)); p.setAttribute('fill', a.data.r.color);
       p.setAttribute('class', 'bl-slice'); p.dataset.i = a.data.i; p.dataset.path = a.data.r.path; svg.appendChild(p);
     });
+    if (beside) drawBeside(beside);
+    // the labels next to the slices: ways to write each one, from the best to read to the smallest; donut-labels.js picks
+    function labelsBeside () {
+      const lh = 1.25; const cutTo = (t, w) => { if (textW(t, labF) <= w) return t; let s = t; while (s.length > 1 && textW(s + '…', labF) > w) s = s.slice(0, -1); return s.trim() + '…'; };
+      const items = slices.map((a) => {
+        const r = a.data.r; const v = label(r); const vw = v ? textW(v, valF) : 0; const most = Math.max(60, W * 0.36);
+        const form = (names, values, cost) => { const n = names.map((t) => cutTo(t, most)); return { names: n, values, cost: cost + (n.some((t, i) => t !== names[i]) ? 0.25 : 0), w: Math.ceil(Math.max(...n.map((t) => textW(t, labF)), ...values.map((t) => textW(t, valF)))) + 2, h: Math.ceil((n.length * labS + values.length * valS) * lh) }; };
+        const words = bind(r.name).split(/ +/); const full = textW(words.join(' '), labF); const least = Math.max(vw, ...words.map((t) => textW(t, labF))); const wide = full <= Math.min(most, least * 1.3) ? full : Math.min(most, least); const lines = [];
+        words.forEach((t) => { const l = lines[lines.length - 1]; if (l !== undefined && textW(l + ' ' + t, labF) <= wide) lines[lines.length - 1] = l + ' ' + t; else lines.push(t); });
+        const short = cfg.longNames === 'cut' || lines.length > 3 ? [r.name] : lines; const name = cutTo(r.name, most); const vals = v ? [v] : [];
+        const one = { names: [name], values: vals, inline: true, cost: 0.12, w: Math.ceil(textW(name, labF) + (v ? 7 + vw : 0)) + 2, h: Math.ceil(Math.max(labS, valS) * lh) };
+        return { r, i: a.data.i, a: (a.startAngle + a.endAngle) / 2, v: r.v, forms: [form([r.name], vals, 0), form(short, vals, 0.03), form(short, v.includes(' | ') ? v.split(' | ') : vals, 0.15), one] };
+      });
+      return { items, ...DonutLabels.place({ W: W - 4, H: H - 2, corner: $('header').matches('.raw-alone.over:not([hidden])') ? 26 : 0, items, arrow: cfg.donutLine === 'arrow' }) };
+    }
+    function drawBeside ({ items, labels }) {
+      const lines = document.createElementNS(NS, 'svg'); lines.setAttribute('class', 'bl-lines'); lines.setAttribute('width', W); lines.setAttribute('height', H); lines.setAttribute('viewBox', `${-W / 2} ${-H / 2} ${W} ${H}`); wrap.appendChild(lines);
+      labels.forEach((l) => {
+        const it = items[l.n]; const f = it.forms[l.form]; const g = document.createElementNS(NS, 'g'); g.dataset.i = it.i; g.dataset.path = it.r.path; g.setAttribute('class', 'bl-line');
+        g.style.color = it.r.color; g.innerHTML = `<path d="${l.path}"/>${cfg.donutLine === 'arrow' ? `<path class="tip" d="M0 1.5 L-3.5 -5.5 L3.5 -5.5 Z" transform="translate(${l.tip.x.toFixed(1)} ${l.tip.y.toFixed(1)}) rotate(${l.tip.deg.toFixed(1)})"/>` : ''}`; lines.appendChild(g);
+        const el = document.createElement('div'); el.className = `bl-key beside${f.inline ? ' inline' : ''}${l.side < 0 ? ' left' : ''}${it.r.others || it.r.isNull ? ' is-soft' : ''}`; el.dataset.i = it.i; el.dataset.path = it.r.path;
+        el.innerHTML = `<span class="bl-kname" dir="auto" title="${esc(it.r.name)}">${f.names.map(esc).join('<br>')}</span>${f.values.length ? `<b>${f.values.map(esc).join('<br>')}</b>` : ''}`;
+        el.style.width = l.w + 'px'; el.style.left = (W / 2 + (l.side < 0 ? l.x - l.w : l.x)).toFixed(1) + 'px'; el.style.top = (H / 2 + l.y - l.h / 2).toFixed(1) + 'px'; wrap.appendChild(el);
+      });
+    }
     // the middle: the total, or the part pointed at / selected
     let mid = null;
     if (cfg.donutCenter && inner > 26) { mid = document.createElement('div'); mid.className = 'bl-mid'; mid.style.width = Math.floor(inner * 1.72) + 'px'; ring.appendChild(mid); }
@@ -783,7 +817,7 @@
       if (![...selected].some((p) => vis.has(p) || [...vis].some((v) => v.startsWith(p + SEP) || p.startsWith(v + SEP)))) selected = null;
     }
     if (donutCenter) donutCenter();
-    document.querySelectorAll('.bl-row, .bl-slice, .bl-key').forEach((x) => x.classList.toggle('dim', !!selected && !isPicked(x.dataset.path)));
+    document.querySelectorAll('.bl-row, .bl-slice, .bl-key, .bl-line').forEach((x) => x.classList.toggle('dim', !!selected && !isPicked(x.dataset.path)));
     document.body.classList.toggle('has-selection', !!selected);
   }
 

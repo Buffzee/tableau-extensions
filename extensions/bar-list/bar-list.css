@@ -116,11 +116,21 @@ body.has-selection .bl-row:not(.dim) .bl-lab, body.has-selection .bl-row:not(.di
 .bl-key { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 3px 5px; border-radius: 5px; cursor: pointer; font-size: var(--label-size); color: var(--label-color); }
 .bl-key i { width: 10px; height: 10px; border-radius: 3px; }
 .bl-key b { font-size: var(--value-size); font-weight: var(--value-weight); color: var(--value-color); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
-.bl-kname { line-height: 1.25; overflow-wrap: anywhere; }
+.bl-kname { line-height: 1.25; overflow: hidden; text-overflow: ellipsis; } /* a new line only between words */
+.bl-keys.stack .bl-key { grid-template-columns: 10px minmax(0, 1fr); } .bl-keys.stack .bl-key i { grid-row: 1 / span 2; align-self: start; margin-top: .15em; } .bl-keys.stack .bl-key b { grid-column: 2; padding-left: 0; }
 .bl-key.cut .bl-kname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bl-key.is-soft .bl-kname { color: var(--ink-3); font-style: italic; }
 .bl-donut.hot .bl-slice:not(.on) { opacity: .45; }
 .bl-key.on { background: rgba(11,11,11,.05); }
+/* labels next to the slices, joined to them by a line or an arrow */
+.bl-donut.lines { position: relative; }
+.bl-lines { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.bl-line path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; } .bl-line .tip { fill: currentColor; stroke: none; } .bl-line { transition: opacity .12s; }
+.bl-key.beside { position: absolute; display: block; padding: 0; line-height: 1.25; white-space: nowrap; } .bl-key.beside.left { text-align: right; }
+.bl-key.beside .bl-kname { display: block; overflow: visible; } .bl-key.beside b { display: block; padding: 0; line-height: 1.25; }
+.bl-key.beside.inline { display: flex; gap: 7px; } .bl-key.beside.inline.left { justify-content: flex-end; }
+.bl-donut.hot .bl-line:not(.on) { opacity: .35; } .bl-line.dim { filter: grayscale(1); opacity: .3; }
+.bl-key.beside.on { background: none; } .bl-donut.hot .bl-key.beside:not(.on) { opacity: .5; }
 .bl-slice.dim { filter: grayscale(1); opacity: .3; }
 .bl-key.dim { opacity: .45; }
 .bl-key.dim i { filter: grayscale(1); }
