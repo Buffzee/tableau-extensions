@@ -9,7 +9,7 @@
  * Modified copy of Bar List 1.4.0 by Munshi Muntasir Islam
  * (https://github.com/munshi4533/tableau-extensions).
  */
-/* global d3, tableau, ExtMenu, KpiFormula, MemberColors, InfoText */
+/* global d3, tableau, ExtMenu, KpiFormula, MemberColors, InfoText, RawButton */
 'use strict';
 
 (function () {
@@ -21,6 +21,7 @@
     showLegend: true, // the color names: above the bars (Breakdown) or beside the donut
     donutCenter: true, // the total (or the part pointed at) in the middle
     info: '', infoColor: '#6b6a66', infoFill: false, // text behind the ⓘ next to the title ('' = no ⓘ)
+    rawBtn: false, rawSet: '', rawParam: 'Download Request', // ⬇ next to the title: asks the Raw Data Export sheet for the rows
     memberColors: {}, // member name -> '#rrggbb' (first level and Breakdown)
     memberOrder: [], breakOrder: [], // names in the order set by hand
     memberNotes: {}, // member name -> a line for its tooltip
@@ -71,7 +72,7 @@
   // ================================================================ init + data
   async function init () {
     try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e)); return; }
-    worksheet = tableau.extensions.worksheetContent.worksheet;
+    worksheet = tableau.extensions.worksheetContent.worksheet; RawButton.setup(worksheet, () => cfg);
     loadSettings(); ExtFonts.use(cfg.fontFamily);
     if (!model) document.body.classList.add('is-first-load');
     worksheet.addEventListener(tableau.TableauEventType.SummaryDataChanged, refresh);
@@ -155,7 +156,7 @@
   async function watchParameters () {
     try {
       const list = await worksheet.getParametersAsync(); params = list;
-      list.forEach((p) => p.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { try { params = await worksheet.getParametersAsync(); } catch (e) { /* keep */ } refresh(); setTimeout(refresh, 800); }));
+      list.filter((p) => !RawButton.isRequest(p.name)).forEach((p) => p.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { try { params = await worksheet.getParametersAsync(); } catch (e) { /* keep */ } refresh(); setTimeout(refresh, 800); }));
     } catch (e) { /* parameters not available */ }
   }
   // the subtitle: the text as typed, a {Parameter Name} replaced by its value
@@ -577,9 +578,9 @@
       sw.innerHTML = list.map((x) => `<button type="button" data-k="${esc(x.id)}" class="${x.id === k.id ? 'on' : ''}">${esc(kpiName(x))}</button>`).join('');
       sw.onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; viewerKpi = b.dataset.k; render(); };
     }
-    const title = cfg.title || model.catName; const info = InfoText.icon(title, cfg.info);
-    $('title').innerHTML = (cfg.showTitle ? `<span class="bl-ttext">${esc(title)}</span>` : '') + info;
-    InfoText.wire($('title'), title, cfg.info);
+    const title = cfg.title || model.catName; const info = InfoText.icon(title, cfg.info); const raw = RawButton.icon(cfg.rawSet || title, title);
+    $('title').innerHTML = (cfg.showTitle ? `<span class="bl-ttext">${esc(title)}</span>` : '') + info + raw;
+    InfoText.wire($('title'), title, cfg.info); RawButton.wire($('title'), cfg.rawSet || title);
     const st = $('subtitle'); const sub = subtitleText();
     st.textContent = sub; st.hidden = !sub;
     // drill-down: Expand all / Collapse all
@@ -592,7 +593,8 @@
     }
     $('header').classList.toggle('center', cfg.titleAlign === 'center' && !showSw && !showTree);
     $('subtitle').classList.toggle('center', $('header').classList.contains('center') || (cfg.titleAlign === 'center' && !cfg.showTitle)); // lined up with the title
-    $('header').hidden = !showSw && !cfg.showTitle && !showTree && !info;
+    $('header').classList.toggle('raw-alone', !!raw && !cfg.showTitle && !info && !showSw && !showTree); $('header').classList.toggle('over', cfg.chart === 'donut');
+    $('header').hidden = !showSw && !cfg.showTitle && !showTree && !info && !raw;
   }
   function renderLegend (donut) {
     const lg = $('legend');

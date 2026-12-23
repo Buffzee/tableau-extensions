@@ -125,3 +125,7 @@ body.has-selection .bl-row:not(.dim) .bl-lab, body.has-selection .bl-row:not(.di
 .bl-key.dim { opacity: .45; }
 .bl-key.dim i { filter: grayscale(1); }
 body.has-selection .bl-key:not(.dim) { font-weight: 700; } body.has-selection .bl-key:not(.dim) b { font-weight: 700; }
+.bl-title:has(.ext-raw) { overflow: visible; min-width: 0; }
+/* the title is off: ⬇ alone at the end of a low line; over the corner of a donut */
+.bl-header.raw-alone .bl-title { flex: 1; justify-content: flex-end; }
+.bl-header.raw-alone.over { position: absolute; top: 6px; right: 6px; z-index: 5; }

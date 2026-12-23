@@ -33,7 +33,7 @@ Needs Tableau 2024.2 or later.
 | Chart | First view, day / week / month, buttons, last N days, first day of the week, incomplete last day, KPI name, whether it adds up, shapes and axes |
 | Members | Color and order of each member |
 | Highlights | Dated events, highest value, 7-day average, values on the columns, weekend, tooltip arrows |
-| Look | Title, Info text (ⓘ), legend, colors, tooltip, fonts, background |
+| Look | Title, Info text (ⓘ), download button (⬇), legend, colors, tooltip, fonts, background |
 | Presets | Ready-made looks, and a style code to copy a look to another sheet |
 
 ## How it works
@@ -54,6 +54,7 @@ Data loading, selection and the shared code come from [tableau-extensions](https
 
 ## Version history
 
+- **1.3.0**: ⬇ next to the title (Look → Download button): the rows of the days on show as a file. Needs [Raw Data Export](../raw-data/).
 - **1.2.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.1.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.0.0**: First version.

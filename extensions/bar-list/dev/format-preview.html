@@ -4,14 +4,14 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.7.0" />
+  <meta name="ext-version" content="1.8.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Bar List Plus (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.7.0" />
+  <link rel="stylesheet" href="./format.css?v=1.8.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./member-colors.js?v=1.7.0"></script>
-  <script src="./kpi-formula.js?v=1.7.0"></script>
-  <script src="./format.js?v=1.7.0" defer></script>
+  <script src="./member-colors.js?v=1.8.0"></script>
+  <script src="./kpi-formula.js?v=1.8.0"></script>
+  <script src="./format.js?v=1.8.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -199,6 +199,15 @@
           </div>
           <label class="fx-field">Subtitle <textarea name="subtitle" rows="2" placeholder="A line about the data, e.g. Orders by city, {Date Duration}"></textarea></label>
           <p class="fx-hint">Shown under the title (also when the title is hidden). A new line starts a new line; <b>{Parameter Name}</b> shows the parameter's current value.</p>
+        </section>
+        <section>
+          <h2>Download button</h2>
+          <label class="fx-check"><input type="checkbox" name="rawBtn" /> Show ⬇ next to the title <small>(in the corner when the title is off)</small></label>
+          <div data-raw>
+            <label class="fx-field">Set <small>(as in the filter calculation; empty = the title)</small><input type="text" name="rawSet" maxlength="60" dir="auto" /></label>
+            <label class="fx-field">Parameter <input type="text" name="rawParam" maxlength="60" /></label>
+            <p class="fx-hint">Gives the rows behind the chart as a file. Needs a sheet with <b>Raw Data Export</b> on the same dashboard; its guide lists the parameter and the filter calculation.</p>
+          </div>
         </section>
         <section>
           <h2>Text</h2>

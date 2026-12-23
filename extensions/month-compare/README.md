@@ -43,7 +43,7 @@ A month without any rows on the sheet is treated as missing, not as zeros.
 |---|---|
 | KPI | Name, number or percent, which months the average uses, Daily / Running total, data start, today, numbers above the chart, months in the tooltip |
 | Lines | Show, color, style and width of each line, smoothing, shade, dots, axis, legend |
-| Look | Title and its icon, Info text (ⓘ), colors, tooltip, fonts, sizes, background |
+| Look | Title and its icon, Info text (ⓘ), download button (⬇), colors, tooltip, fonts, sizes, background |
 
 - **Percentages:** values as 42.5%, changes in percentage points. Best with the numerator on KPI and the denominator on Divide by.
 - **Unique counts** (`COUNTD`) are shown per day only, because they don't add up.
@@ -57,6 +57,7 @@ Modified copy of [Month Compare](https://github.com/munshi4533/tableau-extension
 
 ## Version history
 
+- **1.9.0**: ⬇ next to the title (Look → Download button): the rows behind the lines as a file. Needs [Raw Data Export](../raw-data/).
 - **1.8.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.7.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.6.0**: *Info text* (Look): an ⓘ next to the title explains the chart on hover.

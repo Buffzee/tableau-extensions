@@ -1,0 +1,18 @@
+/* Raw Data Export */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: transparent; color: #1f2a44; font-family: var(--font, Arial, sans-serif); }
+.rd-root { position: fixed; inset: 0; display: grid; align-items: center; padding: 2px; font-size: var(--f, 14px); }
+.rd-box { position: relative; display: flex; align-items: center; justify-content: center; gap: .55em; min-width: 0; width: 100%; height: 100%; max-height: 52px; padding: 0 .9em; overflow: hidden; font: inherit; font-weight: 600; line-height: 1.2; text-align: left; border: 1px solid transparent; border-radius: var(--r, 10px); }
+button.rd-box { cursor: pointer; } button.rd-box:focus-visible, .rd-x:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.rd-box svg { flex: none; width: 1.25em; height: 1.25em; }
+
+.rd-go span, .rd-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-go { background: var(--accent); color: var(--on-accent); } .rd-go:hover { filter: brightness(.94); }
+.look-outline .rd-go { background: #fff; color: var(--accent); border-color: var(--accent); }
+.rd-busy, .rd-done, .rd-bad, .rd-hint { justify-content: flex-start; background: #fff; border-color: #dfe2ea; }
+.rd-busy i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 4%); background: var(--accent); opacity: .16; transition: width .25s; }
+.rd-text { position: relative; flex: 1; min-width: 0; } .rd-text b, .rd-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rd-text b { font-weight: 700; } .rd-text span { font-size: .84em; font-weight: 400; color: #667085; }
+.rd-done svg { color: #17803d; } .rd-done.is-off svg { color: #b26a00; } .rd-bad svg { color: #c62f2f; } .rd-done { cursor: pointer; }
+.rd-hint { border-style: dashed; color: #667085; font-weight: 400; background: transparent; }
+.rd-x { position: relative; flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; padding: 0; border: 0; border-radius: 50%; background: none; color: #667085; cursor: pointer; } .rd-x:hover { background: #eef0f4; } .rd-x svg { width: 1.1em; height: 1.1em; }
+.is-low .rd-text span { display: none; }

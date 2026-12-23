@@ -157,3 +157,6 @@ section[hidden] { display: none; }
 .look .outline::before { border-color: var(--c); }
 .look .glass::before { border-color: rgba(255,255,255,.95); border-radius: 7px; background: rgba(255,255,255,.5); box-shadow: 0 1px 5px rgba(20,27,45,.12); }
 .look .plain::before { display: none; }
+
+/* the settings of the ⬇ show only while it is on */
+section:has([name="rawBtn"]:not(:checked)) [data-raw] { display: none; }

@@ -149,3 +149,6 @@ section[hidden] { display: none; }
 
 .fx-field textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; padding: 6px 9px; border: 1px solid var(--field); border-radius: 8px; resize: vertical; }
 .fx-field small { font-weight: 400; color: var(--ink-3); }
+
+/* the settings of the ⬇ show only while it is on */
+section:has([name="rawBtn"]:not(:checked)) [data-raw] { display: none; }

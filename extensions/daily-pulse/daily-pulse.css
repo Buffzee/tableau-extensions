@@ -90,3 +90,7 @@ body.is-updating .ext-updating { display: inline-flex; }
 .ext-updating i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #d9d8d2; border-top-color: var(--accent); animation: ext-spin .8s linear infinite; }
 @keyframes ext-spin { to { transform: rotate(360deg); } }
 body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; display: grid; place-items: center; color: #7d828d; pointer-events: none; }
+
+/* the title is off and there are no buttons: ⬇ alone in the corner, without a line of its own */
+.dp-top.raw-alone { position: absolute; top: 5px; right: 6px; z-index: 5; }
+.no-buttons .dp-controls:has(.ext-raw) { display: flex; } .no-buttons .dp-controls:has(.ext-raw) > :not(.ext-raw) { display: none; }

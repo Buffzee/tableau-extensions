@@ -33,7 +33,7 @@ Needs Tableau 2024.2 or later.
 | KPIs | Name, number format and % of total of each measure, calculated KPIs, which one shows first |
 | Chart | Bars or donut, sort, Top N and Others, drill-down, labels, bar shape, track, color mode |
 | Members | Color, order and tooltip note of each member of Category, color and order of each member of Breakdown |
-| Look | Title, Info text (ⓘ), subtitle with `{Parameter Name}`, font, text sizes and colors, background |
+| Look | Title, Info text (ⓘ), download button (⬇), subtitle with `{Parameter Name}`, font, text sizes and colors, background |
 | Presets | Save a look, make it the default on this computer, or copy it to another sheet as a style code |
 
 ## How it works
@@ -52,6 +52,7 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.8.0**: ⬇ next to the title (Look → Download button): the rows behind the bars as a file. Needs [Raw Data Export](../raw-data/).
 - **1.7.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.6.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.5.1**: *Chart → Legend* hides or shows the color names, for bars with a Breakdown and for the donut.

@@ -13,7 +13,7 @@
  * Loading, selection and number formats follow Month Compare by Munshi Muntasir Islam
  * (https://github.com/munshi4533/tableau-extensions).
  */
-/* global tableau, ExtMenu, InfoText, MemberColors, StdKit */
+/* global tableau, ExtMenu, InfoText, RawButton, MemberColors, StdKit */
 'use strict';
 
 (function () {
@@ -21,6 +21,7 @@
   const MON = StdKit.MON; const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DEFAULTS = {
     title: '', showTitle: true, showSubtitle: true, titleIcon: true, info: '', infoColor: '#6b6a66', infoFill: false, kpiName: '',
+    rawBtn: false, rawSet: '', rawParam: 'Download Request', // ⬇ next to the title: asks the Raw Data Export sheet for the rows
     chart: 'lines', // lines | stack | lanes | share
     btnChart: true, // the view buttons on the chart
     grain: 'auto', // auto | day | week | month
@@ -52,7 +53,7 @@
   // ================================================================ init + data (same loading as the other extensions)
   async function init () {
     try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e)); return; }
-    worksheet = tableau.extensions.worksheetContent.worksheet;
+    worksheet = tableau.extensions.worksheetContent.worksheet; RawButton.setup(worksheet, () => cfg);
     loadSettings(); ExtFonts.use(cfg.fontFamily);
     try { view = JSON.parse(sessionStorage.getItem(viewKey()) || '{}') || {}; } catch (e) { view = {}; }
     document.body.classList.add('is-first-load');
@@ -336,11 +337,15 @@
     for (const s of steps) { if (box.clientHeight >= 110) return; c.add(s); }
   }
   const nameOfId = (id) => { const m = model.members.find((x) => x.id === id); return m ? m.name : ''; };
+  // ⬇ stands next to the title, and after the buttons when the title is off
+  const rawSet = () => cfg.rawSet || cfg.title || kpiName();
+  const shownDays = () => ({ from: tOf(F.R.a), to: tOf(F.R.b), number: model.adds ? model.members.reduce((s, m) => s + sum(m, F.R.a, F.R.b), 0) : null });
   function header () {
     const name = cfg.title || kpiName(); const T = $('title'); InfoText.hide();
     const icon = cfg.titleIcon ? '<i class="dp-icon"><svg viewBox="0 0 16 16"><path d="M1.5 9h2.6l1.7-5 2.9 8.5 2-5.2.9 1.7h2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' : '';
     T.innerHTML = cfg.showTitle && name ? `${icon}<span dir="auto">${esc(name)}</span>${InfoText.icon(name, cfg.info)}` : '';
     InfoText.wire(T, name, cfg.info);
+    if (F && cfg.showTitle) T.insertAdjacentHTML('beforeend', RawButton.icon(rawSet(), name)); RawButton.wire(T, rawSet(), shownDays);
     let sub = '';
     if (cfg.showSubtitle && F) {
       const a = tOf(F.R.a); const b = tOf(F.R.b); const n = F.R.b - F.R.a + 1;
@@ -361,7 +366,8 @@
       if (many && model.adds && !model.neg) list.push(['share', '% share']);
       if (list.length > 1) html += seg('chart', list, F.chart);
     }
-    $('controls').innerHTML = html;
+    const raw = cfg.showTitle ? '' : RawButton.icon(rawSet(), rawSet());
+    $('controls').innerHTML = html + raw; $('controls').parentElement.classList.toggle('raw-alone', !!raw && !html && !cfg.showSubtitle); RawButton.wire($('controls'), rawSet(), shownDays);
   }
   // the names: color, total of the days shown and share. A click shows one member alone
   function legend () {

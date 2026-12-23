@@ -81,3 +81,6 @@ button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 45%, 
 .preset-row { display: flex; gap: 8px; margin: 8px 0; } .preset-row[hidden] { display: none; }
 #presetCode { width: 100%; font: 11px ui-monospace, Menlo, Consolas, monospace; padding: 6px 8px; border: 1px solid var(--field); border-radius: 6px; resize: vertical; }
 #presetMsg.ok { color: #006300; } #presetMsg.err { color: #b02a2a; }
+
+/* the settings of the ⬇ show only while it is on */
+section:has([name="rawBtn"]:not(:checked)) [data-raw] { display: none; }

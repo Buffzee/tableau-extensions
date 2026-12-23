@@ -96,3 +96,6 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 
 /* a day before the data begins */
 .mc-tooltip .mc-nodata { all: unset; font-weight: 400; opacity: .6; }
+
+/* the title is off and there are no buttons: ⬇ alone in the corner, without a line of its own */
+.mc-top.raw-alone { position: absolute; top: 5px; right: 6px; z-index: 5; }

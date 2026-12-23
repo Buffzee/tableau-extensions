@@ -1,7 +1,7 @@
 {
   "name": "Daily Pulse",
   "manifestName": "DailyPulse",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "One KPI per day since the start, split by the members of a dimension: stacked columns, lines, a lane per member or % share. Groups into weeks or months as the data grows, zooms with a drag, and marks events, weekends and the highest day.",
   "entry": "index.html",
   "icon": "icon.png",

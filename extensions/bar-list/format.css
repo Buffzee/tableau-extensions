@@ -155,3 +155,6 @@ section[hidden] { display: none; }
 .mb .hx { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
 .mb .hx.bad { border-color: #b02a2a; color: #b02a2a; }
 .mb .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 3px; }
+
+/* the settings of the ⬇ show only while it is on */
+section:has([name="rawBtn"]:not(:checked)) [data-raw] { display: none; }

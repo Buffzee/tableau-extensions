@@ -181,3 +181,7 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 .kc-card.tight .kc-plist { margin-top: 3px; }
 .kc-card.tight .kc-plist span { display: flex; gap: 4px; }
 .kc-card.tight .kc-plist em { min-width: 0; }
+.kc-head > .ext-raw { margin: -3px -6px -4px auto; }
+.kc-legend + .ext-raw { margin-left: -4px; }
+.kc-card.center .kc-head > .ext-raw { position: absolute; top: 9px; right: 8px; margin: 0; }
+.kc-card.center .kc-head:has(.ext-raw) { padding: 0 20px; }

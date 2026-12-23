@@ -15,7 +15,7 @@
  * Modified copy of Month Compare 1.4.0 by Munshi Muntasir Islam
  * (https://github.com/munshi4533/tableau-extensions).
  */
-/* global tableau, ExtMenu, InfoText */
+/* global tableau, ExtMenu, InfoText, RawButton */
 'use strict';
 
 (function () {
@@ -23,6 +23,7 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const DEFAULTS = {
     info: '', infoColor: '#6b6a66', infoFill: false, // text behind the ⓘ next to the title ('' = no ⓘ)
+    rawBtn: false, rawSet: '', rawParam: 'Download Request', // ⬇ next to the title: asks the Raw Data Export sheet for the rows
     eyebrow: '', title: '', showTitle: true, showSubtitle: true, kpiName: '',
     showAs: 'auto', // auto | number | percent (a % KPI: values as 42.5%, changes in percentage points)
     titleIcon: 'trend', // before the title: trend (a chart icon) | pace (arrow: MTD ahead / behind last month) | none
@@ -56,7 +57,7 @@
   // ================================================================ init + data (same loading as the other extensions)
   async function init () {
     try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e)); return; }
-    worksheet = tableau.extensions.worksheetContent.worksheet;
+    worksheet = tableau.extensions.worksheetContent.worksheet; RawButton.setup(worksheet, () => cfg);
     loadSettings(); ExtFonts.use(cfg.fontFamily);
     try { view = JSON.parse(sessionStorage.getItem(viewKey()) || '{}') || {}; } catch (e) { view = {}; }
     document.body.classList.add('is-first-load');
@@ -366,12 +367,17 @@
     const d = DASH[s.style];
     return `<svg viewBox="0 0 20 8"><line x1="1" x2="19" y1="4" y2="4" stroke="${esc(s.color)}" stroke-width="${Math.min(3, s.width)}" stroke-linecap="round" ${d ? `stroke-dasharray="${s.style === 'dotted' ? '0.5 4' : '5 3'}"` : ''}/></svg>`;
   }
+  // every day the lines on show are made of
+  function shownDays () { const { F, S } = CUR; const k = Math.min(...S.flatMap((s) => s.ks)); return { from: dayT(k, firstDay(k)), to: dayT(F.cur, F.domHi) }; }
   function chrome () {
     const name = kpiName();
     const sub = model && !model.empty && !model.error && cfg.showSubtitle ? ` <small>· ${vMode() === 'cum' ? 'running total' : 'per day'}</small>` : '';
     $('title').innerHTML = cfg.showTitle && (cfg.title || name) ? titleIcon() + `<span>${esc(cfg.title || name)}${sub}</span>` : '';
     InfoText.hide();
     if (InfoText.icon('', cfg.info)) { $('title').insertAdjacentHTML('beforeend', InfoText.icon(cfg.title || name, cfg.info)); InfoText.wire($('title'), cfg.title || name, cfg.info); }
+    // ⬇ stands next to the title, and after the buttons when the title is off
+    const set = cfg.rawSet || cfg.title || name; const raw = CUR && model && !model.empty && !model.error ? RawButton.icon(set, cfg.title || name) : ''; $('controls').parentElement.classList.remove('raw-alone');
+    if (raw && cfg.showTitle) { $('title').insertAdjacentHTML('beforeend', raw); RawButton.wire($('title'), set, shownDays); }
     if (!model || model.empty || model.error) { $('controls').innerHTML = ''; return; }
     let html = '';
     if (cfg.btnCmp && cfg.showL3 && CUR) html += pickHtml(CUR.F);
@@ -380,7 +386,8 @@
       const tip = model.distinctSum ? 'Unique counts do not add up day by day (a customer would be counted once per day), so there is no running total for this KPI.' : 'Percentages do not add up day by day. For a running rate, put the numerator on KPI and the denominator on Divide by.';
       html += `<span class="mc-seg" data-ctl="mode">${[['daily', 'Daily'], ['cum', 'Running total']].map(([v, t]) => `<button type="button" data-v="${v}" class="${v === vMode() ? 'on' : ''}" ${off && v === 'cum' ? `disabled title="${esc(tip)}"` : ''}>${t}</button>`).join('')}</span>`;
     }
-    $('controls').innerHTML = html;
+    if (raw && !cfg.showTitle) { $('controls').parentElement.classList.toggle('raw-alone', !html && !cfg.eyebrow && !InfoText.icon('', cfg.info)); html += raw; }
+    $('controls').innerHTML = html; if (raw && !cfg.showTitle) RawButton.wire($('controls'), set, shownDays);
   }
   // the icon before the title
   const ICON = {
