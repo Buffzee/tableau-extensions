@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Expiry Countdown (preview)</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
+  <script>window.tableau = window.parent.__mockDialogTableau;</script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
+  <script src="./format.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Expiry Countdown</h1>
+      <p>Changes preview live on the sheet.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="days" class="on">Days</button>
+        <button type="button" data-tab="chart">Chart</button>
+        <button type="button" data-tab="look">Look</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="days">
+        <section>
+          <h2>When does a case expire?</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Expires at day <input type="number" name="expiry" min="1" max="60" /></label>
+          </div>
+        </section>
+        <section>
+          <h2>Zones</h2>
+          <div class="it"><div class="it-head"><input type="color" name="okColor" aria-label="Color of the first zone"><input class="grow" type="text" name="okName" dir="auto" maxlength="30" aria-label="Name of the zone"><span class="it-name" style="width:150px">from day 0</span></div></div>
+          <div class="it"><div class="it-head"><input type="color" name="watchColor" aria-label="Color of the second zone"><input class="grow" type="text" name="watchName" dir="auto" maxlength="30" aria-label="Name of the zone"><label class="it-name" style="width:150px;display:flex;gap:6px;align-items:center;white-space:nowrap">from day <input type="number" name="watchFrom" min="0" max="60"></label></div></div>
+          <div class="it"><div class="it-head"><input type="color" name="nearColor" aria-label="Color of the third zone"><input class="grow" type="text" name="nearName" dir="auto" maxlength="30" aria-label="Name of the zone"><label class="it-name" style="width:150px;display:flex;gap:6px;align-items:center;white-space:nowrap">from day <input type="number" name="nearFrom" min="0" max="60"></label></div></div>
+          <div class="it"><div class="it-head"><input type="color" name="lateColor" aria-label="Color of the last zone"><input class="grow" type="text" name="lateName" dir="auto" maxlength="30" aria-label="Name of the zone"><span class="it-name" style="width:150px">after the expiry</span></div></div>
+          <p class="fx-hint">The last zone appears only when a case is past its expiry.</p>
+        </section>
+        <section>
+          <h2>Words</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Short unit <input type="text" name="unit" maxlength="10" /></label>
+            <label class="fx-field">One day is called <input type="text" name="dayName" maxlength="24" /></label>
+            <label class="fx-field">One case is called <input type="text" name="caseName" maxlength="24" /></label>
+            <label class="fx-field">Under the flag <input type="text" name="expiresText" maxlength="24" /></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="chart" hidden>
+        <section>
+          <h2>Show</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Parts <select name="show"><option value="both">The line and the dots</option><option value="lanes">Only the dots</option><option value="line">Only the line</option></select></label>
+            <label class="fx-field">Largest dot <select name="dotSize"><option>10</option><option>12</option><option>14</option><option>16</option><option>18</option><option>22</option><option>26</option></select></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="showCounts" /> Number above the dots of each day</label>
+          <label class="fx-check"><input type="checkbox" name="showZones" /> Names of the zones</label>
+          <label class="fx-check"><input type="checkbox" name="pulse" /> Dots near the expiry pulse softly</label>
+          <label class="fx-check"><input type="checkbox" name="animate" /> Short motion when the sheet opens</label>
+          <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can select a day <small>(for dashboard actions)</small></label>
+        </section>
+        <section id="lineFields">
+          <h2>The line</h2>
+          <label class="fx-field">Title above it <input type="text" name="lineTitle" dir="auto" maxlength="80" /></label>
+          <label class="fx-check"><input type="checkbox" name="lineCard" /> On a white card</label>
+          <div class="fx-grid">
+            <label class="fx-check"><input type="checkbox" name="showAverage" /> Average wait</label>
+            <label class="fx-field">Its word <input type="text" name="averageText" maxlength="20" /></label>
+          </div>
+          <div class="fx-grid">
+            <label class="fx-check"><input type="checkbox" name="showLongest" /> Longest wait</label>
+            <label class="fx-field">Its word <input type="text" name="longestText" maxlength="20" /></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="look" hidden>
+        <section>
+          <h2>Text and background</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Text size <select name="textSize"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option></select></label>
+          </div>
+          <div class="fx-grid">
+            <label class="fx-field">Background <select name="background"><option value="transparent">Transparent</option><option value="white">White</option><option value="custom">Custom color</option></select></label>
+            <label class="fx-color" id="bgColorField">Background <input type="color" name="bgColor" /></label>
+          </div>
+          <label class="fx-field">Line under it <small>(optional)</small><input type="text" name="note" dir="auto" maxlength="240" /></label>
+        </section>
+        <section>
+          <h2>Title</h2>
+          <label class="fx-check"><input type="checkbox" name="showTitle" /> Title</label>
+          <div class="fx-grid">
+            <label class="fx-field">Title <input type="text" name="title" dir="auto" maxlength="80" /></label>
+            <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
+          </div>
+          <label class="fx-field">Info text <small>(optional: shows ⓘ, this text on hover)</small><textarea name="info" rows="2" dir="auto"></textarea></label>
+          <div class="fx-grid">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
+        </section>
+        <section>
+          <h2>Download button</h2>
+          <label class="fx-check"><input type="checkbox" name="rawBtn" /> A button that downloads the rows behind this <small>(needs the Raw Data Export extension on the dashboard)</small></label>
+          <div class="fx-grid" id="rawFields">
+            <label class="fx-field">Name in the workbook's calculation <input type="text" name="rawSet" maxlength="60" /></label>
+            <label class="fx-field">Parameter <input type="text" name="rawParam" maxlength="60" /></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Ready-made looks</h2>
+          <div class="looks" id="looks"></div>
+        </section>
+        <section>
+          <h2>Use this setup on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds everything: days, zones, words and the look.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

@@ -4,14 +4,14 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.15.0" />
+  <meta name="ext-version" content="1.16.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format KPI Card (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.15.0" />
+  <link rel="stylesheet" href="./format.css?v=1.16.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./kpi-formula.js?v=1.15.0"></script>
-  <script src="./card-style.js?v=1.15.0"></script>
-  <script src="./format.js?v=1.15.0" defer></script>
+  <script src="./kpi-formula.js?v=1.16.0"></script>
+  <script src="./card-style.js?v=1.16.0"></script>
+  <script src="./format.js?v=1.16.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -170,7 +170,7 @@
               <select name="cardCorners"><option value="square">Square</option><option value="soft">Slightly round</option><option value="round">Round</option><option value="extra">Very round</option></select>
             </label>
             <label class="fx-field">Card color shows
-              <select name="cardAccent"><option value="top">On top</option><option value="left">On the left</option><option value="bottom">At the bottom</option><option value="none">Nowhere</option></select>
+              <select name="cardAccent"><option value="top">On top</option><option value="left">On the left</option><option value="bottom">At the bottom</option><option value="mark">In front of the name</option><option value="none">Nowhere</option></select>
             </label>
             <label class="fx-field">Outline
               <select name="cardEdge"><option value="line">Thin gray line</option><option value="color">In the card color</option><option value="light">White edge</option><option value="none">None</option></select>
@@ -188,7 +188,7 @@
             <span class="h"></span><span class="h">Size</span><span class="h">Weight</span><span class="h">Color</span>
             <span class="n">Big number</span>
             <select name="valueSize"><option value="0">Fit to card</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>40</option><option>48</option><option>56</option><option>64</option></select>
-            <select name="valueWeight"><option value="400">Regular</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select>
+            <select name="valueWeight"><option value="400">Regular</option><option value="600">Semibold</option><option value="700">Bold</option><option value="900">Extra bold</option><option value="800">Extra bold</option></select>
             <input type="color" name="valueColor" />
             <span class="n">Card name</span>
             <select name="labelSize"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option><option>28</option><option>32</option></select>
@@ -235,6 +235,14 @@
           </div>
           <p class="fx-hint">Background = the area behind the cards. Card fill = inside each card; Transparent or Glass lets your dashboard background show through.</p>
           <p class="fx-hint"><b>A white box behind the cards on a dashboard?</b> That is Tableau's own shading. On the sheet: <b>Format → Shading → Worksheet: None</b>. On the dashboard, with the sheet selected: <b>Layout → Background: None</b>.</p>
+        </section>
+        <section>
+          <h2>The same setup on another sheet</h2>
+          <p class="fx-hint">Copies the look and the settings of every card as text. On the other sheet, they go to the measures with the same names.</p>
+          <div class="fx-row"><button type="button" class="fx-btn ghost" id="copyCode">Copy style code</button> <button type="button" class="fx-btn ghost" id="pasteCode">Paste style code…</button></div>
+          <textarea id="codeBox" rows="4" spellcheck="false" aria-label="Style code" placeholder="KC1:…" style="width:100%;margin-top:8px;font:11px monospace" hidden></textarea>
+          <button type="button" class="fx-btn primary" id="useCode" style="margin-top:6px" hidden>Apply code</button>
+          <p class="fx-hint" id="codeMsg" role="status"></p>
         </section>
       </div>
     </main>

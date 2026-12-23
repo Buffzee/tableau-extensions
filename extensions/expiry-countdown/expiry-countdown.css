@@ -1,0 +1,23 @@
+/* Expiry Countdown. The page, title and messages are in shared/viz-sheet.css */
+.vs-root { gap: 14px; } .vs-title { margin-bottom: -10px; } .vs-title .grow { flex: 1; }
+.ec-gauge { flex: none; position: relative; border-radius: 12px; }
+.ec-gauge.card { background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(20,27,45,.05); }
+.ec-lanes { flex: 1; min-height: 0; position: relative; }
+svg.ec { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font); }
+.ec text { fill: var(--ink-2); font-size: var(--fs, 13px); font-variant-numeric: tabular-nums; }
+.ec .ti { font-size: calc(var(--fs, 13px) + 2px); font-weight: 700; } .ec .ax { fill: var(--ink-3); font-weight: 700; font-size: calc(var(--fs, 13px) - .5px); }
+.ec .mk { font-weight: 900; } .ec .zn { font-weight: 700; } .ec .ct { font-weight: 900; fill: var(--ink-1); font-size: calc(var(--fs, 13px) + 2px); } .ec .ct.none { fill: #a6abb6; font-weight: 700; }
+.ec .lane { cursor: pointer; } .ec .lane .hit { fill: transparent; } .ec .lane:hover .hit { fill: rgba(20,27,45,.045); } .ec .lane:focus { outline: none; } .ec .lane:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.ec.picked .lane:not(.on) .dots { opacity: .28; } .ec.picked .lane.on .has-pick circle:not(.on) { opacity: .28; }
+.ec .dots circle { transition: r .12s; }
+.ec .key { fill: var(--ink-3); font-size: calc(var(--fs, 13px) - 1px); }
+body.is-updating .ec-lanes, body.is-updating .ec-gauge { opacity: .55; transition: opacity .2s; }
+.ec-raw { position: absolute; top: 4px; right: 4px; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-in .dots circle { animation: ec-drop .45s cubic-bezier(.3,.8,.3,1) backwards; animation-delay: var(--d, 0s); }
+  .is-in .mark { animation: ec-in .7s cubic-bezier(.3,.8,.3,1) backwards; }
+  .pulse .near circle { animation: ec-pulse 1.8s ease-in-out infinite; }
+}
+@keyframes ec-drop { from { transform: translateY(-26px); opacity: 0; } }
+@keyframes ec-in { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes ec-pulse { 50% { opacity: .55; } }

@@ -146,3 +146,27 @@ MockTableau.scenario('dateLevel', (M) => {
   const data = [...byKey.values()].map((o) => [M.dv(M.iso(o.d), o.d, M.fmtDay(o.d)), M.dv(o.a, o.a, mn(o.a)), M.dv(o.n, o.n, M.fmtInt(o.n))]);
   return { columns, data, params: [{ name: 'Date Level', value: 'Day' }], encodings: [{ id: 'date', field: M.field(columns[0]) }, { id: 'measures', field: M.field(columns[1]) }, { id: 'measures', field: M.field(columns[2]) }] };
 });
+
+// two wide cards for a summary page: the trend beside the number, the parts at the bottom
+MockTableau.scenario('summary', (M) => {
+  const columns = ['DAY(Order Date)', 'SUM(Customers)', 'SUM(Orders)', 'SUM(Ordered once)', 'SUM(Ordered again)', 'SUM(Web shop)', 'SUM(Store)'];
+  const data = [];
+  for (let t = Date.UTC(2026, 10, 22), i = 0; t <= Date.UTC(2026, 11, 21); t += 864e5, i++) {
+    const d = new Date(t); const orders = Math.round(420 + 660 * Math.exp(-Math.pow((i - 4) / 3.4, 2)) + 260 * Math.exp(-i / 11) + Math.sin(i * 1.7) * 24);
+    const people = Math.round(orders * (0.9 - i * 0.0025)); const once = Math.round(people * 0.86); const web = Math.round(orders * (0.82 - i * 0.002));
+    data.push([M.dv(M.iso(d), d, M.fmtDay(d)), ...[people, orders, once, people - once, web, orders - web].map((v) => M.dv(v, v, M.fmtInt(v)))]);
+  }
+  const hide = { hidden: true };
+  const wide = { chartPlace: 'side', sparkNote: true, foot: true, partsShow: 'share' };
+  return {
+    columns, data, encodings: [{ id: 'date', field: M.field(columns[0]) }, ...columns.slice(1).map((c) => ({ id: 'measures', field: M.field(c) }))],
+    config: {
+      period: 'total', switcher: false, secondary: false, showRange: false, statusIcon: false, sparkline: 'days', cardAccent: 'mark', valueWeight: '800', labelSize: 14, detailSize: 12,
+      measures: {
+        'SUM(Customers)': { ...wide, label: 'Customers who ordered', color: '#e8503a', numberTint: true, sub: 'each customer counted once', sparkText: 'daily since the opening', partsTitle: 'Came back?', parts: [{ key: 'SUM(Ordered once)', label: 'Ordered once', color: '#e8503a' }, { key: 'SUM(Ordered again)', label: 'Ordered again', color: '#f4a492' }] },
+        'SUM(Orders)': { ...wide, label: 'Orders', color: '#1f2a44', sub: '{[Orders] / [Customers]} orders per customer', sparkText: 'daily since the opening', partsTitle: 'Where', parts: [{ key: 'SUM(Web shop)', label: 'Web shop', color: '#8e9ab5' }, { key: 'SUM(Store)', label: 'Store', color: '#e8503a' }] },
+        'SUM(Ordered once)': hide, 'SUM(Ordered again)': hide, 'SUM(Web shop)': hide, 'SUM(Store)': hide
+      }
+    }
+  };
+});

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rich Table</title>
+  <link rel="stylesheet" href="../../shared/viz-sheet.css?v=1.0.0" />
+  <link rel="stylesheet" href="./rich-table.css?v=1.0.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
+  <script src="../../shared/ext-fonts.js?v=1.0.0"></script>
+  <script src="../../shared/context-menu.js?v=1.0.0"></script>
+  <script src="../../shared/info-text.js?v=1.0.0"></script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="../../shared/status-colors.js?v=1.0.0"></script>
+  <script src="../../shared/raw-button.js?v=1.0.0"></script>
+  <script src="../../shared/viz-sheet.js?v=1.0.0"></script>
+  <script src="./cells.js?v=1.0.0"></script>
+  <script src="./rich-table.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <div class="vs-root" id="app">
+    <div class="vs-title" id="title" hidden></div>
+    <div class="rt-bar" id="bar" hidden>
+      <label class="rt-find" id="findBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="find" autocomplete="off" spellcheck="false" dir="auto" /></label>
+      <span class="rt-count" id="count" role="status"></span>
+      <span class="rt-dl" id="download"></span>
+    </div>
+    <div class="rt-scroll" id="scroll" role="table" tabindex="-1">
+      <div class="rt-head" id="head" role="row"></div>
+      <div class="rt-body" id="body"></div>
+    </div>
+    <div class="vs-note" id="note" dir="auto" hidden></div>
+    <div class="vs-empty" id="empty" hidden></div>
+  </div>
+  <div class="vs-tip" id="tip" hidden></div>
+</body>
+</html>

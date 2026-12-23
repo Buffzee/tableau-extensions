@@ -64,11 +64,42 @@
       try { await tableau.extensions.settings.saveAsync(); } catch (e) { /* ignore */ }
       tableau.extensions.ui.closeDialog('cancel');
     });
+    $('copyCode').addEventListener('click', copyCode);
+    $('pasteCode').addEventListener('click', () => { const b = $('codeBox'); b.hidden = false; b.value = ''; $('useCode').hidden = false; codeMsg('', true); b.focus(); });
+    $('useCode').addEventListener('click', useCode);
     $('reset').addEventListener('click', () => {
       cfg = JSON.parse(JSON.stringify(DEFAULTS));
       cfg.order = ctx.measures.map((m) => 'm:' + m.key);
       fillSimple(); drawCards(); refresh(); scheduleSave();
     });
+  }
+
+  // ---------------------------------------------------------------- style code: every setting as text, for another sheet
+  const codeMsg = (t, ok) => { $('codeMsg').textContent = t; $('codeMsg').className = 'fx-hint' + (ok ? '' : ' warn'); };
+  async function copyCode () {
+    const box = $('codeBox'); box.value = 'KC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))); box.hidden = false; $('useCode').hidden = true; box.select();
+    let ok = false;
+    try { await navigator.clipboard.writeText(box.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard here */ } }
+    codeMsg(ok ? 'Copied. On the other sheet: Look → Paste style code.' : 'Select the code above and copy it (Ctrl or Cmd + C).', true);
+  }
+  function useCode () {
+    try {
+      const m = $('codeBox').value.replace(/\s+/g, '').match(/^KC1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error();
+      const st = CardStyle.upgrade(JSON.parse(decodeURIComponent(escape(atob(m[1])))));
+      if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error();
+      // a measure is found by its name, whatever its aggregation is called: CNTD(Customers) or Customers
+      const low = (x) => String(x || '').toLowerCase().trim(); const bare = (x) => low(x).replace(/^[a-z]+\((.*)\)$/, '$1');
+      const keyOf = (k) => (ctx.measures.find((q) => low(q.key) === low(k)) || ctx.measures.find((q) => low(q.name) === bare(k)) || { key: k }).key;
+      const card = (c) => ({ ...c, ...(c.targetKey ? { targetKey: keyOf(c.targetKey) } : {}), ...(Array.isArray(c.parts) ? { parts: c.parts.map((q) => ({ ...q, key: q.key ? keyOf(q.key) : '' })) } : {}) });
+      Object.keys(st).forEach((k) => {
+        if (!(k in DEFAULTS) || typeof st[k] !== typeof DEFAULTS[k] || Array.isArray(st[k]) !== Array.isArray(DEFAULTS[k])) return; // a code may hold only some settings
+        if (k === 'measures') Object.keys(st.measures).forEach((n) => { cfg.measures[keyOf(n)] = card(st.measures[n] || {}); });
+        else if (k === 'calcs') cfg.calcs = st.calcs.map(card);
+        else if (k === 'order') cfg.order = st.order.map((id) => (/^m:/.test(id) ? 'm:' + keyOf(id.slice(2)) : id));
+        else cfg[k] = st[k];
+      });
+      fillSimple(); drawCards(); refresh(); scheduleSave(); codeMsg('Applied.', true);
+    } catch (e) { codeMsg('This is not a KPI Card style code. It starts with KC1:', false); }
   }
 
   function fillSimple () {
@@ -156,6 +187,7 @@
           <label class="fx-field">Name<input type="text" data-f="label" value="${esc(c.label)}" placeholder="${esc(isCalc ? 'e.g. Avg Loan Size' : card.m.name)}"></label>
           ${isCalc ? '' : `<label class="fx-field">Combine days<select data-f="rollup">${opts([['sum', 'Sum (amounts, counts)'], ['last', 'Latest value (balances)'], ['avg', 'Average of days'], ['max', 'Highest day'], ['min', 'Lowest day']], c.rollup)}</select></label>`}
         </div>
+        <div class="row"><label class="fx-field wide">Line under the number <small>(optional: {Orders} takes a measure, {[Sales] / [Orders]} works one out)</small><input type="text" data-f="sub" dir="auto" value="${esc(c.sub)}" placeholder="e.g. {[Sales] / [Orders]} per order"></label></div>
         <div class="row"><label class="fx-field wide">Info text <small>(optional: shows ⓘ next to the name, this text on hover)</small><textarea data-f="info" rows="2" dir="auto" placeholder="What the number means, in a sentence or two">${esc(c.info)}</textarea></label></div>
         ${cfg.rawBtn ? `<div class="row"><label class="fx-field">Download set <small>(⬇, as in the filter calculation)</small><input type="text" data-f="rawSet" dir="auto" maxlength="60" value="${esc(c.rawSet)}" placeholder="${esc(name)}"></label><label class="fx-check"><input type="checkbox" data-f="rawOff" ${c.rawOff ? 'checked' : ''}> No ⬇ on this card</label></div>` : ''}
         ${isCalc ? `<div class="row"><label class="fx-field wide">Formula<input type="text" class="formula" data-f="formula" value="${esc(c.formula)}" placeholder="[Loan Amount] / [Loans]"></label></div>
@@ -164,7 +196,7 @@
           <label class="fx-field">Big number<select data-f="period">${opts([['', 'As set in Big number tab'], ['day', 'Last day'], ['mtd', 'MTD'], ['lastmonth', 'Last month'], ['ytd', 'YTD']], c.period)}</select></label>
           <label class="fx-field">Good direction<select data-f="better">${opts([['up', 'Higher is better'], ['down', 'Lower is better'], ['none', 'Neutral (no colors)']], c.better)}</select></label>
         </div>
-        <details${c.format !== 'auto' || c.prefix || c.suffix || c.decimals !== 'auto' || c.targetType !== 'none' || c.chartType || c.statusRule !== 'change' || c.statusBand || c.partial ? ' open' : ''}>
+        <details${c.format !== 'auto' || c.prefix || c.suffix || c.decimals !== 'auto' || c.targetType !== 'none' || c.chartType || c.foot || c.sparkNote || c.chartPlace || c.numberTint || c.statusRule !== 'change' || c.statusBand || c.partial ? ' open' : ''}>
           <summary>Number format, target, chart &amp; icon color</summary>
           <div class="row">
             <label class="fx-field">Format<select data-f="format">${opts([['auto', isCalc ? 'Automatic' : 'As in Tableau'], ['number', '1,234,567'], ['compact', 'Short (K / M / B)'], ['k', 'Thousands (K)'], ['m', 'Millions (M)'], ['mn', 'Millions (Mn)'], ['b', 'Billions (B)'], ['percent', 'Percent (0.25 → 25%)']], c.format)}</select></label>
@@ -185,7 +217,16 @@
             <label class="fx-color">Bars <input type="color" data-f="barColor" value="${esc(c.barColor || color)}"></label>
             <label class="fx-color">Line <input type="color" data-f="lineColor" value="${esc(c.lineColor || '#eda100')}"></label>
           </div>
-          ${c.chartType === 'parts' ? partsEditor(c, card, measureOpts) : ''}
+          <div class="row">
+            ${c.chartType === 'parts' || c.chartType === 'none' ? '' : `<label class="fx-field">Place of the chart<select data-f="chartPlace">${opts([['', 'Under the numbers'], ['side', 'Next to the number (wide cards)']], c.chartPlace)}</select></label>`}
+            ${['', 'spark', undefined].includes(c.chartType) ? `<label class="fx-check"><input type="checkbox" data-f="sparkNote" ${c.sparkNote ? 'checked' : ''}> Name the highest day and the dates <small>(mini trend)</small></label>` : ''}
+            ${c.sparkNote && ['', 'spark', undefined].includes(c.chartType) ? `<label class="fx-field">Words before the dates<input type="text" data-f="sparkText" dir="auto" value="${esc(c.sparkText)}" placeholder="daily"></label>` : ''}
+          </div>
+          <div class="row">
+            <label class="fx-check"><input type="checkbox" data-f="numberTint" ${c.numberTint ? 'checked' : ''}> Big number in the card color</label>
+            ${c.chartType === 'parts' ? '' : `<label class="fx-check"><input type="checkbox" data-f="foot" ${c.foot ? 'checked' : ''}> Split bar at the bottom <small>(parts of the number)</small></label>`}
+          </div>
+          ${c.chartType === 'parts' || c.foot ? partsEditor(c, card, measureOpts) : ''}
           <div class="row">
             <label class="fx-field">If the comparison period is incomplete<select data-f="partial">${opts([['', 'As set in Big number tab'], ['hide', 'Hide the change'], ['avg', 'Compare daily averages']], c.partial)}</select></label>
           </div>
@@ -217,6 +258,8 @@
         <input type="text" data-pf="label" value="${esc(q.label)}" placeholder="Label" aria-label="Label">
         <input type="color" data-pf="color" value="${esc(q.color || PART_COLORS[i % PART_COLORS.length])}" title="Color">
         <button type="button" class="x" data-partdel title="Remove">×</button></div>`).join('')}
+      <div class="row"><label class="fx-field">Text above the bar<input type="text" data-f="partsTitle" dir="auto" value="${esc(c.partsTitle)}" placeholder="(none)"></label>
+      <label class="fx-field">Next to each part<select data-f="partsShow">${opts([['value', 'Its number'], ['share', 'Its share (%)']], c.partsShow || 'value')}</select></label></div>
       <label class="fx-field">Bar thickness<select data-f="partsSize">${opts([['10', 'Thin (10)'], ['16', 'Medium (16)'], ['24', 'Thick (24)'], ['36', 'Extra thick (36)'], ['50', 'Huge (50)'], ['fill', 'Fill the card']], c.partsSize || '10')}</select></label>
       ${parts.length < 6 ? '<button type="button" class="fx-btn ghost" data-partadd>+ Part</button>' : ''}
       ${shown ? '<button type="button" class="fx-btn ghost" data-parthide>Hide the parts\' own cards</button>' : ''}</div>`;
@@ -243,8 +286,9 @@
     if (f === 'label') { const nm = box.querySelector('.nm'); if (nm) nm.textContent = el.value || (card.kind === 'calc' ? 'Calculated KPI' : card.m.name); }
     if (f === 'hidden') box.classList.toggle('off', el.checked);
     if (f === 'targetType' || f === 'statusRule' || f === 'better') { drawCards(); }
-    if (f === 'chartType') {
-      if (el.value === 'parts' && !(store(card).parts || []).length) editParts(card, (parts) => { parts.push({ key: '', label: '' }, { key: '', label: '' }); });
+    if (f === 'sparkNote') drawCards();
+    if (f === 'chartType' || f === 'foot') {
+      if ((el.value === 'parts' || (f === 'foot' && el.checked)) && !(store(card).parts || []).length) editParts(card, (parts) => { parts.push({ key: '', label: '' }, { key: '', label: '' }); });
       drawCards(); refresh();
     }
     scheduleSave();

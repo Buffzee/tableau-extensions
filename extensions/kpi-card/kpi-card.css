@@ -185,3 +185,20 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 .kc-legend + .ext-raw { margin-left: -4px; }
 .kc-card.center .kc-head > .ext-raw { position: absolute; top: 9px; right: 8px; margin: 0; }
 .kc-card.center .kc-head:has(.ext-raw) { padding: 0 20px; }
+
+/* a line under the number, the trend beside it, and the parts at the bottom */
+.kc-sub { flex: none; font-size: calc(var(--detail-size) * 1.12); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc-sub b { color: var(--label-color, var(--ink-2)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kc-value.tinted > span { color: color-mix(in srgb, var(--accent) 90%, #000); }
+.kc-mid { flex: 1 1 auto; min-height: min-content; width: 100%; display: flex; gap: 20px; text-align: left; }
+.kc-nums { flex: 1 1 0; min-width: 0; min-height: min-content; display: flex; flex-direction: column; gap: 4px; }
+.kc-side { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; margin-top: -16px; }
+.kc-peak, .kc-span { flex: none; font-size: var(--detail-size); line-height: 1.35; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.kc-peak { text-align: right; font-weight: 600; color: var(--label-color, var(--ink-2)); }
+.kc-side .kc-spark { flex: 1 1 0; min-height: 20px; margin: 3px 0; }
+.kc-side .kc-chart { flex: 1 1 0; min-height: 0; margin-top: 16px; }
+.kc-parts strong { display: block; margin-bottom: 5px; font-size: var(--detail-size); font-weight: 700; color: var(--label-color, var(--ink-2)); }
+.kc-parts.share .kc-plist span { display: flex; align-items: baseline; gap: 4px; } .kc-parts.share .kc-plist em { min-width: 0; color: var(--label-color, var(--ink-2)); }
+.kc-spark ~ .kc-parts, .kc-chart ~ .kc-parts { margin-top: 0; }
+/* the card color as a small bar in front of the name */
+.kc-card.bar-mark .kc-namerow::before { content: ''; flex: none; align-self: center; width: 5px; height: 1.25em; border-radius: 3px; background: var(--accent); margin-right: 7px; font-size: var(--label-size, 12px); }

@@ -1,0 +1,20 @@
+/* What every viz extension of ours looks the same in: page, title line, tooltip, messages. */
+:root { --font: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --surface: transparent; --ink-1: #14171f; --ink-2: #3a3f4b; --ink-3: #757a85; --line: #e8eaf0; --track: #eceef3; --accent: #e8503a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: var(--surface); color: var(--ink-1); font-family: var(--font); font-size: 13px; }
+.vs-root { height: 100%; display: flex; flex-direction: column; }
+.vs-title { flex: none; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 8px 4px; font-size: var(--title-size, 16px); font-weight: 700; line-height: 1.25; }
+.vs-title > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-title .ext-info { font-size: .92em; }
+.vs-note { flex: none; padding: 5px 8px 4px; color: var(--ink-3); font-size: 12px; font-style: italic; line-height: 1.4; white-space: pre-line; }
+.vs-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 14px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.vs-empty b { color: var(--ink-1); }
+.vs-tip { position: fixed; z-index: 40; max-width: min(340px, calc(100vw - 8px)); padding: 9px 12px; border-radius: 9px; background: #fff; color: #454a57; border: 1px solid rgba(11,11,11,.1); box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 12px; line-height: 1.45; pointer-events: none; overflow-wrap: anywhere; }
+.vs-tip b { color: #14171f; } .vs-tip > b { display: block; margin-bottom: 2px; }
+.vs-tip table { border-collapse: collapse; } .vs-tip td { padding: 1px 0; vertical-align: top; } .vs-tip td:first-child { color: #757a85; padding-right: 12px; white-space: nowrap; }
+body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; display: grid; place-items: center; font: 12px var(--font); color: #757a85; }
+.ext-updating { position: fixed; top: 6px; right: 8px; z-index: 30; display: none; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(11,11,11,.12); box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 11px; color: #52514e; }
+body.is-updating .ext-updating { display: inline-flex; }
+.ext-updating i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #d9d8d2; border-top-color: var(--accent); animation: vs-spin .8s linear infinite; }
+@keyframes vs-spin { to { transform: rotate(360deg); } }

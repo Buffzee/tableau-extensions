@@ -4,7 +4,7 @@
  * That sheet empties the parameter when the file is ready, which is how the button knows that it can stop turning.
  *
  *   RawButton.setup(worksheet, () => cfg)              cfg: rawBtn (on / off), rawParam (name of the parameter)
- *   RawButton.icon(set, label)                         → HTML of the button ('' when it is switched off)
+ *   RawButton.icon(set, label, text)                   → HTML of the button ('' when it is switched off); with text = a wider button with words
  *   RawButton.wire(el, set, () => ({ from, to, number }))      from, to = first and last day as UTC milliseconds, or nothing for all dates; number = what the card shows, to compare the file with; { not: 'why' } = no request, a message
  *   RawButton.isRequest(name)                          is this the parameter of the downloads?
  */
@@ -23,6 +23,7 @@
 .info-tinted .ext-raw { color: var(--accent, #6b6a66); }
 .ext-raw:hover { background: rgba(20, 27, 45, .08); color: #14171f; }
 .ext-raw:focus { outline: none; } .ext-raw:focus-visible { box-shadow: 0 0 0 2px rgba(42, 120, 214, .5); }
+.ext-raw.has-text { display: inline-flex; align-items: center; gap: 7px; width: auto; height: 34px; margin: 0; padding: 0 14px; border-radius: 9px; background: var(--accent, #14171f); color: #fff; font-weight: 700; white-space: nowrap; } .ext-raw.has-text:hover { background: var(--accent, #14171f); color: #fff; filter: brightness(.93); }
 .ext-raw.is-busy { cursor: progress; } .ext-raw.is-busy svg { display: none; }
 .ext-raw.is-busy::after { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(20, 27, 45, .18); border-top-color: currentColor; animation: ext-raw-turn .8s linear infinite; }
 @keyframes ext-raw-turn { to { transform: rotate(360deg); } }
@@ -52,9 +53,9 @@
       listen(p); await p.changeValueAsync(value);
     } catch (e) { rest(); say(el, 'Tableau did not take the request: ' + (e.message || e)); }
   }
-  function icon (set, label) {
+  function icon (set, label, text) {
     const s = clean(set); if (!cfgOf().rawBtn || !s) return ''; const on = !!busy && busy.set === s;
-    return `<button type="button" class="ext-raw${on ? ' is-busy' : ''}" data-set="${esc(s)}" title="${esc(`Download the rows behind ${label || s}`)}" aria-label="${esc(`Download the rows behind ${label || s}`)}">${DOWN}</button>`;
+    return `<button type="button" class="ext-raw${text ? ' has-text' : ''}${on ? ' is-busy' : ''}" data-set="${esc(s)}" title="${esc(`Download the rows behind ${label || s}`)}" aria-label="${esc(`Download the rows behind ${label || s}`)}">${DOWN}${text ? `<span>${esc(text)}</span>` : ''}</button>`;
   }
   function wire (el, set, range) {
     const b = el && el.querySelector('.ext-raw'); if (!b) return;

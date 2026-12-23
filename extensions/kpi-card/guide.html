@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.15.0" />
+  <meta name="ext-version" content="1.16.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use KPI Card + Info</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.15.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.16.0" />
 </head>
 <body>
   <main>
     <p class="msg"><a href="../../">All extensions</a></p>
     <h1>How to use KPI Card + Info</h1>
     <p class="lead">From an empty worksheet to a row of KPI cards, each with its own explanation. The pictures use made-up shop sales.</p>
-    <nav class="toc"><a href="#add">1. Add it</a><a href="#read">2. Read a card</a><a href="#info">3. Info text</a><a href="#calc">4. Calculated KPIs</a><a href="#periods">5. Periods</a><a href="#charts">6. Charts</a><a href="#split">7. Split bar</a><a href="#filters">8. Filters</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+    <nav class="toc"><a href="#add">1. Add it</a><a href="#read">2. Read a card</a><a href="#info">3. Info text</a><a href="#calc">4. Calculated KPIs</a><a href="#periods">5. Periods</a><a href="#charts">6. Charts</a><a href="#split">7. Split bar</a><a href="#summary">8. Summary cards</a><a href="#filters">9. Filters</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
     <h2 id="add">1. Add it to a worksheet</h2>
     <p>First, <a href="../../manifests/KpiCardInfo.trex" download>download KpiCardInfo.trex</a>. You can also <a href="dev/preview.html">try the cards in the browser</a>.</p>
@@ -117,7 +117,24 @@
     </div>
     <p>If the parts don't add up to the number, the rest shows as a grey <b>Other</b>. The parts are measures, not a dimension, so Tableau still sends one row per day.</p>
 
-    <h2 id="filters">8. Filters on the cards</h2>
+    <h2 id="summary">8. Two wide cards for a summary page</h2>
+    <p>A card can carry more: a line under the number, the trend beside it with its highest day, and a split bar at the bottom.</p>
+    <img class="w760" src="guide-images/summary.png" width="760" alt="Two wide cards, customers and orders. Each has a large number, a line under it, a trend with its peak, and a bar with two parts." />
+    <p>In Cards, open a card → Number format, target, chart &amp; icon color:</p>
+    <div class="split">
+      <img src="guide-images/format-summary.png" width="560" alt="Format window with the settings of one card, numbered 1 to 5." />
+      <ol class="n">
+        <li><b>Place of the chart</b>: next to the number. A narrow card keeps it below.</li>
+        <li><b>Name the highest day and the dates</b> of the mini trend.</li>
+        <li><b>Split bar at the bottom</b>, then a measure for each part.</li>
+        <li>A text above the bar.</li>
+        <li>The number or the share next to each part.</li>
+      </ol>
+    </div>
+    <p>The <b>line under the number</b> can hold other numbers of the same period: <code>{Orders} orders</code>, or one worked out: <code>{[Orders] / [Customers]} orders per customer</code>.</p>
+    <p>To use a finished setup on another sheet: Look → <b>Copy style code</b>, then <b>Paste style code…</b> on the other sheet.</p>
+
+    <h2 id="filters">9. Filters on the cards</h2>
     <p>Optional: drop up to 10 dimensions on <b>Filters</b> and each one becomes a list above the cards. Normal Tableau filters work too.</p>
     <img src="guide-images/filters.png" width="1100" alt="A Region list open above the cards, with North, South, East and West ticked." />
 

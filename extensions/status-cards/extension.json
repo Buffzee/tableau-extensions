@@ -1,0 +1,18 @@
+{
+  "name": "Status Cards",
+  "manifestName": "StatusCards",
+  "version": "1.0.0",
+  "description": "Turns the statuses of a process into cards that tell the story: the number, who decided what, the share, a summary with a ring, and a list of the rest with an explanation each.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": ["index.html", "format.html"],
+  "encodings": [
+    { "id": "status", "name": "Status", "maxCount": 1, "icon": "letter-x", "roles": ["discrete-dimension"], "tooltip": "The field with the statuses, e.g. Order Status." },
+    { "id": "cases", "name": "Cases", "dataType": "numeric", "roles": ["continuous-measure"], "maxCount": 1, "icon": "metric", "tooltip": "The number of cases, e.g. CNTD(Order ID)." },
+    { "id": "numbers", "name": "Numbers", "dataType": "numeric", "roles": ["continuous-measure"], "maxCount": 10, "icon": "grid", "tooltip": "Optional: other numbers to show or to use in a text as {Name}, e.g. an average number of days for all statuses together." }
+  ],
+  "summary": "The statuses of a process as cards that tell the story: the number, who decided what, the share, a summary with a ring, and a list of the rest with an explanation each.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Returns of a shop: a panel with those waiting, cards for accepted and refused returns, and a summary with a ring"
+}

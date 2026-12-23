@@ -76,6 +76,14 @@
     statusRule: 'change', // what decides green / yellow / red: change | value | target
     partial: '', // '' = as set for all cards | hide | avg
     parts: [], // chart type "parts": [{ key: measure, label, color }] = the pieces the number is split into
+    foot: false, // the same parts as a thin bar at the bottom, under the trend or chart
+    partsTitle: '', // text above the split bar
+    partsShow: 'value', // next to each part: value | share (percent)
+    sub: '', // a line under the number; {Orders} takes a measure, {[Sales] / [Orders]} works one out
+    chartPlace: '', // '' = under the numbers | side (to the right of the number, on wide cards)
+    sparkNote: false, // names the highest day of the mini trend, and its first and last day
+    sparkText: '', // the words in front of these dates ('' = daily / monthly)
+    numberTint: false, // the big number in the card color
     partsSize: '10', // thickness of the split bar in px | fill (all space under the numbers)
     icon: 'auto', // auto (hidden when there is nothing to show, e.g. Total) | always | hide
     statusGood: '', statusWarn: '', statusBand: '' // thresholds (see statusOf)
@@ -576,12 +584,13 @@
     box.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
     box.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
 
+    cardWidth = W / cols;
     const built = cards.map((cd, i) => buildCard(cd, i));
     built.forEach((b) => box.appendChild(b.el));
     fitValues(built);
     // a low card: the split bar puts each label and value on one line
     built.forEach((b) => {
-      if (b.ct !== 'parts') return;
+      if (!b.el.querySelector('.kc-parts')) return;
       const over = () => b.el.scrollHeight - b.el.clientHeight;
       const bar = b.el.querySelector('.kc-pbar');
       if (bar && over() > 0 && bar.offsetHeight > 10) bar.style.height = Math.max(10, bar.offsetHeight - over()) + 'px'; // a thick bar gives way first
@@ -612,6 +621,30 @@
     $('header').hidden = !showSwitch && !cfg.title && !cfg.topRoom; $('header').classList.toggle('is-room', !!cfg.topRoom);
   }
 
+  // the line under the big number: {Orders} or {[Sales] / [Orders]} become numbers of the same period
+  function subHtml (c, ranges) {
+    const t = String(c.sub || '').trim(); if (!t) return '';
+    const val = (x) => {
+      const m = findMeasure(x);
+      if (m) { const mc = mcfgOf(m); return fmtCard(rollupRanges(m, ranges, mc.rollup), mc, m.unit); }
+      if (!/\[/.test(x) || formulaProblem(x)) return '–';
+      return fmtCard(valueRanges({ kind: 'calc' }, { formula: x }, ranges), { ...CARD }, { calc: true, prefix: '', suffix: '' });
+    };
+    return `<div class="kc-sub" dir="auto">${t.split(/(\{[^{}]+\})/).map((s) => (/^\{.+\}$/.test(s) ? `<b>${esc(val(s.slice(1, -1).trim()))}</b>` : esc(s))).join('')}</div>`;
+  }
+  // the mini trend's highest day, and the days it covers
+  function sparkNotes (c, unit, spark) {
+    if (!c.sparkNote || !spark) return null;
+    const top = spark.pts.reduce((a, q) => (q.v > a.v ? q : a));
+    const short = isPct(c, unit) || c.format !== 'auto' ? c : { ...c, format: 'compact' };
+    const oneYear = ymd(spark.pts[0].t)[0] === ymd(spark.pts[spark.pts.length - 1].t)[0];
+    const day = (q) => { const s = fmtRange([q.t, q.t]); return oneYear ? s.replace(/^(\d{1,2}-[A-Za-z]{3})-\d{2}$/, '$1') : s; }; // 26-Nov: the year only when it is needed
+    const range = spark.mode === 'days' || model.grain !== 'day' ? `${day(spark.pts[0])} → ${day(spark.pts[spark.pts.length - 1])}` : `${spark.pts[0].label.replace(/^YTD to /, '')} → ${spark.pts[spark.pts.length - 1].label.replace(/^YTD to /, '')}`;
+    const kind = c.sparkText || (model.grain === 'day' ? (spark.mode === 'days' ? 'daily' : 'monthly') : dayName().toLowerCase());
+    return { top, peak: `peak ${fmtCard(top.v, short, unit)} · ${spark.mode === 'days' ? day(top) : top.label.replace(/^YTD to /, '')}`, range: `${kind} · ${range}` };
+  }
+
+  let cardWidth = 0;
   function buildCard (card, i) {
     const c = ccfg(card);
     const p = effectivePeriod(c);
@@ -661,10 +694,16 @@
     const cols = chartColors(c, ct, color);
     const legend = cfg.chartLegend && ct === 'combo'
       ? `<div class="kc-legend"><span><i style="background:${cols.line}"></i>${esc(runName())}</span><span><i style="background:${cols.bar}"></i>${esc(dayName())}</span></div>` : '';
-    const parts = ct === 'parts' ? partValues(card, c, selR || [range], v) : [];
+    const parts = ct === 'parts' || c.foot ? partValues(card, c, selR || [range], v) : [];
+    const spark = ct === 'spark' ? sparkPoints(card, c, p) : null;
+    const notes = sparkNotes(c, unit, spark);
+    const side = c.chartPlace === 'side' && ct !== 'parts' && ct !== 'none' && cardWidth >= 340; // a narrow card keeps the chart below
+    const chart = ct === 'spark' ? `${notes ? `<div class="kc-peak">${esc(notes.peak)}</div>` : ''}<div class="kc-spark"></div>${notes ? `<div class="kc-span">${esc(notes.range)}</div>` : ''}` : ct === 'parts' || ct === 'none' ? '' : '<div class="kc-chart"></div>';
+    const foot = parts.length ? partsHtml(parts, fmt, c) : '';
+    if (side) el.classList.add('has-side');
     el.innerHTML =
       `<div class="kc-head"><div class="kc-label"><span class="kc-namerow"><span class="kc-name">${esc(name)}</span>${infoIcon(c, name)}</span>${cfg.showRange || selR ? `<span class="kc-range${selR ? ' sel' : ''}">${esc(rangeText)}</span>` : ''}</div>${legend}${c.rawOff ? '' : RawButton.icon(c.rawSet || name, name)}</div>` +
-      `<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : ''}">${icon}<span>${esc(fmt(v))}</span></div>${delta}${sec}${prog}${ct === 'spark' ? '<div class="kc-spark"></div>' : ct === 'parts' ? partsHtml(parts, fmt, c.partsSize) : ct === 'none' ? '' : '<div class="kc-chart"></div>'}`;
+      `${side ? '<div class="kc-mid"><div class="kc-nums">' : ''}<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : c.numberTint ? ' tinted' : ''}">${icon}<span>${esc(fmt(v))}</span></div>${subHtml(c, selR || [range])}${delta}${sec}${prog}${side ? `</div><div class="kc-side">${chart}</div></div>` : chart}${foot}`;
 
     if (!c.rawOff) RawButton.wire(el, c.rawSet || name, () => {
       const l = [...(selR || [range])].sort((x, y) => x[0] - y[0]); // a request has one first and one last day
@@ -694,7 +733,7 @@
     });
     el.addEventListener('mouseleave', hideTooltip);
     wireInfo(el, c, name);
-    return { el, spark: ct === 'spark' ? sparkPoints(card, c, p) : null, chart: ct !== 'spark' && ct !== 'none' && ct !== 'parts' ? chartData(card, c) : null, ct, cols, card, c, unit, color, i };
+    return { el, side, notes, spark, chart: ct !== 'spark' && ct !== 'none' && ct !== 'parts' ? chartData(card, c) : null, ct, cols, card, c, unit, color, i };
   }
 
   // ---------------------------------------------------------------- info text: an ⓘ next to the card name, explained on hover
@@ -745,12 +784,14 @@
     list.forEach((q) => { q.share = all ? q.v / all : 0; });
     return list;
   }
-  function partsHtml (parts, fmt, size) {
+  function partsHtml (parts, fmt, c) {
     if (!parts.length) return '';
+    const size = c.foot && c.chartType !== 'parts' && c.partsSize === 'fill' ? '16' : c.partsSize;
+    const pct = (q) => { const s = q.share * 100; return (s > 0 && s < 1 ? '<1' : s > 99 && s < 100 ? '>99' : Math.round(s)) + '%'; };
     const h = Math.max(4, Math.min(200, +size || 10));
     const style = size === 'fill' || h === 10 ? '' : ` style="height:${h}px;border-radius:${Math.max(3, Math.min(8, Math.round(h / 4)))}px"`;
-    return `<div class="kc-parts${size === 'fill' ? ' fill' : ''}"><div class="kc-pbar"${style}>${parts.map((q, i) => (q.v > 0 ? `<i data-i="${i}" style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>` : '')).join('')}</div>` +
-      `<div class="kc-plist">${parts.map((q) => `<span><em><i style="background:${esc(q.color)}"></i>${esc(q.name)}</em><b>${esc(fmt(q.v))}</b></span>`).join('')}</div></div>`;
+    return `<div class="kc-parts${size === 'fill' ? ' fill' : ''}${c.partsShow === 'share' ? ' share' : ''}">${c.partsTitle ? `<strong dir="auto">${esc(c.partsTitle)}</strong>` : ''}<div class="kc-pbar"${style}>${parts.map((q, i) => (q.v > 0 ? `<i data-i="${i}" style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>` : '')).join('')}</div>` +
+      `<div class="kc-plist">${parts.map((q) => `<span><em><i style="background:${esc(q.color)}"></i>${esc(q.name)}</em><b>${esc(c.partsShow === 'share' ? pct(q) : fmt(q.v))}</b></span>`).join('')}</div></div>`;
   }
   // each label starts under the start of its own piece. A piece too narrow for its label (e.g. 2 of 72 at the right end):
   // the label moves left just enough to stay inside the card and clear of its neighbour, and ends under the piece
@@ -1016,11 +1057,11 @@
     const vals = built.map((b) => b.el.querySelector('.kc-value')).filter(Boolean);
     if (!vals.length) return;
     if (+cfg.valueSize) { vals.forEach((v) => { v.style.fontSize = cfg.valueSize + 'px'; }); return; }
-    let size = 44;
+    let size = built.every((b) => b.side) ? 56 : 44;
     for (const b of built) {
       const v = b.el.querySelector('.kc-value');
       if (!v) continue;
-      const cw = b.el.clientWidth - 28; const ch = b.el.clientHeight;
+      const cw = (b.el.clientWidth - 28) * (b.side ? 0.46 : 1); const ch = b.el.clientHeight;
       const chars = Math.max(3, v.textContent.length) + (v.querySelector('.kc-ico') ? 1.5 : 0);
       size = Math.min(size, cw / (chars * 0.6), ch * (b.chart ? 0.18 : 0.3));
     }
@@ -1051,6 +1092,7 @@
     const last = pts[pts.length - 1];
     svg.append('circle').attr('cx', x(pts.length - 1)).attr('cy', y(last.v)).attr('r', 2.8)
       .attr('fill', b.color).attr('stroke', b.color).attr('stroke-width', 1.5);
+    if (b.notes) { const k = pts.indexOf(b.notes.top); const v = k > 0 && curveOf() === d3.curveBasis && k < pts.length - 1 ? (pts[k - 1].v + 4 * pts[k].v + pts[k + 1].v) / 6 : k >= 0 && pts[k].v; /* where the rounded line really is */ if (k >= 0 && k < pts.length - 1) svg.append('circle').attr('cx', x(k)).attr('cy', y(v)).attr('r', 3).attr('fill', '#fff').attr('stroke', b.color).attr('stroke-width', 1.8); }
     const dot = svg.append('circle').attr('r', 3).attr('fill', b.color).attr('display', 'none');
     svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent')
       .on('mousemove', (ev) => {
