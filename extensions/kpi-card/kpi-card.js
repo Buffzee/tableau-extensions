@@ -8,7 +8,7 @@
  *     sum(amount MTD) / sum(loans MTD), not an average of daily averages.
  * Encodings: date (1), measures (up to 20).
  */
-/* global d3, tableau, ExtMenu, KpiFormula */
+/* global d3, tableau, ExtMenu, KpiFormula, CardStyle */
 'use strict';
 
 (function () {
@@ -44,16 +44,21 @@
     secondary: true, // small values for the other periods
     showRange: true, // "1–8 Nov 2026" under the label
     progress: true, // target bar (cards with a target)
-    cardStyle: 'card', // card | plain
+    cardStyle: 'card', // card | plain (no box)
+    cardCorners: 'round', // square | soft | round | extra
+    cardAccent: 'top', // where the card color shows: top | left | bottom | none
+    cardEdge: 'line', // line | color (the card color) | light (a white edge, for glass) | none
+    cardShadow: 'none', // none | soft | strong
+    topRoom: false, // empty room for the period buttons, so the cards line up with a sheet next to this one that has them
     align: 'left', // left | center
     background: 'transparent',
     bgColor: '#ffffff',
-    cardFill: 'white', // white | transparent | glass (see-through white) | custom
+    cardFill: 'white', // white | transparent | glass (see-through white) | tint (a light shade of the card color) | custom
+    glassLevel: '55', // glass: how white it is, in percent
     cardColor: '#ffffff',
-    cardBorder: true, // thin border around each card
-    cardTopBar: true, // colored bar on top of each card
     fontFamily: 'lato',
     labelSize: 12,
+    infoColor: '#6b6a66', infoTint: 'own', infoFill: false, // the ⓘ: own color | each card's color; a filled disc
     valueSize: 0, // 0 = fit to the card
     detailSize: 11,
     measures: {}, // field name -> card settings (see CARD)
@@ -603,7 +608,7 @@
       sw.onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b) return; viewerPeriod = b.dataset.p; render(); };
     }
     $('title').textContent = cfg.title || '';
-    $('header').hidden = !showSwitch && !cfg.title;
+    $('header').hidden = !showSwitch && !cfg.title && !cfg.topRoom; $('header').classList.toggle('is-room', !!cfg.topRoom);
   }
 
   function buildCard (card, i) {
@@ -613,7 +618,7 @@
     const unit = unitOf(card);
     const color = c.color || PALETTE[0];
     const el = document.createElement('div');
-    el.className = 'kc-card' + (cfg.cardStyle === 'plain' ? ' plain' : '') + (cfg.cardFill === 'glass' ? ' glass' : '') + (cfg.align === 'center' ? ' center' : '');
+    el.className = 'kc-card' + (cfg.cardStyle === 'plain' ? ' plain' : '') + (cfg.cardFill === 'glass' ? ' glass' : cfg.cardFill === 'tint' ? ' tint' : '') + ` bar-${cfg.cardAccent} edge-${cfg.cardEdge}` + (cfg.align === 'center' ? ' center' : '');
     el.style.setProperty('--accent', color);
     const name = cardName(card, c);
 
@@ -1013,7 +1018,10 @@
       size = Math.min(size, cw / (chars * 0.6), ch * (b.chart ? 0.18 : 0.3));
     }
     size = Math.max(14, Math.floor(size));
-    vals.forEach((v) => { v.style.fontSize = size + 'px'; });
+    const set = () => vals.forEach((v) => { v.style.fontSize = size + 'px'; });
+    set();
+    // larger names or details need room too: the number gives way, so the end of the card is not cut
+    while (size > 18 && built.some((b) => b.el.scrollHeight > b.el.clientHeight + 1)) { size -= 2; set(); }
   }
 
   function drawSpark (b) {
@@ -1116,10 +1124,14 @@
     const bg = cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent';
     const r = document.documentElement.style;
     ExtFonts.use(cfg.fontFamily, render); r.setProperty('--surface', bg);
-    const fill = { transparent: 'transparent', glass: 'rgba(255,255,255,0.55)', custom: cfg.cardColor || '#ffffff' }[cfg.cardFill] || (bg === 'transparent' ? '#ffffff' : bg);
+    const fill = { transparent: 'transparent', glass: `rgba(255,255,255,${(Math.max(0, Math.min(100, +cfg.glassLevel || 0)) / 100)})`, custom: cfg.cardColor || '#ffffff' }[cfg.cardFill] || (bg === 'transparent' ? '#ffffff' : bg);
     r.setProperty('--card-bg', fill);
-    r.setProperty('--card-border', cfg.cardBorder === false ? 'transparent' : 'rgba(11, 11, 11, 0.09)');
-    r.setProperty('--card-topbar', cfg.cardTopBar === false ? '0px' : '3px');
+    r.setProperty('--card-radius', ({ square: 0, soft: 6, extra: 18 }[cfg.cardCorners] ?? 10) + 'px');
+    r.setProperty('--card-shadow', { soft: '0 1px 2px rgba(20,27,45,.06), 0 2px 6px rgba(20,27,45,.08)', strong: '0 1px 3px rgba(20,27,45,.08), 0 5px 14px rgba(20,27,45,.13)' }[cfg.cardShadow] || 'none');
+    $('app').classList.toggle('has-shadow', cfg.cardShadow === 'strong' && cfg.cardStyle !== 'plain');
+    r.setProperty('--info-color', cfg.infoColor || '#6b6a66');
+    document.documentElement.classList.toggle('info-tinted', cfg.infoTint === 'card');
+    document.documentElement.classList.toggle('info-filled', !!cfg.infoFill);
     r.setProperty('--label-size', (+cfg.labelSize || 12) + 'px');
     r.setProperty('--detail-size', (+cfg.detailSize || 11) + 'px');
     r.setProperty('--value-weight', cfg.valueWeight || '700'); r.setProperty('--value-color', cfg.valueColor || '#0b0b0b');
@@ -1144,7 +1156,7 @@
   function loadSettings () {
     let saved = {};
     try { const raw = tableau.extensions.settings.get('config'); if (raw) saved = JSON.parse(raw); } catch (e) { /* none */ }
-    cfg = { ...DEFAULTS, ...saved };
+    cfg = { ...DEFAULTS, ...CardStyle.upgrade(saved) };
     cfg.measures = cfg.measures || {}; cfg.calcs = cfg.calcs || []; cfg.order = cfg.order || [];
     if (!saved.chartType && saved.sparkline === 'none') cfg.chartType = 'none'; // settings from 1.0–1.2
   }

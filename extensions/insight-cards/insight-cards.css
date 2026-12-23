@@ -14,7 +14,7 @@ html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background:
 .ic-title { display: flex; align-items: center; gap: 7px; font-size: var(--title-size, 16px); font-weight: 700; line-height: 1.2; }
 .ic-title > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ic-title .ext-info { font-size: .92em; }
-.on-dark .ic-title .ext-info { color: #aab2c5; }
+.on-dark .ic-title .ext-info { color: var(--info-color, #aab2c5); }
 .ic-subtitle { margin-top: 1px; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- layouts ---- */
@@ -74,7 +74,7 @@ html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background:
 .is-full .ic-ring .bg { stroke: var(--on); opacity: .26; } .is-full .ic-ring .fg { stroke: var(--on); }
 .is-full .ic-bar { background: rgba(255,255,255,.28); } .is-full .ic-bar i { background: var(--on); }
 .is-full .ic-badge { background: var(--on); color: var(--on-c); } .is-full .ic-dot { border-color: var(--bg1); }
-.is-full .ext-info, .look-night .ic-card .ext-info { color: inherit; opacity: .8; } .is-full .ext-info:hover, .look-night .ic-card .ext-info:hover { color: inherit; opacity: 1; }
+.is-full .ext-info, .look-night .ic-card .ext-info { color: var(--info-color, inherit); opacity: .8; } .is-full .ext-info:hover, .look-night .ic-card .ext-info:hover { color: var(--info-color, inherit); opacity: 1; }
 .is-alert:not(.is-full) { box-shadow: 0 0 0 1px var(--c), 0 .4em 1.1em -.5em var(--c); } .look-clean .is-alert { box-shadow: inset .25em 0 0 var(--c), 0 0 0 1px var(--c), 0 .4em 1.1em -.5em var(--c); }
 
 /* ---- list and spotlight ---- */

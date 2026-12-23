@@ -1,5 +1,5 @@
 /* Format Extension dialog for KPI Card (live preview; Cancel restores). */
-/* global tableau, KpiFormula */
+/* global tableau, KpiFormula, CardStyle */
 'use strict';
 
 (function () {
@@ -23,7 +23,7 @@
     original = tableau.extensions.settings.get('config') || null;
     let saved = {};
     try { saved = original ? JSON.parse(original) : {}; } catch (e) { saved = {}; }
-    cfg = JSON.parse(JSON.stringify({ ...DEFAULTS, ...saved }));
+    cfg = JSON.parse(JSON.stringify({ ...DEFAULTS, ...CardStyle.upgrade(saved) }));
     cfg.measures = cfg.measures || {}; cfg.calcs = cfg.calcs || [];
     cfg.order = ctx.order && ctx.order.length ? ctx.order.slice() : (cfg.order || []);
 
@@ -43,6 +43,10 @@
         if (/^spark(Months|Days)$/.test(el.name)) form.querySelectorAll(`[name="${el.name}"]`).forEach((x) => { x.value = el.value; });
         refresh(); scheduleSave();
       }
+    });
+    $('looks').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-look]'); if (!b) return;
+      Object.assign(cfg, CardStyle.LOOKS.find((l) => l.id === b.dataset.look).set); fillSimple(); refresh(); scheduleSave();
     });
     $('cards').addEventListener('input', onCardInput);
     $('cards').addEventListener('focusin', (e) => { if (e.target.classList.contains('formula')) lastFormula = e.target; });
@@ -76,7 +80,11 @@
   }
   function refresh () {
     $('bgColorField').hidden = cfg.background !== 'custom';
-    $('cardColorField').hidden = cfg.cardFill !== 'custom';
+    $('infoColorField').hidden = cfg.infoTint === 'card';
+    const now = CardStyle.current(cfg);
+    $('looks').innerHTML = CardStyle.LOOKS.map((l) => `<button type="button" class="look${l.id === now ? ' on' : ''}" data-look="${l.id}" aria-pressed="${l.id === now}"><i class="${l.id}"><b></b><u></u></i>${esc(l.name)}</button>`).join('');
+    $('boxOptions').hidden = cfg.cardStyle === 'plain';
+    $('cardColorField').hidden = cfg.cardFill !== 'custom'; $('glassField').hidden = cfg.cardFill !== 'glass';
     $('sparkMonthsField').hidden = !['auto', 'months'].includes(cfg.sparkline);
     $('sparkDaysField').hidden = !['auto', 'days'].includes(cfg.sparkline);
     $('sparkRange').hidden = cfg.sparkline === 'none';

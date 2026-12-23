@@ -2,26 +2,37 @@
  *   InfoText.icon(name, text)      → HTML of the ⓘ ('' when there is no text)
  *   InfoText.wire(el, name, text)  → makes the ⓘ inside el open its text
  *   InfoText.hide()
+ *   InfoText.look(color, filled)   → the color of every ⓘ, and whether it is a full disc with a white i
  */
 (function () {
   'use strict';
   if (window.InfoText) return;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = (t) => String(t || '').trim();
+  const GRAY = '#6b6a66';
   let tip = null;
   function injectCss () {
     const s = document.createElement('style');
     s.textContent = `
-.ext-info { flex: none; display: inline-grid; place-items: center; width: 1em; height: 1em; font-size: inherit; border-radius: 50%; color: #898781; cursor: help; position: relative; }
+.ext-info { flex: none; display: inline-grid; place-items: center; width: 1em; height: 1em; font-size: inherit; border-radius: 50%; color: var(--info-color, #6b6a66); cursor: help; position: relative; }
 .ext-info::before { content: ""; position: absolute; inset: -5px; }
 .ext-info svg { width: 100%; height: 100%; display: block; }
-.ext-info:hover, .ext-info:focus-visible { color: #0b0b0b; }
+.ext-info:hover, .ext-info:focus-visible { filter: brightness(.7); }
+.info-filled .ext-info circle:first-child { fill: currentColor; }
+.info-filled .ext-info circle:nth-child(2) { fill: #fff; }
+.info-filled .ext-info path { stroke: #fff; }
 .ext-info:focus { outline: none; }
 .ext-info:focus-visible { box-shadow: 0 0 0 2px rgba(42, 120, 214, .45); }
 .ext-info-tip { position: fixed; z-index: 60; pointer-events: none; width: max-content; background: #fff; color: #52514e; border: 1px solid rgba(11,11,11,.10); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 11px; font: 400 12px/1.45 var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); white-space: pre-line; overflow-wrap: anywhere; }
 .ext-info-tip[hidden] { display: none; }
 .ext-info-tip b { display: block; color: #0b0b0b; margin-bottom: 3px; }`;
     document.head.appendChild(s);
+  }
+  // the standard gray is left to the page, so a dark look can keep its own light ⓘ
+  function look (color, filled) {
+    const r = document.documentElement; const own = /^#[0-9a-f]{6}$/i.test(color || '') && color.toLowerCase() !== GRAY;
+    if (own) r.style.setProperty('--info-color', color); else r.style.removeProperty('--info-color');
+    r.classList.toggle('info-filled', !!filled);
   }
   function hide () { if (tip) tip.hidden = true; }
   function icon (name, text) {
@@ -49,5 +60,5 @@
     ico.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   }
   if (document.head) injectCss(); else document.addEventListener('DOMContentLoaded', injectCss);
-  window.InfoText = { icon, wire, hide };
+  window.InfoText = { icon, wire, hide, look };
 })();

@@ -52,4 +52,5 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.1.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.0.0**: First version.

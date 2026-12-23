@@ -15,7 +15,7 @@
 
 (function () {
   const DEFAULTS = {
-    title: 'Key Insights', showTitle: true, titleIcon: 'lightbulb', showTitleIcon: true, subtitle: '', info: '',
+    title: 'Key Insights', showTitle: true, titleIcon: 'lightbulb', showTitleIcon: true, subtitle: '', info: '', infoColor: '#6b6a66', infoFill: false,
     layout: 'cards', // cards | list | spot
     columns: 0, // 0 = automatic
     look: 'soft', // soft | clean | vivid | night
@@ -302,7 +302,7 @@
 
   // ================================================================ settings
   function applyStyle () {
-    const r = document.documentElement.style; const acc = MemberColors.hex(cfg.accent) || '#e8503a'; ExtFonts.use(cfg.fontFamily, render);
+    const r = document.documentElement.style; const acc = MemberColors.hex(cfg.accent) || '#e8503a'; InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, render);
     r.setProperty('--surface', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent');
     r.setProperty('--title-size', (+cfg.titleSize || 16) + 'px'); r.setProperty('--accent', acc); r.setProperty('--accent2', MemberColors.mix(acc, '#1a1030', 0.22));
     r.setProperty('--on-accent', contrast(acc, '#ffffff') < 2.1 ? '#1a1d26' : '#ffffff'); r.setProperty('--radius', { square: '0px', soft: '7px' }[cfg.corners] || '14px');

@@ -13,7 +13,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const opts = (list, v) => list.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
   // ---- presets: the look only (never KPIs, formulas, Top N, sort or title text)
-  const STYLE_KEYS = ['subtitleSize', 'subtitleColor', 'thickness', 'barSize', 'corners', 'track', 'colorMode', 'barColor', 'barColor2', 'gradientSpan',
+  const STYLE_KEYS = ['infoColor', 'infoFill', 'subtitleSize', 'subtitleColor', 'thickness', 'barSize', 'corners', 'track', 'colorMode', 'barColor', 'barColor2', 'gradientSpan',
     'labelContent', 'labelPos', 'labelAlign', 'longNames', 'fontFamily', 'labelSize', 'valueSize', 'valueWeight', 'labelColor', 'valueColor',
     'titleSize', 'titleAlign', 'showTitle', 'nullLast', 'background', 'bgColor', 'subShade', 'donutHole', 'showLegend', 'donutLegend', 'donutCenter', 'memberColors'];
   // Team presets: built into the extension, the same for everyone (send a style code to add one)

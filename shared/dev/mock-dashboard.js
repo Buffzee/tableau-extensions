@@ -6,6 +6,7 @@
  * The sheets of one entry share the filter, like Apply to Worksheets → Selected Worksheets in Tableau.
  *
  * URL options:  &w=1200&h=90 = size of the extension on the page   &latency=300 = a slow Tableau Server
+ *               &zone=fixed | stuck | refuse = the extension is not floating, Tableau ignores a resize, or refuses it (tests)
  *               &unlinked=1  = Tableau does not keep linked sheets in step (tests)   &bare=1 = no list of sheets under it
  */
 (function () {
@@ -37,7 +38,17 @@
       await wait(); const r = store.find((x) => x.sheet === name && x.field === field); if (!r) throw new Error(`[mock] ${name} has no filter on ${field}`);
       store.filter((x) => (params.get('unlinked') ? x === r : x.g === r.g)).forEach((x) => { fn(x); (listeners[x.sheet] || []).forEach((l) => setTimeout(() => l({ fieldName: field, worksheet: { name: x.sheet } }), 5)); }); draw(); return field;
     };
-    dash = { name: 'Mock dashboard', worksheets: spec.sheets.map((name) => ({
+    // the zone of the extension: floating, 1:1 with the page, with 40 px of dashboard above it
+    const z = params.get('zone'); const app = document.getElementById('app'); const size = { width: app.clientWidth, height: +params.get('h') || 104 }; const pos = { x: 20, y: 40 };
+    const saved = JSON.parse(sessionStorage.getItem('mock.zone') || 'null'); if (saved) { Object.assign(size, saved); app.style.height = size.height + 'px'; }
+    const me = { id: 7, name: 'Filter Bar', type: 'extension', isFloating: z !== 'fixed', isVisible: true, get position () { return { ...pos }; }, get size () { return { ...size }; } };
+    Object.defineProperty(window.tableau.extensions, 'dashboardObjectId', { get: () => 7, configurable: true });
+    dash = { name: 'Mock dashboard', size: { width: 3200, height: +params.get('dh') || 1440 }, objects: [me], getDashboardObjectById: (id) => (id === 7 ? me : undefined),
+      moveAndResizeDashboardObjectsAsync: async (l) => {
+        log('zone', { ...l[0] }); await wait(); if (z === 'refuse') throw new Error('[mock] refused'); if (z === 'stuck') return;
+        Object.assign(size, { width: l[0].width, height: l[0].height }); Object.assign(pos, { x: l[0].x, y: l[0].y }); app.style.height = size.height + 'px'; sessionStorage.setItem('mock.zone', JSON.stringify(size));
+      },
+      worksheets: spec.sheets.map((name) => ({
       name,
       getFiltersAsync: async () => { await wait(); log('filters', name); return store.filter((x) => x.sheet === name).map(shape); },
       applyFilterAsync: (field, values, how, o) => { log('apply', name, field, values, how, o); return change(name, field, (x) => { const ok = x.domain.filter((d) => values.includes(d === null ? '%null%' : typeof d === 'object' ? d.text : String(d))); x.applied = ok.map((d) => d); x.exclude = !!(o && o.isExcludeMode); }); },
@@ -55,9 +66,10 @@
   // the extension gets a zone of its own on the page, and the sheets are listed under it
   document.addEventListener('DOMContentLoaded', () => {
     const app = document.getElementById('app'); const w = params.get('w'); const h = params.get('h');
-    const st = document.createElement('style'); st.textContent = `body{overflow:auto}#app{position:relative!important;inset:auto!important;width:${w ? w + 'px' : '100%'}!important;height:${h || 104}px!important}`; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = `body{overflow:auto}#mock-zone{position:relative;z-index:5;width:${w ? w + 'px' : '100%'};height:${h || 104}px}#app{inset:0 0 auto 0;height:${h || 104}px}`; document.head.appendChild(st);
+    const holder = document.createElement('div'); holder.id = 'mock-zone'; app.before(holder); holder.appendChild(app); // the sheets stay where they are when the zone grows over them
     if (params.get('bare') || window.parent !== window) return;
-    const box = document.createElement('div'); box.id = 'mock-sheets'; app.after(box);
+    const box = document.createElement('div'); box.id = 'mock-sheets'; holder.after(box);
     box.style.cssText = 'margin:22px 12px;font:12px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#52514e'; draw();
   });
   function draw () {

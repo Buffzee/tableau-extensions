@@ -4,12 +4,12 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Filter Bar (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.0.0" />
+  <link rel="stylesheet" href="./format.css?v=1.1.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./format.js?v=1.0.0" defer></script>
+  <script src="./format.js?v=1.1.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -47,6 +47,8 @@
         </section>
         <section>
           <h2>Choosing values</h2>
+          <label class="fx-field">Open a filter <select name="openAs"><option value="drop">Drop down, below its button</option><option value="bar">Inside the bar</option></select></label>
+          <p class="fx-hint" id="dropHint"></p>
           <label class="fx-field">Send a change to Tableau <select name="applyNow"><option value="">When Apply is pressed (lightest)</option><option value="1">At every click</option></select></label>
           <p class="fx-hint">With <b>Apply</b>, choosing five values refreshes the sheets once instead of five times.</p>
         </section>
@@ -56,6 +58,10 @@
           <label class="fx-field" id="titleField">Title <input type="text" name="title" dir="auto" maxlength="40" /></label>
           <label class="fx-check"><input type="checkbox" name="showClear" /> "Clear all" <small>(shows only while a filter is in use)</small></label>
           <label class="fx-field">Info text <small>(optional: shows ⓘ at the end of the bar, this text on hover)</small><textarea name="info" rows="2" dir="auto" placeholder="e.g. The date does not change the Open orders card"></textarea></label>
+          <div class="fx-grid info-look">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
         </section>
         <section>
           <h2>Text and background</h2>

@@ -1,7 +1,8 @@
 /* Filter Bar – Tableau Dashboard Extension
  * A modern front for the ordinary filters that are already on the sheets of a dashboard.
- * An extension cannot draw outside its own frame, so a filter does not drop down: it opens in the bar itself.
- *   list    → one button per value, with a search box when there are many
+ * An extension cannot draw outside its own frame. To let a filter drop down, the bar asks Tableau to make its floating
+ * zone taller for as long as the filter is open (see "the zone"). Where that is not possible, it opens in the bar itself.
+ *   list    → the values, with a search box when there are many
  *   dates   → ready-made periods, two date boxes and a slider
  *   numbers → two number boxes and a slider
  *
@@ -14,10 +15,11 @@
 (function () {
   const DEFAULTS = {
     items: [], // { field, kind: list | dates | numbers, time, leads: [sheet], sheets: [all it reaches], label, more, single }
+    openAs: 'drop', // drop = below its button, bar = inside the bar
     applyNow: false, // false = with the Apply button, true = at every click
     look: 'boxes', // boxes | soft | line
     accent: '#e8503a', textColor: '#1f2a44', corners: 'round', // square | soft | round
-    showTitle: false, title: 'Filters', showClear: true, info: '',
+    showTitle: false, title: 'Filters', showClear: true, info: '', infoColor: '#6b6a66', infoFill: false,
     fontFamily: 'lato', textSize: 0, // 0 = follows the height of the bar
     background: 'transparent', bgColor: '#ffffff'
   };
@@ -28,8 +30,9 @@
   let cfg = { ...DEFAULTS }; let dash = null;
   let states = []; // by item: what Tableau says the filter is now
   const domains = new Map(); // by item: the values to choose from, once asked
-  let open = null; // { i, pick: Set | null, min, max, q } while a filter is open
-  let page = 0; // 1 = the filters under More
+  let open = null; // { i, pick: Set | null, min, max, q, drop, more } while a filter is open; { menu, drop } = the list under More
+  let page = 0; // 1 = the filters under More, inside the bar
+  let under = []; // the filters that are under More now
   let scanned = null; let note = ''; let started = false;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,24 +45,31 @@
     dash = tableau.extensions.dashboardContent.dashboard;
     loadSettings();
     try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, settingsChanged); } catch (e) { /* n/a */ }
-    new ResizeObserver(() => { const a = $('app'); if (started && (a.clientWidth !== drawn.w || a.clientHeight !== drawn.h)) draw(); }).observe($('app'));
+    new ResizeObserver(() => { const a = $('app'); if (started && !zoneBusy() && (a.clientWidth !== drawn.w || a.clientHeight !== drawn.h)) draw(); }).observe($('app'));
+    $('app').addEventListener('click', (e) => { if (open && open.drop && !e.target.closest('.fb-panel, button')) back(); }); // a click beside the list closes it
     $('bar').addEventListener('click', onBar); $('panel').addEventListener('click', onPanel); $('panel').addEventListener('input', onPanelInput);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && (open || page)) { e.preventDefault(); back(); } else if (e.key === 'Enter' && open && e.target.matches('input')) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); send(); }
+      if (e.key === 'Escape' && (open || page)) { e.preventDefault(); back(); } else if (open && open.drop && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.target.matches('[data-knob], [type=date], [type=number]')) { step(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); } else if (e.key === 'Enter' && open && e.target.matches('input')) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); send(); }
     });
     ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: openFormatDialog }, states.some(active) && { label: 'Clear all filters', icon: 'clear', action: clearAll }]);
-    await reload(); started = true; draw();
+    try { dash.addEventListener(tableau.TableauEventType.DashboardLayoutChanged, () => {}); } catch (e) { /* keeps the sizes in dash.objects up to date */ }
+    await tidyZone(); await reload(); started = true; draw();
   }
+  let lastCfg = null;
   function loadSettings () {
-    let s = {}; try { s = JSON.parse(tableau.extensions.settings.get('config') || '{}') || {}; } catch (e) { s = {}; }
+    lastCfg = tableau.extensions.settings.get('config') || '';
+    let s = {}; try { s = JSON.parse(lastCfg || '{}') || {}; } catch (e) { s = {}; }
     cfg = { ...DEFAULTS, ...s }; cfg.items = (Array.isArray(cfg.items) ? cfg.items : []).filter((it) => it && it.field && it.leads && it.leads.length);
     const accent = MemberColors.hex(cfg.accent) || DEFAULTS.accent; const st = document.documentElement.style;
     st.setProperty('--accent', accent); st.setProperty('--on-accent', MemberColors.ink(accent)); st.setProperty('--ink', MemberColors.hex(cfg.textColor) || DEFAULTS.textColor);
     st.setProperty('--bg', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? MemberColors.hex(cfg.bgColor) || '#ffffff' : 'transparent');
-    ExtFonts.use(cfg.fontFamily, () => { if (started && !open) draw(); });
+    InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, () => { if (started && !open) draw(); });
   }
   let sig = '';
-  async function settingsChanged () { loadSettings(); if (JSON.stringify(cfg.items.map(idOf)) !== sig) { open = null; page = 0; await reload(); } draw(); }
+  async function settingsChanged () {
+    const now = tableau.extensions.settings.get('config') || ''; if (now === lastCfg) return; // the size of the zone is a setting too
+    if (open && open.drop) await close(); loadSettings(); if (JSON.stringify(cfg.items.map(idOf)) !== sig) { open = null; page = 0; await reload(); } draw();
+  }
 
   // ================================================================ what Tableau has now
   const heard = new Set(); let timer = 0; let mine = 0;
@@ -69,9 +79,9 @@
     cfg.items.forEach((it) => { const w = FilterKit.sheet(dash, it.leads[0]); if (!w || heard.has(w.name)) return; heard.add(w.name); try { w.addEventListener(tableau.TableauEventType.FilterChanged, () => { if (!mine) later(); }); } catch (e) { /* n/a */ } });
     await readAll();
     // the first and last day (or number) of a slider, one small question each, after the bar is on the screen
-    cfg.items.forEach((it) => { if (it.kind !== 'list') domain(it).then(() => { if (started && !open) draw(); }).catch(() => {}); });
+    cfg.items.forEach((it) => { if (it.kind !== 'list') domain(it).then(() => { if (started) paint(); }).catch(() => {}); });
   }
-  function later () { clearTimeout(timer); timer = setTimeout(async () => { if (mine) return; await readAll(); if (!open) draw(); }, 200); }
+  function later () { clearTimeout(timer); timer = setTimeout(async () => { if (mine) return; await readAll(); paint(); }, 200); }
   let reads = 0;
   async function readAll () { const n = ++reads; const s = await FilterKit.read(dash, cfg.items); if (n === reads) states = s; }
   function domain (it) {
@@ -97,17 +107,22 @@
   // ================================================================ the bar
   let drawn = { w: 0, h: 0 };
   function draw () {
-    const app = $('app'); const w = app.clientWidth; const h = app.clientHeight; drawn = { w, h };
+    const app = $('app'); const w = app.clientWidth; const h = zoneBusy() ? zone.css : app.clientHeight; drawn = { w, h };
     const column = w < 430 && h > 150; // a narrow, tall zone: the filters stand under each other
     const px = +cfg.textSize || (column ? 13 : Math.max(11, Math.min(17, Math.round(h * 0.135))));
     app.style.setProperty('--f', px + 'px');
     app.className = `fb-root look-${cfg.look} corners-${cfg.corners}${column ? ' is-col' : ''}${!column && h < px * 4.3 ? ' is-low' : ''}${!column && h < px * 5.4 + 6 ? ' is-flat' : ''}${!column && w < 560 ? ' is-narrow' : ''}${!column && h > px * 13 ? ' is-tall' : ''}`;
-    $('bar').hidden = !!open; $('panel').hidden = !open;
-    if (open) drawPanel(); else drawBar(column);
+    // while the zone is taller, the bar keeps its own height at the top
+    app.style.setProperty('--bar-h', zoneBusy() ? h + 'px' : '100%');
+    const drop = !!open && open.drop; $('bar').hidden = !!open && !drop; $('panel').hidden = !open || (drop && !zone.big); $('panel').classList.toggle('is-drop', drop);
+    if (!open || drop) drawBar(column); if (open && !$('panel').hidden) drawPanel();
   }
+  // the bar alone: what a filter is set to has changed, an open list stays as it is
+  function paint () { if (!open) draw(); else if (open.drop) { drawBar(false); if (zone.big) anchor(); } }
   function pill (it, i) {
     const s = states[i]; const on = active(s, i); const gone = !s || s.missing; const t = summary(it, s); const all = on ? s.texts && s.texts.slice(0, 30).join(', ') : '';
-    return `<div class="fb-pill${on ? ' on' : ''}${gone ? ' gone' : ''}"><button type="button" class="fb-open" data-i="${i}" ${gone ? 'disabled' : ''} title="${esc(gone ? `The sheet "${it.leads[0]}" has no filter on ${it.field}` : `${labelOf(it)}: ${s.exclude ? 'all but ' : ''}${all || t}`)}"><span class="l" dir="auto">${esc(labelOf(it))}</span><span class="v" dir="auto">${esc(t)}</span>${ICON.down}</button>${on ? `<button type="button" class="fb-x" data-clear="${i}" aria-label="Clear ${esc(labelOf(it))}" title="Clear">${ICON.x}</button>` : ''}</div>`;
+    const isOpen = !!open && open.drop && open.i === i && !open.more;
+    return `<div class="fb-pill${isOpen ? ' open' : ''}${on ? ' on' : ''}${gone ? ' gone' : ''}"><button type="button" class="fb-open" data-i="${i}" ${gone ? 'disabled' : ''} aria-expanded="${isOpen}" title="${esc(gone ? `The sheet "${it.leads[0]}" has no filter on ${it.field}` : `${labelOf(it)}: ${s.exclude ? 'all but ' : ''}${all || t}`)}"><span class="l" dir="auto">${esc(labelOf(it))}</span><span class="v" dir="auto">${esc(t)}</span>${ICON.down}</button>${on ? `<button type="button" class="fb-x" data-clear="${i}" aria-label="Clear ${esc(labelOf(it))}" title="Clear">${ICON.x}</button>` : ''}</div>`;
   }
   function drawBar (column) {
     const bar = $('bar'); const items = cfg.items;
@@ -118,47 +133,69 @@
     const head = (page ? `<button type="button" class="fb-round" data-act="back" aria-label="Back" title="Back">${ICON.back}</button>` : '') + (cfg.showTitle && !page ? `<span class="fb-title">${ICON.funnel}<b dir="auto">${esc(cfg.title)}</b></span>` : '');
     const tail = `${InfoText.icon('the filters', cfg.info)}${cfg.showClear ? `<button type="button" class="fb-clear" data-act="clear" ${rest ? '' : 'disabled'}>Clear all</button>` : ''}`;
     const front = items.map((it, i) => ({ it, i })).filter((x) => !x.it.more); const back = items.map((it, i) => ({ it, i })).filter((x) => x.it.more);
-    const more = (l) => { const n = l.filter((x) => active(states[x.i], x.i)).length; return `<button type="button" class="fb-more${n ? ' on' : ''}" data-act="more">+ More (${l.length})${n ? `<i title="${n} in use">${n}</i>` : ''}</button>`; };
+    const more = (l) => { const n = l.filter((x) => active(states[x.i], x.i)).length; return `<button type="button" class="fb-more${n ? ' on' : ''}${open && open.drop && (open.menu || open.more) ? ' open' : ''}" data-act="more">+ More (${l.length})${n ? `<i title="${n} in use">${n}</i>` : ''}</button>`; };
     const put = (shown, hidden) => { bar.innerHTML = `${head}<div class="fb-pills">${shown.map((x) => pill(x.it, x.i)).join('')}</div>${hidden.length && !page ? more(hidden) : ''}${tail}`; };
     if (column) { page = 0; put([...front, ...back], []); } else {
       // as many as fit; the others go under More
-      let n = front.length; const under = () => [...front.slice(n), ...back]; put(front, under());
-      const box = () => bar.querySelector('.fb-pills'); while (n > 1 && box().scrollWidth > box().clientWidth + 1) { n--; put(front.slice(0, n), under()); }
-      if (page) { const l = under(); if (l.length) put(l, []); else { page = 0; draw(); return; } }
+      let n = front.length; const hidden = () => [...front.slice(n), ...back]; put(front, hidden());
+      const box = () => bar.querySelector('.fb-pills'); while (n > 1 && box().scrollWidth > box().clientWidth + 1) { n--; put(front.slice(0, n), hidden()); }
+      under = hidden().map((x) => x.i);
+      if (page) { const l = under.map((i) => ({ it: items[i], i })); if (l.length) put(l, []); else { page = 0; draw(); return; } }
     }
     InfoText.wire(bar, cfg.showTitle ? cfg.title : '', cfg.info);
   }
   function onBar (e) {
     const b = e.target.closest('button'); if (!b) return; InfoText.hide();
-    if (b.dataset.i) openFilter(+b.dataset.i); else if (b.dataset.clear) change(+b.dataset.clear, null); else if (b.dataset.act === 'more') { page = 1; draw(); focus('.fb-open'); } else if (b.dataset.act === 'back') back(); else if (b.dataset.act === 'clear') clearAll(); else if (b.dataset.act === 'format') openFormatDialog();
+    if (b.dataset.i) { if (open && open.i === +b.dataset.i && !open.more) back(); else { settleNow(); openFilter(+b.dataset.i); } } else if (b.dataset.clear) { if (open) back(); change(+b.dataset.clear, null); } else if (b.dataset.act === 'more') openMore(); else if (b.dataset.act === 'back') back(); else if (b.dataset.act === 'clear') { if (open) back(); clearAll(); } else if (b.dataset.act === 'format') openFormatDialog();
   }
   // the focus moves along for people who use the keyboard; after a click it would only draw a ring
   let keys = false; document.addEventListener('keydown', () => { keys = true; }, true); document.addEventListener('pointerdown', () => { keys = false; }, true);
   function focus (sel) { if (!keys && !/search/.test(sel)) return; const el = $('app').querySelector(sel); if (el) el.focus({ preventScroll: true }); }
 
   // ================================================================ an open filter
-  async function openFilter (i) {
-    const it = cfg.items[i]; const me = open = { i, wait: true, q: '' }; draw(); focus('.fb-round');
+  async function openFilter (i, more) {
+    const it = cfg.items[i]; const me = open = { i, wait: true, q: '', drop: canDrop(), more: !!more }; draw(); focus('.fb-round');
+    if (me.drop) unfold(me);
     try { const d = await domain(it); if (open !== me) return; me.d = d; } catch (e) { if (open !== me) return; me.wait = false; me.error = e.message || String(e); draw(); return; }
     // a change made elsewhere since the last look
     await readAll(); if (open !== me) return; const s = states[i]; me.wait = false;
     if (!s || s.missing) { me.error = 'Tableau no longer has this filter.'; draw(); return; }
     if (it.kind === 'list') { const have = new Set(s.keys); me.pick = s.all ? null : new Set(me.d.list.filter((v) => have.has(v.key) !== s.exclude).map((v) => v.key)); if (me.pick && !me.pick.size) me.pick = null; me.first = me.pick ? [...me.pick] : null; } else { const r = range(it, s); me.min = r.full || r.min === null ? me.d.min : Math.max(me.d.min, r.min); me.max = r.full || r.max === null ? me.d.max : Math.min(me.d.max, r.max); me.first = [me.min, me.max]; }
-    draw(); focus(it.kind === 'list' && me.d.list.length >= SEARCH_FROM ? '.fb-search input' : '.fb-chip');
+    draw(); focusPanel();
   }
-  function back () {
-    if (open) { const i = open.i; open = null; draw(); focus(`[data-i="${i}"]`); } else { page = 0; draw(); focus('[data-act=more]'); }
+  function focusPanel () { if (open && !open.wait) focus($('panel').querySelector('.fb-search') ? '.fb-search input' : '.fb-chip'); }
+  // the filters that did not fit: a list below the button, or the bar shows them instead of the others
+  function openMore () { if (open && (open.menu || open.more)) { back(true); return; } settleNow(); if (!canDrop()) { open = null; page = 1; draw(); focus('.fb-open'); return; } const me = open = { menu: true, drop: true }; draw(); unfold(me); }
+  async function unfold (me) {
+    const ok = await grow(); if (open !== me) return;
+    if (ok) { draw(); focusPanel(); return; }
+    if (me.menu) { open = null; page = 1; } else me.drop = false; // this Tableau keeps the size of the zone: open inside the bar
+    draw(); focusPanel();
   }
-  const touched = () => { const o = open; if (!o || o.wait || o.error) return false; if (o.pick !== undefined) return JSON.stringify(o.pick ? [...o.pick].sort() : null) !== JSON.stringify(o.first ? [...o.first].sort() : null); return o.min !== o.first[0] || o.max !== o.first[1]; };
+  function step (by) { const l = [...$('panel').querySelectorAll('.fb-row, .fb-chip')]; if (!l.length) return; const i = l.indexOf(document.activeElement); (l[i < 0 ? (by > 0 ? 0 : l.length - 1) : Math.max(0, Math.min(l.length - 1, i + by))]).focus(); }
+  function close () { open = null; const p = fold(); draw(); return p; }
+  function back (all) {
+    if (open && open.more && open.drop && all !== true) { open = { menu: true, drop: true }; draw(); return; } // back to the list under More
+    if (open) { const i = open.i; const m = open.menu || open.more; if (open.drop) close(); else { open = null; draw(); } focus(m ? '[data-act=more]' : `[data-i="${i}"]`); } else { page = 0; draw(); focus('[data-act=more]'); }
+  }
+  const touched = () => { const o = open; if (!o || o.menu || o.wait || o.error) return false; if (o.pick !== undefined) return JSON.stringify(o.pick ? [...o.pick].sort() : null) !== JSON.stringify(o.first ? [...o.first].sort() : null); return o.min !== o.first[0] || o.max !== o.first[1]; };
 
   function drawPanel () {
-    const o = open; const it = cfg.items[o.i]; const p = $('panel');
-    const head = `<button type="button" class="fb-round" data-act="back" aria-label="Back to all filters" title="Back">${ICON.back}</button><div class="fb-name"><b dir="auto">${esc(labelOf(it))}</b><span id="now" dir="auto"></span></div>`;
-    if (o.wait || o.error) { p.innerHTML = `${head}<p class="fb-msg">${o.error ? esc(o.error) : '<i class="fb-spin"></i>Loading the values…'}</p>`; return; }
-    const search = it.kind === 'list' && o.d.list.length >= SEARCH_FROM ? `<label class="fb-search">${ICON.search}<input type="search" value="${esc(o.q)}" placeholder="Search ${o.d.list.length}" aria-label="Search ${esc(labelOf(it))}"></label>` : '';
-    p.innerHTML = `${head}${search}<div class="fb-body kind-${it.kind}" id="body"></div><div class="fb-do">${cfg.applyNow ? `<button type="button" class="fb-btn main" data-act="back">Done</button>` : '<button type="button" class="fb-btn main" data-act="apply" id="apply">Apply</button>'}</div>`;
+    const o = open; const p = $('panel');
+    if (o.menu) { p.innerHTML = `<div class="fb-rows">${under.map((i) => { const s = states[i]; const gone = !s || s.missing; return `<button type="button" class="fb-row${active(s, i) ? ' on' : ''}" data-row="${i}" ${gone ? 'disabled' : ''}><span dir="auto">${esc(labelOf(cfg.items[i]))}</span><b dir="auto">${esc(summary(cfg.items[i], s))}</b>${ICON.right}</button>`; }).join('')}</div>`; anchor(); return; }
+    const it = cfg.items[o.i];
+    const head = o.drop ? (o.more ? `<div class="fb-head"><button type="button" class="fb-round" data-act="back" aria-label="Back" title="Back">${ICON.back}</button><b dir="auto">${esc(labelOf(it))}</b></div>` : '') : `<button type="button" class="fb-round" data-act="back" aria-label="Back to all filters" title="Back">${ICON.back}</button><div class="fb-name"><b dir="auto">${esc(labelOf(it))}</b><span id="now" dir="auto"></span></div>`;
+    if (o.wait || o.error) { p.innerHTML = `${head}<p class="fb-msg">${o.error ? esc(o.error) : '<i class="fb-spin"></i>Loading the values…'}</p>`; if (o.drop) anchor(); return; }
+    const search = it.kind === 'list' && o.d.list.length >= (o.drop ? 9 : SEARCH_FROM) ? `<label class="fb-search">${ICON.search}<input type="search" value="${esc(o.q)}" placeholder="Search ${o.d.list.length}" aria-label="Search ${esc(labelOf(it))}"></label>` : '';
+    p.innerHTML = `${head}${search}<div class="fb-body kind-${it.kind}" id="body"></div><div class="fb-do">${o.drop ? '<span id="now" dir="auto"></span>' : ''}${cfg.applyNow ? `<button type="button" class="fb-btn main" data-act="done">Done</button>` : '<button type="button" class="fb-btn main" data-act="apply" id="apply">Apply</button>'}</div>`;
     if (it.kind === 'list') drawChips(); else drawRange(it);
-    say();
+    say(); if (o.drop) anchor();
+  }
+  // the open list stands under its button, inside the frame
+  function anchor () {
+    const p = $('panel'); const b = $('bar').querySelector(open.menu || open.more ? '.fb-more' : `.fb-open[data-i="${open.i}"]`); if (!b) return; const a = $('app').getBoundingClientRect(); const r = b.closest('.fb-pill, .fb-more').getBoundingClientRect(); const dates = !open.menu && cfg.items[open.i].kind !== 'list';
+    p.style.setProperty('--w', Math.round(dates ? 0 : r.width) + 'px'); p.classList.toggle('is-range', dates); const top = Math.min(r.bottom - a.top + 5, zone.css); p.style.top = top + 'px'; p.style.maxHeight = $('app').clientHeight - top - 12 + 'px';
+    p.style.left = Math.max(4, Math.min(r.left - a.left, a.width - p.offsetWidth - 12)) + 'px';
   }
   function say () { // the line under the name, and the Apply button
     const o = open; const it = cfg.items[o.i]; const el = $('now'); if (!el) return;
@@ -169,17 +206,17 @@
   // ---- list
   function drawChips () {
     const o = open; const it = cfg.items[o.i]; const q = o.q.trim().toLowerCase(); const list = o.d.list.filter((v) => !q || v.text.toLowerCase().includes(q)); const role = it.single ? 'radio' : 'checkbox';
-    const chip = (key, text, on, all) => `<button type="button" class="fb-chip${on ? ' on' : ''}${all ? ' all' : ''}" role="${role}" aria-checked="${on}" ${all ? 'data-all="1"' : `data-key="${esc(key)}"`} dir="auto">${on && !all ? ICON.check : ''}${esc(text)}</button>`;
+    const chip = (key, text, on, all) => `<button type="button" class="fb-chip${on ? ' on' : ''}${all ? ' all' : ''}" role="${role}" aria-checked="${on}" ${all ? 'data-all="1"' : `data-key="${esc(key)}"`} dir="auto">${on && (!all || o.drop) ? ICON.check : ''}${esc(text)}</button>`;
     // a very long list shows its first values; the search box finds the others
     const MAX = 300; $('body').innerHTML = `<button type="button" class="fb-side l" data-side="-1" aria-label="Earlier values" hidden>${ICON.left}</button><div class="fb-chips" id="chips" role="${it.single ? 'radiogroup' : 'group'}">${q ? '' : chip('', 'All', !o.pick, true)}${list.slice(0, MAX).map((v) => chip(v.key, v.text, !!o.pick && o.pick.has(v.key))).join('')}${list.length ? '' : '<span class="fb-none">Nothing matches this search.</span>'}${list.length > MAX ? `<span class="fb-none">and ${num(list.length - MAX)} more: search to find them</span>` : ''}</div><button type="button" class="fb-side r" data-side="1" aria-label="More values" hidden>${ICON.right}</button>`;
-    const c = $('chips'); c.addEventListener('scroll', sides, { passive: true }); c.addEventListener('wheel', (e) => { if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); sides();
+    const c = $('chips'); c.addEventListener('scroll', sides, { passive: true }); c.addEventListener('wheel', (e) => { if (!open.drop && c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); sides();
   }
-  function sides () { const c = $('chips'); if (!c) return; const wide = c.scrollWidth > c.clientWidth + 2; $('body').querySelector('.fb-side.l').hidden = !wide || c.scrollLeft < 4; $('body').querySelector('.fb-side.r').hidden = !wide || c.scrollLeft > c.scrollWidth - c.clientWidth - 4; }
+  function sides () { const c = $('chips'); if (!c || open.drop) return; const wide = c.scrollWidth > c.clientWidth + 2; $('body').querySelector('.fb-side.l').hidden = !wide || c.scrollLeft < 4; $('body').querySelector('.fb-side.r').hidden = !wide || c.scrollLeft > c.scrollWidth - c.clientWidth - 4; }
   function toggle (key) {
     const o = open; const it = cfg.items[o.i];
     // from All, the first click means "only this one"; without any value left it is All again
     if (key === null) o.pick = null; else if (it.single || !o.pick) o.pick = new Set([key]); else { if (o.pick.has(key)) o.pick.delete(key); else o.pick.add(key); if (!o.pick.size || o.pick.size === o.d.list.length) o.pick = null; }
-    $('chips').querySelectorAll('.fb-chip').forEach((b) => { const on = b.dataset.all ? !o.pick : !!o.pick && o.pick.has(b.dataset.key); if (on === b.classList.contains('on')) return; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (!b.dataset.all) { if (on) b.insertAdjacentHTML('afterbegin', ICON.check); else b.querySelector('svg').remove(); } });
+    $('chips').querySelectorAll('.fb-chip').forEach((b) => { const on = b.dataset.all ? !o.pick : !!o.pick && o.pick.has(b.dataset.key); if (on === b.classList.contains('on')) return; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (!b.dataset.all || o.drop) { if (on) b.insertAdjacentHTML('afterbegin', ICON.check); else b.querySelector('svg').remove(); } });
     sides(); say(); soon();
   }
 
@@ -236,7 +273,7 @@
 
   function onPanel (e) {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'back') { if (cfg.applyNow) flush(); back(); } else if (b.dataset.act === 'apply') send(); else if (b.dataset.side) { const c = $('chips'); c.scrollBy({ left: +b.dataset.side * c.clientWidth * 0.8, behavior: 'smooth' }); } else if (b.dataset.all) toggle(null); else if ('key' in b.dataset) toggle(b.dataset.key); else if (b.dataset.a) { open.min = +b.dataset.a; open.max = +b.dataset.b; document.activeElement.blur(); place(); soon(); }
+    if (b.dataset.row) openFilter(+b.dataset.row, true); else if (b.dataset.act === 'back' || b.dataset.act === 'done') { settleNow(); back(b.dataset.act === 'done'); } else if (b.dataset.act === 'apply') send(); else if (b.dataset.side) { const c = $('chips'); c.scrollBy({ left: +b.dataset.side * c.clientWidth * 0.8, behavior: 'smooth' }); } else if (b.dataset.all) toggle(null); else if ('key' in b.dataset) toggle(b.dataset.key); else if (b.dataset.a) { open.min = +b.dataset.a; open.max = +b.dataset.b; document.activeElement.blur(); place(); soon(); }
   }
   function onPanelInput (e) {
     if (e.target.type === 'search') { open.q = e.target.value; drawChips(); }
@@ -251,37 +288,85 @@
   // ================================================================ sending a change
   let nowTimer = 0; let pending = false;
   function soon () { if (!cfg.applyNow || !touched()) return; pending = true; clearTimeout(nowTimer); nowTimer = setTimeout(flush, 500); }
+  function settleNow () { if (cfg.applyNow && open) flush(); }
   function flush () { clearTimeout(nowTimer); if (!pending || !open) return; pending = false; const o = open; const v = wanted(); o.first = o.pick !== undefined ? (o.pick ? [...o.pick] : null) : [o.min, o.max]; change(o.i, v); }
   function wanted () {
     const o = open; if (o.pick !== undefined) return o.pick ? { keys: [...o.pick], texts: [...o.pick].map((k) => o.d.list.find((v) => v.key === k).text) } : null;
     return o.min === o.d.min && o.max === o.d.max ? null : { min: o.min, max: o.max };
   }
-  function send () { if (!open || open.wait || open.error) return; if (!touched()) { back(); return; } const i = open.i; const v = wanted(); open = null; draw(); focus(`[data-i="${i}"]`); change(i, v); }
+  function send () { if (!open || open.menu || open.wait || open.error) return; if (!touched()) { back(true); return; } const i = open.i; const v = wanted(); const m = open.more; if (open.drop) close(); else { open = null; draw(); } focus(m ? '[data-act=more]' : `[data-i="${i}"]`); change(i, v); }
   function guess (it, v) { if (it.kind === 'list') return v ? { kind: 'list', all: false, exclude: false, keys: v.keys, texts: v.texts } : { kind: 'list', all: true, exclude: false, keys: [], texts: [] }; const d = known(it) || {}; const r = v || d; return it.kind === 'dates' ? { minDay: r.min ?? null, maxDay: r.max ?? null } : { minNum: r.min ?? null, maxNum: r.max ?? null }; }
   async function change (i, v) {
     const it = cfg.items[i]; const id = idOf(it); mine++; busy(); reads++;
-    states[i] = guess(it, v); if (!open) draw(); // the bar answers at once; Tableau follows
-    let now = null;
+    states[i] = guess(it, v); paint(); // the bar answers at once; Tableau follows
+    let now = null; if (!open && zoneBusy()) await Promise.race([settled, new Promise((r) => setTimeout(r, 900))]); // the list closes first, then the sheets refresh
     try { now = await FilterKit.apply(dash, it, v); } catch (e) { console.error(e); fail(`${labelOf(it)} was not changed: ${e.message || e}`); }
     // events of our own change arrive a little later than its answer
-    setTimeout(async () => { mine--; busy(); if (mine) return; if (now && cfg.items[i] && idOf(cfg.items[i]) === id) states[i] = now; else await readAll(); if (!open) draw(); }, 250);
+    setTimeout(async () => { mine--; busy(); if (mine) return; if (now && cfg.items[i] && idOf(cfg.items[i]) === id) states[i] = now; else await readAll(); paint(); }, 250);
   }
   async function clearAll () { page = 0; const on = states.map((s, i) => (active(s, i) ? i : -1)).filter((i) => i >= 0); await Promise.all(on.map((i) => change(i, null))); }
-  function busy () { $('busy').hidden = !mine; }
+  function busy () { $('busy').hidden = !mine && !(open && open.drop && !zone.big); }
   let failTimer = 0;
   function fail (t) { let el = $('fail'); if (!el) { el = document.createElement('div'); el.id = 'fail'; el.className = 'fb-fail'; el.setAttribute('role', 'alert'); $('app').appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(failTimer); failTimer = setTimeout(() => { el.hidden = true; }, 6000); }
 
+  // ================================================================ the zone: taller while a list is open, then back
+  const zone = { big: false, css: 0, base: null, more: 0, failed: false }; let want = false; let settled = null;
+  const zoneBusy = () => zone.big || want || !!settled;
+  const zoneKey = () => 'filterbar.zone.' + dash.name + '.' + tableau.extensions.dashboardObjectId;
+  function self () {
+    try { const id = tableau.extensions.dashboardObjectId; if (id !== undefined && dash.getDashboardObjectById) { const o = dash.getDashboardObjectById(id); if (o) return o; } const l = dash.objects.filter((o) => o.type === 'extension'); return l.length === 1 ? l[0] : null; } catch (e) { return null; }
+  }
+  const floating = () => { const o = self(); return !!o && o.isFloating; };
+  // how much taller: room for about ten values, never past the bottom of the dashboard
+  function room () { const o = self(); const px = parseFloat(getComputedStyle($('app')).getPropertyValue('--f')) || 14; return Math.round(Math.min(px * 30, dash.size && dash.size.height ? dash.size.height - (o.position.y + (zone.base ? zone.base.h : o.size.height)) : px * 30)); }
+  function canDrop () { if (cfg.openAs !== 'drop' || zone.failed || !dash.moveAndResizeDashboardObjectsAsync || $('app').classList.contains('is-col')) return false; return floating() && room() >= 180; }
+  const near = (a, b) => Math.abs(a - b) <= 2;
+  async function resize (height) { const o = self(); await dash.moveAndResizeDashboardObjectsAsync([{ dashboardObjectID: o.id, x: o.position.x, y: o.position.y, width: o.size.width, height }]); }
+  function remember (rec) {
+    try { if (rec) sessionStorage.setItem(zoneKey(), JSON.stringify({ ...rec, t: Date.now() })); else sessionStorage.removeItem(zoneKey()); } catch (e) { /* storage blocked */ }
+    // saved or published with a list open: the next start finds the tall size in here and puts it right
+    if (rec && ExtMenu.authoring()) { const s = JSON.stringify(rec); if (tableau.extensions.settings.get('zone') !== s) { tableau.extensions.settings.set('zone', s); tableau.extensions.settings.saveAsync().catch(() => {}); } }
+  }
+  function settle () {
+    if (!settled) settled = (async () => {
+      while (zone.big !== want && !(want && zone.failed)) {
+        if (want) {
+          const o = self(); zone.base = { w: o.size.width, h: o.size.height }; zone.more = room(); remember({ ...zone.base, o: zone.base.h + zone.more });
+          try { await resize(zone.base.h + zone.more); if (!await grown(zone.css + zone.more * 0.8)) throw new Error('The zone kept its size'); zone.big = true; } catch (e) { console.warn('Filters open inside the bar:', e.message || e); zone.failed = true; await resize(zone.base.h).catch(() => {}); remember(null); }
+        } else {
+          // resized by the author while the list was open: take off only what was added
+          const h = self().size.height; const to = near(h, zone.base.h + zone.more) || near(h, zone.base.h) ? zone.base.h : Math.max(40, h - zone.more);
+          for (let i = 0; i < 3; i++) { try { await resize(to); break; } catch (e) { await new Promise((r) => setTimeout(r, 400)); } }
+          await grown(0, zone.css + zone.more * 0.5); zone.big = false; zone.base = null; remember(null);
+        }
+      }
+    })().catch((e) => { console.error(e); zone.failed = true; zone.big = false; }).then(() => { settled = null; if (!want && !zone.big) draw(); });
+    return settled;
+  }
+  // Tableau has answered; the frame itself follows a moment later
+  async function grown (min, max = 1e9) { for (let t = 0; t < 40; t++) { const h = $('app').clientHeight; if (h >= min && h <= max) return true; await new Promise((r) => setTimeout(r, 40)); } return false; }
+  async function grow () { if (!zoneBusy()) zone.css = $('app').clientHeight; want = true; draw(); busy(); await settle(); if (want && !zone.big && !zone.failed) await settle(); if (zone.failed) want = false; busy(); return zone.big && want; }
+  function fold () { want = false; return zone.big || settled ? settle() : Promise.resolve(); }
+  async function tidyZone () {
+    let rec = null; let own = null; try { own = JSON.parse(sessionStorage.getItem(zoneKey()) || 'null'); } catch (e) { /* storage blocked */ } try { rec = own || JSON.parse(tableau.extensions.settings.get('zone') || 'null'); } catch (e) { rec = null; }
+    const o = self(); const off = 'filterbar.nodrop';
+    try { if (own && Date.now() - own.t < 4000) sessionStorage.setItem(off, '1'); if (sessionStorage.getItem(off)) zone.failed = true; } catch (e) { /* storage blocked */ } // the resize itself started the extension again: don't try that twice
+    if (rec && o && o.isFloating && near(o.size.width, rec.w) && near(o.size.height, rec.o) && !near(rec.o, rec.h)) { try { await resize(rec.h); await grown(0, $('app').clientHeight - (rec.o - rec.h) * 0.5); } catch (e) { console.warn(e); } }
+    remember(null);
+  }
+
   // ================================================================ Format Extension
   async function openFormatDialog () {
+    if (open) { if (open.drop) await close(); else { open = null; draw(); } }
     busyScan(true);
     try { scanned = await FilterKit.scan(dash); } catch (e) { scanned = { groups: [], skipped: [] }; note = e.message || String(e); }
     busyScan(false);
-    const url = new URL('format.html' + window.location.search, window.location.href).href; const ctx = { ...scanned, sheets: dash.worksheets.map((w) => w.name) };
+    const url = new URL('format.html' + window.location.search, window.location.href).href; const ctx = { ...scanned, sheets: dash.worksheets.map((w) => w.name), floating: floating() };
     try { await tableau.extensions.ui.displayDialogAsync(url, JSON.stringify({ ctx, defaults: DEFAULTS }), { width: 620, height: 740 }); } catch (e) { if (!(tableau.ErrorCodes && e.errorCode === tableau.ErrorCodes.DialogClosedByUser)) console.error(e); }
     settingsChanged();
   }
   function busyScan (on) { $('busy').hidden = !on && !mine; const m = $('bar').querySelector('[data-act=format]'); if (m) { m.disabled = on; m.textContent = on ? 'Reading the filters…' : 'Choose filters'; } }
 
-  if (window.MockTableau) window.__filterBar = { get states () { return states; }, get open () { return open; } };
+  if (window.MockTableau) window.__filterBar = { zone, get states () { return states; }, get open () { return open; } };
   init();
 })();

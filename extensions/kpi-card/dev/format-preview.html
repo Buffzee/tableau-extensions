@@ -4,13 +4,14 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.13.0" />
+  <meta name="ext-version" content="1.14.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format KPI Card (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.13.0" />
+  <link rel="stylesheet" href="./format.css?v=1.14.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./kpi-formula.js?v=1.13.0"></script>
-  <script src="./format.js?v=1.13.0" defer></script>
+  <script src="./kpi-formula.js?v=1.14.0"></script>
+  <script src="./card-style.js?v=1.14.0"></script>
+  <script src="./format.js?v=1.14.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -154,13 +155,31 @@
             <label class="fx-field">Cards per row
               <select name="columns"><option value="auto">Automatic</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
             </label>
-            <label class="fx-field">Card style
-              <select name="cardStyle"><option value="card">Card with color bar</option><option value="plain">Plain (no box)</option></select>
-            </label>
             <label class="fx-field">Align
               <select name="align"><option value="left">Left</option><option value="center">Center</option></select>
             </label>
           </div>
+          <label class="fx-check"><input type="checkbox" name="topRoom" /> Leave room for the period buttons</label>
+          <p class="fx-hint">For a sheet without the buttons that stands next to one with them: the cards then start at the same height.</p>
+        </section>
+        <section>
+          <h2>Card shape</h2>
+          <div class="looks" id="looks"></div>
+          <div class="fx-grid" id="boxOptions">
+            <label class="fx-field">Corners
+              <select name="cardCorners"><option value="square">Square</option><option value="soft">Slightly round</option><option value="round">Round</option><option value="extra">Very round</option></select>
+            </label>
+            <label class="fx-field">Card color shows
+              <select name="cardAccent"><option value="top">On top</option><option value="left">On the left</option><option value="bottom">At the bottom</option><option value="none">Nowhere</option></select>
+            </label>
+            <label class="fx-field">Outline
+              <select name="cardEdge"><option value="line">Thin gray line</option><option value="color">In the card color</option><option value="light">White edge</option><option value="none">None</option></select>
+            </label>
+            <label class="fx-field">Shadow
+              <select name="cardShadow"><option value="none">None</option><option value="soft">Soft</option><option value="strong">Strong</option></select>
+            </label>
+          </div>
+          <p class="fx-hint">Pick a look, then change any part of it. The color of each card is set in Cards.</p>
         </section>
         <section>
           <h2>Text</h2>
@@ -172,15 +191,24 @@
             <select name="valueWeight"><option value="400">Regular</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select>
             <input type="color" name="valueColor" />
             <span class="n">Card name</span>
-            <select name="labelSize"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select>
+            <select name="labelSize"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option><option>28</option><option>32</option></select>
             <select name="labelWeight"><option value="400">Regular</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select>
             <input type="color" name="labelColor" />
             <span class="n">Details</span>
-            <select name="detailSize"><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select>
+            <select name="detailSize"><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select>
             <select name="detailWeight"><option value="400">Regular</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select>
             <input type="color" name="detailColor" />
           </div>
           <p class="fx-hint">Details = dates, comparison text and the small values. "Color the big number" (Big number tab) overrides its color with green / yellow / red.</p>
+          <h3>The ⓘ next to the name</h3>
+          <div class="fx-grid">
+            <label class="fx-field">ⓘ color
+              <select name="infoTint"><option value="own">One color</option><option value="card">Each card's own color</option></select>
+            </label>
+            <label class="fx-color" id="infoColorField">Color <input type="color" name="infoColor" /></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ (easier to see)</label>
+          <p class="fx-hint">The ⓘ shows on cards that have an Info text (Cards tab) and grows with the card name.</p>
         </section>
         <section>
           <h2>Background</h2>
@@ -190,13 +218,15 @@
             </label>
             <label class="fx-color" id="bgColorField">Color <input type="color" name="bgColor" /></label>
             <label class="fx-field">Card fill
-              <select name="cardFill"><option value="white">White</option><option value="transparent">Transparent</option><option value="glass">Glass (see-through white)</option><option value="custom">Custom color</option></select>
+              <select name="cardFill"><option value="white">White</option><option value="transparent">Transparent</option><option value="glass">Glass (see-through white)</option><option value="tint">Light shade of the card color</option><option value="custom">Custom color</option></select>
+            </label>
+            <label class="fx-field" id="glassField">Glass
+              <select name="glassLevel"><option value="25">Very clear (25% white)</option><option value="40">Clear (40%)</option><option value="55">Medium (55%)</option><option value="70">Milky (70%)</option><option value="85">Almost white (85%)</option></select>
             </label>
             <label class="fx-color" id="cardColorField">Color <input type="color" name="cardColor" /></label>
           </div>
-          <label class="fx-check"><input type="checkbox" name="cardBorder" /> Card border</label>
-          <label class="fx-check"><input type="checkbox" name="cardTopBar" /> Colored bar on top of each card</label>
           <p class="fx-hint">Background = the area behind the cards. Card fill = inside each card; Transparent or Glass lets your dashboard background show through.</p>
+          <p class="fx-hint"><b>A white box behind the cards on a dashboard?</b> That is Tableau's own shading. On the sheet: <b>Format → Shading → Worksheet: None</b>. On the dashboard, with the sheet selected: <b>Layout → Background: None</b>.</p>
         </section>
       </div>
     </main>

@@ -57,7 +57,7 @@ The extension runs inside Tableau and its code makes no network calls, so your d
      - Use ▲ ▼ to change the order and *Hide* to hide input measures.
    - **Big number**: Last day, MTD, Last month, YTD or Total (all dates); compare with previous day / LMTD / previous month (automatic) or the same period last year; viewer buttons; small values for the other periods; target bar; mini trend line.
    - **Chart**: mini trend line, bars per date + running total, bars, line, running total or none (per card in Cards). Dates: all, or the last N months or days. The running total adds up over all dates or restarts each month (MTD) or year (YTD).
-   - **Look**: title, cards per row, card style, alignment, font, text sizes, background.
+   - **Look**: title, cards per row, alignment, card shape (eight looks, or your own corners, color bar, outline and shadow), font, text sizes, color of the ⓘ, background, glass.
 
 ## How the numbers are calculated
 
@@ -90,6 +90,7 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.14.0**: *Card shape* (Look): eight looks, plus corners, color bar, outline and shadow. The color bar follows the round corners, and a card without it has its outline all the way round. Card names up to 32, details up to 20; the big number makes room. Color of the ⓘ, or the color of each card. *Glass* in five strengths, and *Leave room for the period buttons*.
 - **1.13.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.12.1**: Each split bar label starts under its own color. When a piece is too narrow, its label ends under it instead.
 - **1.12.0**: *Bar thickness* for the split bar: thin (as before) to huge, or fill the card.

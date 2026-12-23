@@ -4,12 +4,12 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.7.0" />
+  <meta name="ext-version" content="1.8.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Month Compare Plus (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.7.0" />
+  <link rel="stylesheet" href="./format.css?v=1.8.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./format.js?v=1.7.0" defer></script>
+  <script src="./format.js?v=1.8.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -98,6 +98,10 @@
             <label class="fx-field">Title <input type="text" name="title" placeholder="The KPI name" /></label>
           </div>
           <label class="fx-field">Info text <small>(optional: shows ⓘ next to the title, this text on hover)</small><textarea name="info" rows="2" dir="auto" placeholder="What the chart shows, in a sentence or two"></textarea></label>
+          <div class="fx-grid info-look">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
         </section>
         <section>
           <h2>Colors</h2>

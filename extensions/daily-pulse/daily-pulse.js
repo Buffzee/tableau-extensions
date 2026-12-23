@@ -20,7 +20,7 @@
   const DAY = 864e5;
   const MON = StdKit.MON; const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DEFAULTS = {
-    title: '', showTitle: true, showSubtitle: true, titleIcon: true, info: '', kpiName: '',
+    title: '', showTitle: true, showSubtitle: true, titleIcon: true, info: '', infoColor: '#6b6a66', infoFill: false, kpiName: '',
     chart: 'lines', // lines | stack | lanes | share
     btnChart: true, // the view buttons on the chart
     grain: 'auto', // auto | day | week | month
@@ -822,7 +822,7 @@
   function applyStyle () {
     const r = document.documentElement.style;
     r.setProperty('--surface', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent');
-    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px'); r.setProperty('--legend-size', (+cfg.legendSize || 12) + 'px');
+    InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, render); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px'); r.setProperty('--legend-size', (+cfg.legendSize || 12) + 'px');
     r.setProperty('--accent', MemberColors.hex(cfg.accent) || '#2a78d6'); $('tooltip').classList.toggle('dark', cfg.tipStyle === 'dark');
   }
   function showEmpty (html) { const e = $('empty'); e.innerHTML = `<div>${html}</div>`; e.hidden = false; }

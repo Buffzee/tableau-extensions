@@ -1,7 +1,7 @@
 {
   "name": "Insight Cards",
   "manifestName": "InsightCards",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turns text calculations into insight cards: an icon and color for each, the key numbers highlighted, a ring, bar or big number beside the text, and an alert when a number passes a limit.",
   "entry": "index.html",
   "icon": "icon.png",

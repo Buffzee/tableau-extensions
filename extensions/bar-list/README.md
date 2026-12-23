@@ -52,6 +52,7 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.7.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.6.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.5.1**: *Chart → Legend* hides or shows the color names, for bars with a Breakdown and for the donut.
 - **1.5.0**: First version of this copy.

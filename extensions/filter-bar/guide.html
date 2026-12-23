@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use the Filter Bar</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
 </head>
 <body>
   <main>
@@ -30,6 +30,11 @@
     <h2 id="add">2. Add the bar to the dashboard</h2>
     <p>First, <a href="../../manifests/FilterBar.trex" download>download FilterBar.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
     <p>A height of 80 to 110 works best. The text follows the height. Filters that don't fit go under <b>+ More</b>.</p>
+    <p>For the drop-down lists, two more things:</p>
+    <ul>
+      <li><b>Floating:</b> tick Floating on the Layout tab. While a list is open, the bar makes its own frame taller, which Tableau only allows for a floating object. In a tiled place, a filter opens inside the bar.</li>
+      <li><b>In front:</b> right-click the bar → <b>Bring to Front</b> (Floating Order), so that a list opens over the sheets and not behind them.</li>
+    </ul>
 
     <h2 id="choose">3. Choose the filters</h2>
     <p>Press <b>Choose filters</b> in the bar. Later, right-click the bar → <b>Format Extension</b>.</p>
@@ -47,13 +52,15 @@
     <p>When everything works, remove Tableau's own filter boxes from the dashboard. Keep the fields on the Filters shelf of the sheets.</p>
 
     <h2 id="use">4. Use it</h2>
-    <p>Click a filter and it opens in the bar itself. Choose values, then press <b>Apply</b>. From <b>All</b>, the first click means "only this one".</p>
-    <img class="w760" src="guide-images/open-list.png" width="760" alt="The Order Status filter, open: one button per value, two of them chosen, and the Apply button." />
+    <p>Click a filter and its list opens below it. Choose values, then press <b>Apply</b>. From <b>All</b>, the first click means "only this one".</p>
+    <img class="w760" src="guide-images/open-list.png" width="760" alt="The Order Status filter, open: a list below its button, two values chosen, and the Apply button." />
     <p>A long list gets a search box:</p>
     <img class="w760" src="guide-images/open-long.png" width="760" alt="The City filter, open, with a search box and 39 values." />
     <p>Dates have ready-made periods, two date boxes and a slider. The periods count back from the last day in the data. Numbers have the same slider.</p>
     <img class="w760" src="guide-images/open-dates.png" width="760" alt="The Order Date filter, open, with the last 30 days chosen on the slider." />
-    <p>The × on a filter clears it. <b>Clear all</b> clears the whole bar. Esc closes a filter without changing it.</p>
+    <p>The × on a filter clears it. <b>Clear all</b> clears the whole bar. Esc, or a click beside the list, closes a filter without changing it.</p>
+    <p>Prefer the values inside the bar? Choose <b>Look → Open a filter → Inside the bar</b>:</p>
+    <img class="w760" src="guide-images/open-in-bar.png" width="760" alt="The Order Status filter, open inside the bar: one button per value." />
 
     <h2 id="looks">5. Looks</h2>
     <p>Choose one under <b>Look</b>, with your own colors, font and corners.</p>
@@ -89,6 +96,9 @@
       <tr><td>A sheet does not follow</td><td>Tick it under Apply to Worksheets → Selected Worksheets (step 1).</td></tr>
       <tr><td>The same field is listed twice</td><td>Some sheets have a filter of their own. Link them in Tableau, or open the filter in the bar's settings and tick <b>Also change…</b></td></tr>
       <tr><td>"Not found"</td><td>The sheet was renamed or lost the filter. Open Format Extension: remove the filter and add it again.</td></tr>
+      <tr><td>A list opens inside the bar, not below it</td><td>Make the bar Floating (step 2). There also has to be room below it on the dashboard.</td></tr>
+      <tr><td>A list opens behind a sheet</td><td>Right-click the bar → Bring to Front.</td></tr>
+      <tr><td>The bar stayed tall</td><td>The dashboard was saved or closed while a list was open. Reload it: the bar goes back to its height.</td></tr>
       <tr><td>A relative date is refused</td><td>Edit the filter in Tableau and choose <b>Range of dates</b>.</td></tr>
       <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
     </table></div>

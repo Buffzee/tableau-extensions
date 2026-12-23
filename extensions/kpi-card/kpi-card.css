@@ -22,6 +22,7 @@ html, body {
 
 .kc-header { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
 .kc-header[hidden] { display: none; }
+.kc-header.is-room { min-height: 25px; }
 .kc-title { flex: 1; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kc-switch { display: inline-flex; margin-left: auto; padding: 2px; border-radius: 8px; background: var(--track); }
 .kc-switch[hidden] { display: none; }
@@ -31,16 +32,25 @@ html, body {
 .kc-cards { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; }
 .kc-card {
   position: relative; min-width: 0; min-height: 0; overflow: hidden;
-  display: flex; flex-direction: column; gap: 3px; padding: 10px 14px 8px;
-  background: var(--card-bg); border: 1px solid var(--card-border, var(--line)); border-radius: 10px;
-  border-top: var(--card-topbar, 3px) solid var(--accent);
+  display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 8px;
+  --edge: var(--line); border: 1px solid var(--edge); border-radius: var(--card-radius, 10px); box-shadow: var(--card-shadow, none);
+  /* the colored bar lies under the border and follows the round corners in one piece (a thicker border on one side would thin out there) */
+  background: linear-gradient(var(--accent), var(--accent)) border-box var(--bar, 0 0 / 0 0) no-repeat, linear-gradient(var(--fill, var(--card-bg)), var(--fill, var(--card-bg))) border-box;
 }
-.kc-card.plain { background: transparent; border: 0; border-radius: 0; padding: 6px 10px; }
-.kc-card.glass { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.kc-card.bar-top { --bar: 0 0 / 100% 3px; border-top-color: transparent; }
+.kc-card.bar-bottom { --bar: 0 100% / 100% 3px; border-bottom-color: transparent; }
+.kc-card.bar-left { --bar: 0 0 / 4px 100%; border-left-color: transparent; padding-left: 18px; }
+.kc-card.edge-color { --edge: color-mix(in srgb, var(--accent) 55%, transparent); }
+.kc-card.edge-light { --edge: rgba(255, 255, 255, .85); }
+.kc-card.edge-none { border-color: transparent; }
+.kc-card.tint { --fill: color-mix(in srgb, var(--accent) 9%, #fff); }
+.kc-root.has-shadow { padding: 8px 10px 14px; } .kc-root.has-shadow .kc-cards { gap: 14px; }
+.kc-card.plain { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 6px 10px; }
 .kc-card.center { align-items: center; text-align: center; }
 .kc-card.center .kc-label { align-items: center; }
 
 .kc-label { display: flex; flex-direction: column; min-width: 0; }
+.kc-head, .kc-value, .kc-delta, .kc-sec, .kc-prog { flex: none; } /* a full card: the chart and the number get smaller, no line is squashed */
 .kc-name { font-size: var(--label-size); font-weight: var(--label-weight, 600); color: var(--label-color, var(--ink-2)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kc-range { font-size: calc(var(--detail-size) - 1px); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kc-value { font-size: 32px; line-height: 1.08; font-weight: var(--value-weight, 700); color: var(--value-color, var(--ink-1)); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 2px; }
@@ -140,10 +150,14 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 /* info text: ⓘ next to the card name */
 .kc-namerow { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
 .kc-namerow .kc-name { flex: 0 1 auto; min-width: 0; }
-.kc-info { flex: none; display: inline-grid; place-items: center; width: calc(var(--label-size) + 2px); height: calc(var(--label-size) + 2px); border-radius: 50%; color: var(--ink-3); cursor: help; position: relative; }
+.kc-info { flex: none; display: inline-grid; place-items: center; width: calc(var(--label-size) + 2px); height: calc(var(--label-size) + 2px); border-radius: 50%; color: var(--info-color, #6b6a66); cursor: help; position: relative; }
 .kc-info::before { content: ""; position: absolute; inset: -4px; } /* easier to hit */
 .kc-info svg { width: 100%; height: 100%; display: block; }
-.kc-info:hover, .kc-info:focus-visible { color: var(--ink-1); }
+.kc-info:hover, .kc-info:focus-visible { filter: brightness(.7); }
+.info-tinted .kc-info { color: var(--accent); }
+.info-filled .kc-info circle:first-child { fill: currentColor; }
+.info-filled .kc-info circle:nth-child(2) { fill: #fff; }
+.info-filled .kc-info path { stroke: #fff; }
 .kc-info:focus { outline: none; }
 .kc-info:focus-visible { box-shadow: 0 0 0 2px rgba(42, 120, 214, .45); }
 .kc-tooltip.info { min-width: 0; width: max-content; }

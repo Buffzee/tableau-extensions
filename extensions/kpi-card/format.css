@@ -140,3 +140,20 @@ section[hidden] { display: none; }
 .part input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--field); border-radius: 6px; background: none; cursor: pointer; }
 .part .x { border: 0; background: none; color: var(--ink-3); font-size: 18px; cursor: pointer; padding: 0; }
 .parts .fx-btn { padding: 4px 10px; margin: 4px 6px 0 0; font-size: 11px; }
+
+/* ready-made card shapes */
+.looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
+.look { font: inherit; font-size: 11px; color: var(--ink-2); display: grid; gap: 5px; justify-items: center; padding: 6px 6px 5px; border: 1px solid var(--field); border-radius: 8px; background: #fff; cursor: pointer; }
+.look:hover { border-color: #9a988f; }
+.look.on { border-color: #2a78d6; box-shadow: 0 0 0 1px #2a78d6; color: var(--ink-1); font-weight: 600; }
+.look i { --c: #e8603c; position: relative; display: block; width: 100%; height: 46px; border-radius: 5px; background: linear-gradient(110deg, #f3d9d2, #eef0f6 45%, #cfe0ee); }
+.look i::before { content: ""; position: absolute; inset: 8px 12px; border: 1px solid #d5d4cf; border-radius: 4px; background: #fff; }
+.look i b, .look i u { position: absolute; left: 19px; height: 3px; border-radius: 2px; background: #9b9a94; width: 22px; top: 16px; }
+.look i u { top: 23px; height: 7px; width: 32px; background: #33343a; }
+.look .classic::before { border-top: 2px solid var(--c); }
+.look .floating::before { border-color: transparent; border-radius: 7px; box-shadow: 0 1px 2px rgba(20,27,45,.12), 0 4px 9px rgba(20,27,45,.2); }
+.look .side::before { border-left: 3px solid var(--c); border-radius: 2px; box-shadow: 0 1px 4px rgba(20,27,45,.12); }
+.look .tinted::before { border-color: transparent; border-radius: 7px; background: #fde9e3; }
+.look .outline::before { border-color: var(--c); }
+.look .glass::before { border-color: rgba(255,255,255,.95); border-radius: 7px; background: rgba(255,255,255,.5); box-shadow: 0 1px 5px rgba(20,27,45,.12); }
+.look .plain::before { display: none; }

@@ -32,6 +32,7 @@
   }
   function refresh () {
     $('bgColorField').hidden = cfg.background !== 'custom'; $('titleField').hidden = !cfg.showTitle;
+    const h = $('dropHint'); const no = cfg.openAs === 'drop' && ctx.floating === false; h.className = 'fx-hint' + (no ? ' warn' : ''); h.textContent = no ? 'The bar is not floating here, so filters open inside it. On the dashboard: the ▾ menu of the bar → Floating.' : cfg.openAs === 'drop' ? 'The bar grows over the sheets below while a filter is open, then goes back to its size.' : 'The size of the bar never changes.';
     $('lookPick').innerHTML = LOOK.map((l) => `<button type="button" data-look="${l.id}" class="${cfg.look === l.id ? 'on' : ''}"><i class="pv ${l.id}" style="--c:${esc(cfg.accent)}"><i></i><i></i></i><b>${l.name}</b><span>${l.text}</span></button>`).join('');
   }
 

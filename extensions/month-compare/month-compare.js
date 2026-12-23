@@ -22,7 +22,7 @@
   const DAY = 864e5;
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const DEFAULTS = {
-    info: '', // text behind the ⓘ next to the title ('' = no ⓘ)
+    info: '', infoColor: '#6b6a66', infoFill: false, // text behind the ⓘ next to the title ('' = no ⓘ)
     eyebrow: '', title: '', showTitle: true, showSubtitle: true, kpiName: '',
     showAs: 'auto', // auto | number | percent (a % KPI: values as 42.5%, changes in percentage points)
     titleIcon: 'trend', // before the title: trend (a chart icon) | pace (arrow: MTD ahead / behind last month) | none
@@ -638,7 +638,7 @@
   function applyStyle () {
     const r = document.documentElement.style;
     r.setProperty('--surface', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent');
-    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px');
+    InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, render); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px');
     r.setProperty('--big-size', (+cfg.bigSize || 28) + 'px'); r.setProperty('--big-weight', cfg.bigWeight || '300');
     r.setProperty('--legend-size', (+cfg.legendSize || 11) + 'px');
     r.setProperty('--up', cfg.upColor); r.setProperty('--down', cfg.downColor);

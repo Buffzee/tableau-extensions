@@ -2,7 +2,7 @@
   "name": "Filter Bar",
   "manifestName": "FilterBar",
   "type": "dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A modern bar for the filters of a dashboard. It steers the ordinary filters that are already on the sheets: lists as buttons, dates and numbers as a slider.",
   "entry": "index.html",
   "icon": "icon.png",

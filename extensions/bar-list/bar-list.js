@@ -20,7 +20,7 @@
     donutLegend: 'auto', // auto | right | bottom | none
     showLegend: true, // the color names: above the bars (Breakdown) or beside the donut
     donutCenter: true, // the total (or the part pointed at) in the middle
-    info: '', // text behind the ⓘ next to the title ('' = no ⓘ)
+    info: '', infoColor: '#6b6a66', infoFill: false, // text behind the ⓘ next to the title ('' = no ⓘ)
     memberColors: {}, // member name -> '#rrggbb' (first level and Breakdown)
     memberOrder: [], breakOrder: [], // names in the order set by hand
     memberNotes: {}, // member name -> a line for its tooltip
@@ -815,7 +815,7 @@
   function applyStyle () {
     const bg = cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent';
     const r = document.documentElement.style;
-    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--surface', bg);
+    InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, render); r.setProperty('--surface', bg);
     r.setProperty('--label-size', (+cfg.labelSize || 11) + 'px'); r.setProperty('--value-size', (+cfg.valueSize || 11) + 'px'); r.setProperty('--title-size', (+cfg.titleSize || 14) + 'px'); r.setProperty('--subtitle-size', (+cfg.subtitleSize || 11) + 'px'); r.setProperty('--subtitle-color', cfg.subtitleColor || '#6b6a66');
     r.setProperty('--label-color', cfg.labelColor || '#0b0b0b'); r.setProperty('--value-color', cfg.valueColor || '#0b0b0b'); r.setProperty('--value-weight', cfg.valueWeight || '400');
   }

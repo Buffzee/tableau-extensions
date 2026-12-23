@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Insight Cards</title>
-  <link rel="stylesheet" href="./format.css?v=1.0.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
-  <script src="../../shared/member-colors.js?v=1.0.0"></script>
-  <script src="./icons.js?v=1.0.0"></script>
-  <script src="./insight-text.js?v=1.0.0"></script>
-  <script src="./format.js?v=1.0.0" defer></script>
+  <link rel="stylesheet" href="./format.css?v=1.1.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.0"></script>
+  <script src="../../shared/member-colors.js?v=1.1.0"></script>
+  <script src="./icons.js?v=1.1.0"></script>
+  <script src="./insight-text.js?v=1.1.0"></script>
+  <script src="./format.js?v=1.1.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -72,6 +72,10 @@
           <label class="fx-field">Title <input type="text" name="title" dir="auto" maxlength="80" /></label>
           <label class="fx-field">Line under it <small>(optional)</small><input type="text" name="subtitle" dir="auto" maxlength="120" placeholder="e.g. For the selected period" /></label>
           <label class="fx-field">Info text <small>(optional: shows ⓘ next to the title, this text on hover)</small><textarea name="info" rows="2" dir="auto" placeholder="What these insights are about, in a sentence or two"></textarea></label>
+          <div class="fx-grid info-look">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
           <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
         </section>
         <section>

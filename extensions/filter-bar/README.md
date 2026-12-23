@@ -20,14 +20,14 @@ A **dashboard** extension, for Tableau 2022.2 or later.
 | Tab | What you set |
 |---|---|
 | Filters | Which filters, their order and names, one value at a time, keep under "+ More", and which separate filters on the same field to change too |
-| Look | Boxes, Soft or Line, colors, corners, Apply button or at every click, title, "Clear all", Info text (ⓘ), font, text size, background |
+| Look | Boxes, Soft or Line, filters that open below the button or inside the bar, colors, corners, Apply button or at every click, title, "Clear all", Info text (ⓘ), font, text size, background |
 | Presets | A style code to copy the setup to another dashboard |
 
 ## How it works
 
 - **Reach:** the bar never creates or widens a filter. It reaches the sheets ticked in Tableau, and shows that list in its settings.
 - **Calls to Tableau:** when the dashboard opens, it reads the filters of one or two sheets, plus the first and last value of each slider. The values of a list are asked for when it is first opened. A change is one call per filter: Tableau passes it to the linked sheets. The first time, the bar checks one of those sheets, and if it did not follow, each sheet gets its own call.
-- **No drop-down:** an extension cannot draw outside its own frame, so a filter opens in the bar.
+- **Drop-down lists:** an extension cannot draw outside its own frame, so the bar makes its frame taller while a list is open and puts it back when it closes. Tableau allows this for a floating object only. Tiled, without room below, or when Tableau refuses, the filter opens inside the bar.
 - **Permission:** none for full data. It reads the values of the chosen filters, never the rows of the sheets.
 - **Filters it can show:** lists, and ranges of dates or numbers. Not relative dates and hierarchies.
 - **Limit of Tableau:** dashboard extensions are blank in PDF and image exports.
@@ -38,4 +38,5 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.0**: A filter opens as a drop-down below its button (Look → Open a filter; *Inside the bar* is still there). Inside the bar, a list uses the whole width before it scrolls. Color of the ⓘ.
 - **1.0.0**: First version.
