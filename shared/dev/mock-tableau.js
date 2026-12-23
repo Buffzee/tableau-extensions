@@ -171,6 +171,7 @@
           wrap.appendChild(frame);
           document.body.appendChild(wrap);
           window.__mockDialogTableau = {
+            ...window.tableau,
             extensions: {
               initializeDialogAsync: async () => payload,
               settings,
@@ -185,6 +186,7 @@
 
   window.MockTableau = {
     scenario: (name, build) => { scenarios[name] = build; order.push(name); },
+    data,
     openFormat: () => configureCb && configureCb()
   };
 

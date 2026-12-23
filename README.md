@@ -1,6 +1,6 @@
 # Tableau Extensions
 
-Viz extensions for Tableau 2024.2 or later. Each one has a guide with pictures and a live preview you can try without Tableau.
+Extensions for Tableau 2024.2 or later. Each one has a guide with pictures and a live preview you can try without Tableau.
 
 **[Open the home page](https://buffzee.github.io/tableau-extensions/)** to download an extension.
 
@@ -9,6 +9,7 @@ Viz extensions for Tableau 2024.2 or later. Each one has a guide with pictures a
 |---|---|---|
 | **[Bar List Plus](extensions/bar-list/)** | Bars or a donut for one dimension, with value and share of the total. Every member keeps the color you pick for it, in the order you choose, and can carry its own note. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/bar-list/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/bar-list/dev/preview.html) |
 | **[Daily Pulse](extensions/daily-pulse/)** | Every day since the start, split by type, so a small group stays readable beside a big one. Days turn into weeks and months as the data grows, and a drag zooms back in. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/daily-pulse/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/daily-pulse/dev/preview.html) |
+| **[Filter Bar](extensions/filter-bar/)** | A modern bar in place of Tableau's filter boxes. It steers the ordinary filters that are already on the sheets: lists become buttons, dates and numbers a slider. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/filter-bar/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/filter-bar/dev/preview.html) |
 | **[Insight Cards](extensions/insight-cards/)** | Text calculations become cards people actually read: an icon and color for each insight, the key numbers highlighted, a ring, bar or big number beside it, and an alert when a number passes a limit. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/insight-cards/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/insight-cards/dev/preview.html) |
 | **[KPI Card + Info](extensions/kpi-card/)** | KPI cards from a date and your measures: month to date, last month, change and trend are worked out for you. Every card can explain itself with an ⓘ and show what its number is made of. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/dev/preview.html) |
 | **[Month Compare Plus](extensions/month-compare/)** | This month, day by day, against last month and the average of earlier months. When your data starts in the middle of a month, the lines start there too instead of sitting at 0. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/month-compare/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/month-compare/dev/preview.html) |
@@ -21,6 +22,8 @@ Viz extensions for Tableau 2024.2 or later. Each one has a guide with pictures a
 1. On the [home page](https://buffzee.github.io/tableau-extensions/), press **Download .trex**.
 2. In a worksheet: Marks card → mark type → **Viz Extensions → Add Extension → Access Local Viz Extensions**, and pick the file.
 3. Drop your fields on the Marks card. The guide shows which ones.
+
+The Filter Bar goes on a dashboard instead: drag **Extension** from Objects onto it, then **Access Local Extensions**.
 
 On Tableau Server or Cloud, an administrator allows the extension's address once. It is in each guide.
 

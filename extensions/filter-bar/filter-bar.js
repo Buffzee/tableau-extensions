@@ -1,0 +1,287 @@
+/* Filter Bar – Tableau Dashboard Extension
+ * A modern front for the ordinary filters that are already on the sheets of a dashboard.
+ * An extension cannot draw outside its own frame, so a filter does not drop down: it opens in the bar itself.
+ *   list    → one button per value, with a search box when there are many
+ *   dates   → ready-made periods, two date boxes and a slider
+ *   numbers → two number boxes and a slider
+ *
+ * Light by design: opening the dashboard reads the filters of one or two sheets, never their data. The values of a list
+ * are asked for when it is first opened, and a change is sent once, on Apply. The calls to Tableau are in filters.js.
+ */
+/* global tableau, ExtFonts, ExtMenu, InfoText, FilterKit, MemberColors */
+'use strict';
+
+(function () {
+  const DEFAULTS = {
+    items: [], // { field, kind: list | dates | numbers, time, leads: [sheet], sheets: [all it reaches], label, more, single }
+    applyNow: false, // false = with the Apply button, true = at every click
+    look: 'boxes', // boxes | soft | line
+    accent: '#e8503a', textColor: '#1f2a44', corners: 'round', // square | soft | round
+    showTitle: false, title: 'Filters', showClear: true, info: '',
+    fontFamily: 'lato', textSize: 0, // 0 = follows the height of the bar
+    background: 'transparent', bgColor: '#ffffff'
+  };
+  const { DAY } = FilterKit; const SEARCH_FROM = 13; const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = { down: svg('<path d="m6 9 6 6 6-6"/>', 2.4), back: svg('<path d="m15 18-6-6 6-6"/>', 2.4), x: svg('<path d="M18 6 6 18M6 6l12 12"/>', 2.4), check: svg('<path d="M20 6 9 17l-5-5"/>', 3), search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), funnel: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4.5h18l-7 8.4v6.6l-4-2.2v-4.4z"/></svg>', left: svg('<path d="m15 18-6-6 6-6"/>', 2.4), right: svg('<path d="m9 18 6-6-6-6"/>', 2.4) };
+
+  let cfg = { ...DEFAULTS }; let dash = null;
+  let states = []; // by item: what Tableau says the filter is now
+  const domains = new Map(); // by item: the values to choose from, once asked
+  let open = null; // { i, pick: Set | null, min, max, q } while a filter is open
+  let page = 0; // 1 = the filters under More
+  let scanned = null; let note = ''; let started = false;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const idOf = (it) => [it.field, ...it.leads].join('\n');
+  const labelOf = (it) => it.label || it.field;
+
+  // ================================================================ start
+  async function init () {
+    try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { $('bar').innerHTML = `<p class="fb-msg"><b>Could not start the extension.</b> ${esc(e.message || e)}</p>`; return; }
+    dash = tableau.extensions.dashboardContent.dashboard;
+    loadSettings();
+    try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, settingsChanged); } catch (e) { /* n/a */ }
+    new ResizeObserver(() => { const a = $('app'); if (started && (a.clientWidth !== drawn.w || a.clientHeight !== drawn.h)) draw(); }).observe($('app'));
+    $('bar').addEventListener('click', onBar); $('panel').addEventListener('click', onPanel); $('panel').addEventListener('input', onPanelInput);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && (open || page)) { e.preventDefault(); back(); } else if (e.key === 'Enter' && open && e.target.matches('input')) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); send(); }
+    });
+    ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: openFormatDialog }, states.some(active) && { label: 'Clear all filters', icon: 'clear', action: clearAll }]);
+    await reload(); started = true; draw();
+  }
+  function loadSettings () {
+    let s = {}; try { s = JSON.parse(tableau.extensions.settings.get('config') || '{}') || {}; } catch (e) { s = {}; }
+    cfg = { ...DEFAULTS, ...s }; cfg.items = (Array.isArray(cfg.items) ? cfg.items : []).filter((it) => it && it.field && it.leads && it.leads.length);
+    const accent = MemberColors.hex(cfg.accent) || DEFAULTS.accent; const st = document.documentElement.style;
+    st.setProperty('--accent', accent); st.setProperty('--on-accent', MemberColors.ink(accent)); st.setProperty('--ink', MemberColors.hex(cfg.textColor) || DEFAULTS.textColor);
+    st.setProperty('--bg', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? MemberColors.hex(cfg.bgColor) || '#ffffff' : 'transparent');
+    ExtFonts.use(cfg.fontFamily, () => { if (started && !open) draw(); });
+  }
+  let sig = '';
+  async function settingsChanged () { loadSettings(); if (JSON.stringify(cfg.items.map(idOf)) !== sig) { open = null; page = 0; await reload(); } draw(); }
+
+  // ================================================================ what Tableau has now
+  const heard = new Set(); let timer = 0; let mine = 0;
+  async function reload () {
+    sig = JSON.stringify(cfg.items.map(idOf)); note = '';
+    // one lead sheet per filter is enough to hear about changes made elsewhere: a dashboard action, a click on a legend, Revert
+    cfg.items.forEach((it) => { const w = FilterKit.sheet(dash, it.leads[0]); if (!w || heard.has(w.name)) return; heard.add(w.name); try { w.addEventListener(tableau.TableauEventType.FilterChanged, () => { if (!mine) later(); }); } catch (e) { /* n/a */ } });
+    await readAll();
+    // the first and last day (or number) of a slider, one small question each, after the bar is on the screen
+    cfg.items.forEach((it) => { if (it.kind !== 'list') domain(it).then(() => { if (started && !open) draw(); }).catch(() => {}); });
+  }
+  function later () { clearTimeout(timer); timer = setTimeout(async () => { if (mine) return; await readAll(); if (!open) draw(); }, 200); }
+  let reads = 0;
+  async function readAll () { const n = ++reads; const s = await FilterKit.read(dash, cfg.items); if (n === reads) states = s; }
+  function domain (it) {
+    const id = idOf(it); if (!domains.has(id)) { const p = FilterKit.values(dash, it).then((d) => { p.now = d; return d; }); p.catch(() => domains.delete(id)); domains.set(id, p); }
+    return domains.get(id);
+  }
+  const known = (it) => { const p = domains.get(idOf(it)); return p && p.now; };
+  // the filter as a range of days or numbers; full = nothing is left out
+  function range (it, s) { const d = known(it); const min = it.kind === 'dates' ? s.minDay : s.minNum; const max = it.kind === 'dates' ? s.maxDay : s.maxNum; return { min, max, full: !!d && (min === null || min <= d.min) && (max === null || max >= d.max) }; }
+  function active (s, i) { const it = cfg.items[i]; if (!it || !s || s.missing) return false; if (it.kind === 'list') return !s.all; const d = known(it); return !!d && !range(it, s).full; }
+
+  // ================================================================ words
+  function day (n, short) { const d = new Date(n * DAY); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${short ? '' : ' ' + d.getUTCFullYear()}`; }
+  function days (a, b) { if (a === null || b === null) return a === null && b === null ? 'All' : a === null ? `to ${day(b)}` : `from ${day(a)}`; const y = (n) => new Date(n * DAY).getUTCFullYear(); return a === b ? day(a) : `${day(a, y(a) === y(b))} – ${day(b)}`; }
+  const num = (n) => (n === null ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+  function summary (it, s) {
+    if (!s || s.missing) return 'Not found';
+    if (it.kind === 'list') { if (s.all) return 'All'; const t = s.texts; if (s.exclude) return t.length === 1 ? `Not ${t[0]}` : `All but ${t.length}`; return t.length === 1 ? t[0] : t.length === 2 && t.join('').length < 17 ? t.join(', ') : `${t.length} selected`; }
+    const r = range(it, s); if (it.kind === 'dates') return days(r.min, r.max);
+    return r.full ? 'All' : r.min === r.max ? num(r.min) : `${num(r.min)} – ${num(r.max)}`;
+  }
+
+  // ================================================================ the bar
+  let drawn = { w: 0, h: 0 };
+  function draw () {
+    const app = $('app'); const w = app.clientWidth; const h = app.clientHeight; drawn = { w, h };
+    const column = w < 430 && h > 150; // a narrow, tall zone: the filters stand under each other
+    const px = +cfg.textSize || (column ? 13 : Math.max(11, Math.min(17, Math.round(h * 0.135))));
+    app.style.setProperty('--f', px + 'px');
+    app.className = `fb-root look-${cfg.look} corners-${cfg.corners}${column ? ' is-col' : ''}${!column && h < px * 4.3 ? ' is-low' : ''}${!column && h < px * 5.4 + 6 ? ' is-flat' : ''}${!column && w < 560 ? ' is-narrow' : ''}${!column && h > px * 13 ? ' is-tall' : ''}`;
+    $('bar').hidden = !!open; $('panel').hidden = !open;
+    if (open) drawPanel(); else drawBar(column);
+  }
+  function pill (it, i) {
+    const s = states[i]; const on = active(s, i); const gone = !s || s.missing; const t = summary(it, s); const all = on ? s.texts && s.texts.slice(0, 30).join(', ') : '';
+    return `<div class="fb-pill${on ? ' on' : ''}${gone ? ' gone' : ''}"><button type="button" class="fb-open" data-i="${i}" ${gone ? 'disabled' : ''} title="${esc(gone ? `The sheet "${it.leads[0]}" has no filter on ${it.field}` : `${labelOf(it)}: ${s.exclude ? 'all but ' : ''}${all || t}`)}"><span class="l" dir="auto">${esc(labelOf(it))}</span><span class="v" dir="auto">${esc(t)}</span>${ICON.down}</button>${on ? `<button type="button" class="fb-x" data-clear="${i}" aria-label="Clear ${esc(labelOf(it))}" title="Clear">${ICON.x}</button>` : ''}</div>`;
+  }
+  function drawBar (column) {
+    const bar = $('bar'); const items = cfg.items;
+    if (!items.length) {
+      bar.innerHTML = `<p class="fb-msg">${ExtMenu.authoring() ? `<b>Choose the filters to show here.</b> They have to be on the sheets already. <button type="button" class="fb-btn main" data-act="format">Choose filters</button>${note ? `<span>${esc(note)}</span>` : ''}` : 'No filters were chosen yet.'}</p>`; return;
+    }
+    const rest = states.some(active);
+    const head = (page ? `<button type="button" class="fb-round" data-act="back" aria-label="Back" title="Back">${ICON.back}</button>` : '') + (cfg.showTitle && !page ? `<span class="fb-title">${ICON.funnel}<b dir="auto">${esc(cfg.title)}</b></span>` : '');
+    const tail = `${InfoText.icon('the filters', cfg.info)}${cfg.showClear ? `<button type="button" class="fb-clear" data-act="clear" ${rest ? '' : 'disabled'}>Clear all</button>` : ''}`;
+    const front = items.map((it, i) => ({ it, i })).filter((x) => !x.it.more); const back = items.map((it, i) => ({ it, i })).filter((x) => x.it.more);
+    const more = (l) => { const n = l.filter((x) => active(states[x.i], x.i)).length; return `<button type="button" class="fb-more${n ? ' on' : ''}" data-act="more">+ More (${l.length})${n ? `<i title="${n} in use">${n}</i>` : ''}</button>`; };
+    const put = (shown, hidden) => { bar.innerHTML = `${head}<div class="fb-pills">${shown.map((x) => pill(x.it, x.i)).join('')}</div>${hidden.length && !page ? more(hidden) : ''}${tail}`; };
+    if (column) { page = 0; put([...front, ...back], []); } else {
+      // as many as fit; the others go under More
+      let n = front.length; const under = () => [...front.slice(n), ...back]; put(front, under());
+      const box = () => bar.querySelector('.fb-pills'); while (n > 1 && box().scrollWidth > box().clientWidth + 1) { n--; put(front.slice(0, n), under()); }
+      if (page) { const l = under(); if (l.length) put(l, []); else { page = 0; draw(); return; } }
+    }
+    InfoText.wire(bar, cfg.showTitle ? cfg.title : '', cfg.info);
+  }
+  function onBar (e) {
+    const b = e.target.closest('button'); if (!b) return; InfoText.hide();
+    if (b.dataset.i) openFilter(+b.dataset.i); else if (b.dataset.clear) change(+b.dataset.clear, null); else if (b.dataset.act === 'more') { page = 1; draw(); focus('.fb-open'); } else if (b.dataset.act === 'back') back(); else if (b.dataset.act === 'clear') clearAll(); else if (b.dataset.act === 'format') openFormatDialog();
+  }
+  // the focus moves along for people who use the keyboard; after a click it would only draw a ring
+  let keys = false; document.addEventListener('keydown', () => { keys = true; }, true); document.addEventListener('pointerdown', () => { keys = false; }, true);
+  function focus (sel) { if (!keys && !/search/.test(sel)) return; const el = $('app').querySelector(sel); if (el) el.focus({ preventScroll: true }); }
+
+  // ================================================================ an open filter
+  async function openFilter (i) {
+    const it = cfg.items[i]; const me = open = { i, wait: true, q: '' }; draw(); focus('.fb-round');
+    try { const d = await domain(it); if (open !== me) return; me.d = d; } catch (e) { if (open !== me) return; me.wait = false; me.error = e.message || String(e); draw(); return; }
+    // a change made elsewhere since the last look
+    await readAll(); if (open !== me) return; const s = states[i]; me.wait = false;
+    if (!s || s.missing) { me.error = 'Tableau no longer has this filter.'; draw(); return; }
+    if (it.kind === 'list') { const have = new Set(s.keys); me.pick = s.all ? null : new Set(me.d.list.filter((v) => have.has(v.key) !== s.exclude).map((v) => v.key)); if (me.pick && !me.pick.size) me.pick = null; me.first = me.pick ? [...me.pick] : null; } else { const r = range(it, s); me.min = r.full || r.min === null ? me.d.min : Math.max(me.d.min, r.min); me.max = r.full || r.max === null ? me.d.max : Math.min(me.d.max, r.max); me.first = [me.min, me.max]; }
+    draw(); focus(it.kind === 'list' && me.d.list.length >= SEARCH_FROM ? '.fb-search input' : '.fb-chip');
+  }
+  function back () {
+    if (open) { const i = open.i; open = null; draw(); focus(`[data-i="${i}"]`); } else { page = 0; draw(); focus('[data-act=more]'); }
+  }
+  const touched = () => { const o = open; if (!o || o.wait || o.error) return false; if (o.pick !== undefined) return JSON.stringify(o.pick ? [...o.pick].sort() : null) !== JSON.stringify(o.first ? [...o.first].sort() : null); return o.min !== o.first[0] || o.max !== o.first[1]; };
+
+  function drawPanel () {
+    const o = open; const it = cfg.items[o.i]; const p = $('panel');
+    const head = `<button type="button" class="fb-round" data-act="back" aria-label="Back to all filters" title="Back">${ICON.back}</button><div class="fb-name"><b dir="auto">${esc(labelOf(it))}</b><span id="now" dir="auto"></span></div>`;
+    if (o.wait || o.error) { p.innerHTML = `${head}<p class="fb-msg">${o.error ? esc(o.error) : '<i class="fb-spin"></i>Loading the values…'}</p>`; return; }
+    const search = it.kind === 'list' && o.d.list.length >= SEARCH_FROM ? `<label class="fb-search">${ICON.search}<input type="search" value="${esc(o.q)}" placeholder="Search ${o.d.list.length}" aria-label="Search ${esc(labelOf(it))}"></label>` : '';
+    p.innerHTML = `${head}${search}<div class="fb-body kind-${it.kind}" id="body"></div><div class="fb-do">${cfg.applyNow ? `<button type="button" class="fb-btn main" data-act="back">Done</button>` : '<button type="button" class="fb-btn main" data-act="apply" id="apply">Apply</button>'}</div>`;
+    if (it.kind === 'list') drawChips(); else drawRange(it);
+    say();
+  }
+  function say () { // the line under the name, and the Apply button
+    const o = open; const it = cfg.items[o.i]; const el = $('now'); if (!el) return;
+    el.textContent = it.kind === 'list' ? (o.pick ? `${o.pick.size} of ${o.d.list.length}` : `All ${o.d.list.length}`) : it.kind === 'dates' ? `${days(o.min, o.max)} · ${num(o.max - o.min + 1)} day${o.max === o.min ? '' : 's'}` : o.min === o.d.min && o.max === o.d.max ? 'All' : `${num(o.min)} – ${num(o.max)}`;
+    const a = $('apply'); if (a) a.disabled = !touched();
+  }
+
+  // ---- list
+  function drawChips () {
+    const o = open; const it = cfg.items[o.i]; const q = o.q.trim().toLowerCase(); const list = o.d.list.filter((v) => !q || v.text.toLowerCase().includes(q)); const role = it.single ? 'radio' : 'checkbox';
+    const chip = (key, text, on, all) => `<button type="button" class="fb-chip${on ? ' on' : ''}${all ? ' all' : ''}" role="${role}" aria-checked="${on}" ${all ? 'data-all="1"' : `data-key="${esc(key)}"`} dir="auto">${on && !all ? ICON.check : ''}${esc(text)}</button>`;
+    // a very long list shows its first values; the search box finds the others
+    const MAX = 300; $('body').innerHTML = `<button type="button" class="fb-side l" data-side="-1" aria-label="Earlier values" hidden>${ICON.left}</button><div class="fb-chips" id="chips" role="${it.single ? 'radiogroup' : 'group'}">${q ? '' : chip('', 'All', !o.pick, true)}${list.slice(0, MAX).map((v) => chip(v.key, v.text, !!o.pick && o.pick.has(v.key))).join('')}${list.length ? '' : '<span class="fb-none">Nothing matches this search.</span>'}${list.length > MAX ? `<span class="fb-none">and ${num(list.length - MAX)} more: search to find them</span>` : ''}</div><button type="button" class="fb-side r" data-side="1" aria-label="More values" hidden>${ICON.right}</button>`;
+    const c = $('chips'); c.addEventListener('scroll', sides, { passive: true }); c.addEventListener('wheel', (e) => { if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); sides();
+  }
+  function sides () { const c = $('chips'); if (!c) return; const wide = c.scrollWidth > c.clientWidth + 2; $('body').querySelector('.fb-side.l').hidden = !wide || c.scrollLeft < 4; $('body').querySelector('.fb-side.r').hidden = !wide || c.scrollLeft > c.scrollWidth - c.clientWidth - 4; }
+  function toggle (key) {
+    const o = open; const it = cfg.items[o.i];
+    // from All, the first click means "only this one"; without any value left it is All again
+    if (key === null) o.pick = null; else if (it.single || !o.pick) o.pick = new Set([key]); else { if (o.pick.has(key)) o.pick.delete(key); else o.pick.add(key); if (!o.pick.size || o.pick.size === o.d.list.length) o.pick = null; }
+    $('chips').querySelectorAll('.fb-chip').forEach((b) => { const on = b.dataset.all ? !o.pick : !!o.pick && o.pick.has(b.dataset.key); if (on === b.classList.contains('on')) return; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (!b.dataset.all) { if (on) b.insertAdjacentHTML('afterbegin', ICON.check); else b.querySelector('svg').remove(); } });
+    sides(); say(); soon();
+  }
+
+  // ---- dates and numbers
+  function periods (d) {
+    const end = new Date(d.max * DAY); const y = end.getUTCFullYear(); const m = end.getUTCMonth(); const at = (yy, mm, dd) => Date.UTC(yy, mm, dd) / DAY;
+    // counted back from the last day in the data, not from today: a filter should not open on an empty dashboard
+    const l = [['All dates', d.min, d.max], ['Last 7 days', d.max - 6, d.max], ['Last 30 days', d.max - 29, d.max], [`${MONTHS[m]} ${y}`, at(y, m, 1), d.max], [`${MONTHS[(m + 11) % 12]} ${m ? y : y - 1}`, at(y, m - 1, 1), at(y, m, 0)], [String(y), at(y, 0, 1), d.max]];
+    return l.filter(([, a, b], i) => !i || (b >= d.min && a > d.min)).map(([t, a, b]) => ({ t, a: Math.max(a, d.min), b: Math.min(b, d.max) }));
+  }
+  function stepOf (d) { if (Number.isInteger(d.min) && Number.isInteger(d.max)) return 1; const p = 10 ** Math.floor(Math.log10((d.max - d.min) / 100 || 1)); return p; }
+  const iso = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+  function drawRange (it) {
+    const o = open; const d = o.d; const dates = it.kind === 'dates';
+    if (d.min === null || d.max === null) { $('body').innerHTML = '<p class="fb-msg">There are no values to choose from now.</p>'; return; }
+    const chips = dates ? `<div class="fb-quick">${periods(d).map((p) => `<button type="button" class="fb-chip" data-a="${p.a}" data-b="${p.b}">${p.t}</button>`).join('')}</div>` : `<div class="fb-quick"><button type="button" class="fb-chip" data-a="${d.min}" data-b="${d.max}">All</button></div>`;
+    const field = (k) => (dates ? `<input type="date" data-edge="${k}" min="${iso(d.min)}" max="${iso(d.max)}" aria-label="${k === 'min' ? 'From' : 'To'}">` : `<input type="number" data-edge="${k}" step="any" aria-label="${k === 'min' ? 'From' : 'To'}">`);
+    $('body').innerHTML = `<div class="fb-top">${chips}<div class="fb-edges">${field('min')}<span>to</span>${field('max')}</div></div><div class="fb-slide" id="slide"><div class="fb-track"><i id="fill"></i></div>${['min', 'max'].map((k) => `<b class="fb-knob" id="k-${k}" data-knob="${k}" role="slider" tabindex="0" aria-label="${k === 'min' ? 'From' : 'To'}"></b>`).join('')}<div class="fb-ticks" id="ticks"></div></div>`;
+    $('ticks').innerHTML = ticks(d, dates); place();
+    const s = $('slide'); s.addEventListener('pointerdown', dragStart); s.addEventListener('keydown', onKnobKey);
+  }
+  function ticks (d, dates) {
+    const w = Math.max(200, $('slide').clientWidth); const out = []; const at = (v) => (d.max === d.min ? 0 : (v - d.min) / (d.max - d.min) * 100);
+    if (dates) {
+      const span = d.max - d.min; const all = []; const s = new Date(d.min * DAY);
+      if (span > 62) for (let y = s.getUTCFullYear(), m = s.getUTCMonth() + 1; ; m++) { const t = Date.UTC(y, m, 1) / DAY; if (t > d.max) break; const x = new Date(t * DAY); all.push([t, x.getUTCMonth() ? MONTHS[x.getUTCMonth()] : String(x.getUTCFullYear())]); } else { const step = Math.max(1, Math.ceil(span / Math.floor(w / 62))); for (let t = d.min; t <= d.max; t += step) all.push([t, day(t, true)]); }
+      const keep = Math.ceil(all.length / Math.floor(w / 46)) || 1; all.forEach((x, i) => { if (i % keep === 0) out.push(x); });
+    } else { const n = Math.min(8, Math.floor(w / 80)); const raw = (d.max - d.min) / n || 1; const p = 10 ** Math.floor(Math.log10(raw)); const step = Math.max(stepOf(d), [1, 2, 5, 10].map((k) => k * p).find((k) => k >= raw)); for (let v = Math.ceil(d.min / step) * step; v <= d.max; v += step) out.push([v, num(+v.toFixed(6))]); }
+    return out.map(([v, t]) => { const x = at(v); return `<span style="left:${x}%"${x > 97 ? ' class="e"' : x < 2 ? ' class="s"' : ''}>${t}</span>`; }).join('');
+  }
+  function place () {
+    const o = open; const d = o.d; const at = (v) => (d.max === d.min ? 0 : (v - d.min) / (d.max - d.min) * 100); const dates = cfg.items[o.i].kind === 'dates';
+    $('fill').style.left = at(o.min) + '%'; $('fill').style.right = 100 - at(o.max) + '%';
+    ['min', 'max'].forEach((k) => { const el = $('k-' + k); el.style.left = at(o[k]) + '%'; el.setAttribute('aria-valuetext', dates ? day(o[k]) : num(o[k])); el.setAttribute('aria-valuenow', o[k]); const f = $('body').querySelector(`[data-edge="${k}"]`); if (document.activeElement !== f) f.value = dates ? iso(o[k]) : o[k]; });
+    $('body').querySelectorAll('[data-a]').forEach((b) => b.classList.toggle('on', +b.dataset.a === o.min && +b.dataset.b === o.max));
+    say();
+  }
+  function setEdge (k, v) {
+    const o = open; const d = o.d; const st = cfg.items[o.i].kind === 'dates' ? 1 : stepOf(d); let x = v <= d.min ? d.min : v >= d.max ? d.max : +(Math.round((v - d.min) / st) * st + d.min).toFixed(6);
+    x = k === 'min' ? Math.min(x, o.max) : Math.max(x, o.min); if (o[k] === x) return; o[k] = x; place();
+  }
+  function dragStart (e) {
+    if (e.button) return; const s = $('slide'); const o = open; const r = s.querySelector('.fb-track').getBoundingClientRect(); const val = (x) => o.d.min + (Math.max(0, Math.min(1, (x - r.left) / r.width))) * (o.d.max - o.d.min);
+    const v = val(e.clientX); let k = e.target.dataset.knob;
+    if (!k) k = Math.abs(v - o.min) < Math.abs(v - o.max) || (o.min === o.max && v < o.min) ? 'min' : 'max'; else if (o.min === o.max) k = o.min === o.d.max ? 'min' : k; // both knobs on one spot
+    e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setEdge(k, v); s.setPointerCapture(e.pointerId); $('k-' + k).classList.add('drag');
+    const move = (ev) => setEdge(k, val(ev.clientX)); const up = () => { s.removeEventListener('pointermove', move); const n = $('k-' + k); if (n) n.classList.remove('drag'); soon(); };
+    s.addEventListener('pointermove', move); s.addEventListener('pointerup', up, { once: true }); s.addEventListener('pointercancel', up, { once: true });
+  }
+  function onKnobKey (e) {
+    const k = e.target.dataset.knob; const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }[e.key]; if (!k || !by) return;
+    e.preventDefault(); setEdge(k, open[k] + by * (cfg.items[open.i].kind === 'dates' ? 1 : stepOf(open.d))); soon();
+  }
+
+  function onPanel (e) {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'back') { if (cfg.applyNow) flush(); back(); } else if (b.dataset.act === 'apply') send(); else if (b.dataset.side) { const c = $('chips'); c.scrollBy({ left: +b.dataset.side * c.clientWidth * 0.8, behavior: 'smooth' }); } else if (b.dataset.all) toggle(null); else if ('key' in b.dataset) toggle(b.dataset.key); else if (b.dataset.a) { open.min = +b.dataset.a; open.max = +b.dataset.b; document.activeElement.blur(); place(); soon(); }
+  }
+  function onPanelInput (e) {
+    if (e.target.type === 'search') { open.q = e.target.value; drawChips(); }
+  }
+  $('panel').addEventListener('change', (e) => {
+    const k = e.target.dataset.edge; if (!k || !open) return; const v = e.target.type === 'date' ? Date.parse(e.target.value + 'T00:00:00Z') / DAY : e.target.value === '' ? NaN : +e.target.value;
+    // From after To: the other edge moves along instead of refusing the date
+    if (Number.isFinite(v)) { if (k === 'min' && v > open.max) open.max = Math.min(open.d.max, v); if (k === 'max' && v < open.min) open.min = Math.max(open.d.min, v); setEdge(k, v); }
+    e.target.value = e.target.type === 'date' ? iso(open[k]) : open[k]; place(); soon();
+  });
+
+  // ================================================================ sending a change
+  let nowTimer = 0; let pending = false;
+  function soon () { if (!cfg.applyNow || !touched()) return; pending = true; clearTimeout(nowTimer); nowTimer = setTimeout(flush, 500); }
+  function flush () { clearTimeout(nowTimer); if (!pending || !open) return; pending = false; const o = open; const v = wanted(); o.first = o.pick !== undefined ? (o.pick ? [...o.pick] : null) : [o.min, o.max]; change(o.i, v); }
+  function wanted () {
+    const o = open; if (o.pick !== undefined) return o.pick ? { keys: [...o.pick], texts: [...o.pick].map((k) => o.d.list.find((v) => v.key === k).text) } : null;
+    return o.min === o.d.min && o.max === o.d.max ? null : { min: o.min, max: o.max };
+  }
+  function send () { if (!open || open.wait || open.error) return; if (!touched()) { back(); return; } const i = open.i; const v = wanted(); open = null; draw(); focus(`[data-i="${i}"]`); change(i, v); }
+  function guess (it, v) { if (it.kind === 'list') return v ? { kind: 'list', all: false, exclude: false, keys: v.keys, texts: v.texts } : { kind: 'list', all: true, exclude: false, keys: [], texts: [] }; const d = known(it) || {}; const r = v || d; return it.kind === 'dates' ? { minDay: r.min ?? null, maxDay: r.max ?? null } : { minNum: r.min ?? null, maxNum: r.max ?? null }; }
+  async function change (i, v) {
+    const it = cfg.items[i]; const id = idOf(it); mine++; busy(); reads++;
+    states[i] = guess(it, v); if (!open) draw(); // the bar answers at once; Tableau follows
+    let now = null;
+    try { now = await FilterKit.apply(dash, it, v); } catch (e) { console.error(e); fail(`${labelOf(it)} was not changed: ${e.message || e}`); }
+    // events of our own change arrive a little later than its answer
+    setTimeout(async () => { mine--; busy(); if (mine) return; if (now && cfg.items[i] && idOf(cfg.items[i]) === id) states[i] = now; else await readAll(); if (!open) draw(); }, 250);
+  }
+  async function clearAll () { page = 0; const on = states.map((s, i) => (active(s, i) ? i : -1)).filter((i) => i >= 0); await Promise.all(on.map((i) => change(i, null))); }
+  function busy () { $('busy').hidden = !mine; }
+  let failTimer = 0;
+  function fail (t) { let el = $('fail'); if (!el) { el = document.createElement('div'); el.id = 'fail'; el.className = 'fb-fail'; el.setAttribute('role', 'alert'); $('app').appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(failTimer); failTimer = setTimeout(() => { el.hidden = true; }, 6000); }
+
+  // ================================================================ Format Extension
+  async function openFormatDialog () {
+    busyScan(true);
+    try { scanned = await FilterKit.scan(dash); } catch (e) { scanned = { groups: [], skipped: [] }; note = e.message || String(e); }
+    busyScan(false);
+    const url = new URL('format.html' + window.location.search, window.location.href).href; const ctx = { ...scanned, sheets: dash.worksheets.map((w) => w.name) };
+    try { await tableau.extensions.ui.displayDialogAsync(url, JSON.stringify({ ctx, defaults: DEFAULTS }), { width: 620, height: 740 }); } catch (e) { if (!(tableau.ErrorCodes && e.errorCode === tableau.ErrorCodes.DialogClosedByUser)) console.error(e); }
+    settingsChanged();
+  }
+  function busyScan (on) { $('busy').hidden = !on && !mine; const m = $('bar').querySelector('[data-act=format]'); if (m) { m.disabled = on; m.textContent = on ? 'Reading the filters…' : 'Choose filters'; } }
+
+  if (window.MockTableau) window.__filterBar = { get states () { return states; }, get open () { return open; } };
+  init();
+})();
