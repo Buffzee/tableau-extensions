@@ -15,13 +15,14 @@
  * Modified copy of Month Compare 1.4.0 by Munshi Muntasir Islam
  * (https://github.com/munshi4533/tableau-extensions).
  */
-/* global tableau, ExtMenu */
+/* global tableau, ExtMenu, InfoText */
 'use strict';
 
 (function () {
   const DAY = 864e5;
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const DEFAULTS = {
+    info: '', // text behind the ⓘ next to the title ('' = no ⓘ)
     eyebrow: '', title: '', showTitle: true, showSubtitle: true, kpiName: '',
     showAs: 'auto', // auto | number | percent (a % KPI: values as 42.5%, changes in percentage points)
     titleIcon: 'trend', // before the title: trend (a chart icon) | pace (arrow: MTD ahead / behind last month) | none
@@ -369,6 +370,8 @@
     const name = kpiName();
     const sub = model && !model.empty && !model.error && cfg.showSubtitle ? ` <small>· ${vMode() === 'cum' ? 'running total' : 'per day'}</small>` : '';
     $('title').innerHTML = cfg.showTitle && (cfg.title || name) ? titleIcon() + `<span>${esc(cfg.title || name)}${sub}</span>` : '';
+    InfoText.hide();
+    if (InfoText.icon('', cfg.info)) { $('title').insertAdjacentHTML('beforeend', InfoText.icon(cfg.title || name, cfg.info)); InfoText.wire($('title'), cfg.title || name, cfg.info); }
     if (!model || model.empty || model.error) { $('controls').innerHTML = ''; return; }
     let html = '';
     if (cfg.btnCmp && cfg.showL3 && CUR) html += pickHtml(CUR.F);

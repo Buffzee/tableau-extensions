@@ -1,7 +1,7 @@
 {
   "name": "Month Compare Plus",
   "manifestName": "MonthComparePlus",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Month Compare for data that starts mid-month: days before the data begins are missing, not 0. This month (MTD) day by day against last month and the average of the last 3 / 6 / 9 months or custom months (each day of the month). One KPI per chart: drag the Date and the KPI; for a ratio (e.g. Average Order) add the divisor on Divide by. Daily or running total, today left out until complete, tooltip with each month by name.",
   "entry": "index.html",
   "icon": "icon.png",

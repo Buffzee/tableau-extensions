@@ -7,6 +7,7 @@ Viz extensions for Tableau 2024.2 or later. Each one has a guide with pictures a
 <!-- extensions:start -->
 | Extension | What it does | |
 |---|---|---|
+| **[Bar List Plus](extensions/bar-list/)** | Bars or a donut for one dimension, with value and share of the total. Every member keeps the color you pick for it, in the order you choose, and can carry its own note. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/bar-list/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/bar-list/dev/preview.html) |
 | **[KPI Card + Info](extensions/kpi-card/)** | KPI cards from a date and your measures: month to date, last month, change and trend are worked out for you. Every card can explain itself with an ⓘ and show what its number is made of. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/dev/preview.html) |
 | **[Month Compare Plus](extensions/month-compare/)** | This month, day by day, against last month and the average of earlier months. When your data starts in the middle of a month, the lines start there too instead of sitting at 0. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/month-compare/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/month-compare/dev/preview.html) |
 <!-- extensions:end -->
@@ -36,4 +37,4 @@ This repository is public: keep workbooks, real data and real screenshots out of
 
 ## Credits
 
-KPI Card + Info, Month Compare Plus and the shared code are based on [tableau-extensions](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam.
+Bar List Plus, KPI Card + Info, Month Compare Plus and the shared code are based on [tableau-extensions](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam.
