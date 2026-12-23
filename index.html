@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tableau Extensions</title>
+  <link rel="icon" href="extensions/kpi-card/icon.png" />
+  <link rel="stylesheet" href="shared/site/site.css" />
+</head>
+<body>
+  <main>
+    <h1>Tableau Extensions</h1>
+    <p class="lead">Viz extensions you add to a worksheet and fill with your own fields. Each one has a guide with pictures.</p>
+<!-- extensions:start -->
+    <section class="ext">
+      <h2>KPI Card + Info <span class="ver">v1.11.0</span></h2>
+      <p>KPI cards from a date and your measures: month to date, last month, change and trend are worked out for you. Every card can explain itself with an ⓘ and show what its number is made of.</p>
+      <img src="extensions/kpi-card/guide-images/hero.png" alt="Four KPI cards, with the info text of Orders open" />
+      <div class="actions">
+        <a class="btn" href="manifests/KpiCardInfo.trex" download>Download .trex</a>
+        <a href="extensions/kpi-card/guide.html">How to use, with pictures</a>
+        <a href="extensions/kpi-card/dev/preview.html">Try it in the browser</a>
+      </div>
+    </section>
+<!-- extensions:end -->
+    <h2>Add one to Tableau</h2>
+    <ol>
+      <li><b>Download</b> its <code>.trex</code> file.</li>
+      <li>In a worksheet, open Marks card → mark type → <b>Viz Extensions → Add Extension → Access Local Viz Extensions</b> and pick the file.</li>
+      <li><b>Drop your fields</b> on the Marks card. The guide shows which ones.</li>
+    </ol>
+    <p>Needs Tableau 2024.2 or later. On Tableau Server or Cloud, an administrator allows each extension once.</p>
+    <footer>KPI Card + Info is a modified copy of <a href="https://github.com/munshi4533/tableau-extensions">KPI Card</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+</body>
+</html>

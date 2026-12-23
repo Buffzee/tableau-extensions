@@ -1,0 +1,38 @@
+# Tableau Extensions
+
+Viz extensions for Tableau 2024.2 or later. Each one has a guide with pictures and a live preview you can try without Tableau.
+
+**[Open the home page](https://buffzee.github.io/tableau-extensions/)** to download an extension.
+
+<!-- extensions:start -->
+| Extension | What it does | |
+|---|---|---|
+| **[KPI Card + Info](extensions/kpi-card/)** | KPI cards from a date and your measures: month to date, last month, change and trend are worked out for you. Every card can explain itself with an ⓘ and show what its number is made of. | [Guide](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/guide.html) · [Try it](https://buffzee.github.io/tableau-extensions/extensions/kpi-card/dev/preview.html) |
+<!-- extensions:end -->
+
+![Four KPI cards, with the info text of Orders open](extensions/kpi-card/guide-images/hero.png)
+
+## Add one to Tableau
+
+1. On the [home page](https://buffzee.github.io/tableau-extensions/), press **Download .trex**.
+2. In a worksheet: Marks card → mark type → **Viz Extensions → Add Extension → Access Local Viz Extensions**, and pick the file.
+3. Drop your fields on the Marks card. The guide shows which ones.
+
+On Tableau Server or Cloud, an administrator allows the extension's address once. It is in each guide.
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `extensions/<name>/` | One extension: code, guide, settings reference. Don't rename it once people use it, because their `.trex` files point there. |
+| `manifests/` | The `.trex` files, generated |
+| `shared/` | Code and styles used by every extension |
+| `tools/` | `build.py` generates the `.trex` files, previews and lists |
+
+**Changing an extension:** edit its folder, raise `version` in its `extension.json`, run `python3 tools/build.py`, and push. The `.trex` people already have keeps working.
+
+This repository is public: keep workbooks, real data and real screenshots out of it.
+
+## Credits
+
+KPI Card + Info and the shared code are based on [tableau-extensions](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam.

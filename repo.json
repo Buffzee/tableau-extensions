@@ -1,0 +1,12 @@
+{
+  "githubUser": "Buffzee",
+  "repoName": "tableau-extensions",
+  "localPort": 8765,
+  "idPrefix": "io.github.buffzee",
+  "author": {
+    "name": "Buffzee",
+    "email": "buffzee@users.noreply.github.com",
+    "organization": "Buffzee",
+    "website": "https://github.com/Buffzee"
+  }
+}
