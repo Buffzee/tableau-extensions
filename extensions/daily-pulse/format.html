@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Daily Pulse</title>
+  <link rel="stylesheet" href="./format.css?v=1.0.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="./format.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Daily Pulse</h1>
+      <p>Changes preview live on the sheet.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="chart" class="on">Chart</button>
+        <button type="button" data-tab="members">Members</button>
+        <button type="button" data-tab="marks">Highlights</button>
+        <button type="button" data-tab="look">Look</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="chart">
+        <section>
+          <h2>View</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Start with <select name="chart"><option value="lines">Lines</option><option value="stack">Stacked columns</option><option value="lanes">Separate (a lane each, own scale)</option><option value="share">% share</option></select></label>
+            <label class="fx-field">One point per <select name="grain"><option value="auto">Automatic (day, week or month)</option><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="btnChart" /> View buttons on the chart</label>
+          <label class="fx-check"><input type="checkbox" name="btnGrain" /> Day / Week / Month buttons on the chart</label>
+          <p class="fx-hint">Automatic keeps days while they fit, then moves to weeks and months.</p>
+        </section>
+        <section>
+          <h2>Days</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Show <select name="range"><option value="0">All days</option><option value="30">The last 30 days</option><option value="60">The last 60 days</option><option value="90">The last 90 days</option><option value="180">The last 180 days</option><option value="365">The last 365 days</option></select></label>
+            <label class="fx-field">Weeks start on <select name="weekStart"><option value="0">Sunday</option><option value="1">Monday</option><option value="6">Saturday</option></select></label>
+            <label class="fx-field">The last day is <select name="lastDay"><option value="auto">Incomplete only if it is today</option><option value="partial">Always incomplete</option><option value="full">Always complete</option></select></label>
+          </div>
+          <p class="fx-hint" id="daysHint"></p>
+        </section>
+        <section>
+          <h2>KPI</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Name <input type="text" name="kpiName" id="kpiName" dir="auto" /></label>
+            <label class="fx-field">Adds up over days <select name="addsUp" id="addsUp"><option value="auto">Automatic</option><option value="yes">Yes (a sum or a count)</option><option value="no">No (an average, a % or a unique count)</option></select></label>
+          </div>
+          <p class="fx-hint">Choose No when one customer can be counted on several days. Then there are no totals, weeks or shares, because they would be wrong.</p>
+        </section>
+        <section>
+          <h2>Shape</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Column corners <select name="corners"><option value="square">Square</option><option value="soft">Slightly rounded</option><option value="round">Fully round</option></select></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="lineSmooth" /> Smooth lines</label>
+          <label class="fx-check"><input type="checkbox" name="area" /> Soft shade under the lines</label>
+          <label class="fx-check"><input type="checkbox" name="showYAxis" /> Value axis</label>
+          <label class="fx-check"><input type="checkbox" name="gridlines" /> Gridlines</label>
+          <label class="fx-check"><input type="checkbox" name="animate" /> Short motion when the view changes</label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="members" hidden>
+        <p class="fx-hint">A color or place belongs to the <b>name</b>, so it stays the same after a filter or a refresh. The last in the list is at the bottom of the columns.</p>
+        <div id="members"></div>
+      </div>
+
+      <div class="fx-tab" data-pane="marks" hidden>
+        <section>
+          <h2>Events</h2>
+          <p class="fx-hint">A date with a short text, e.g. a launch. It shows as a flag on that day.</p>
+          <div id="events"></div>
+          <button type="button" id="addEvent" class="fx-btn ghost add">+ Event</button>
+        </section>
+        <section>
+          <h2>On the chart</h2>
+          <label class="fx-check"><input type="checkbox" name="peak" /> Highest value</label>
+          <label class="fx-check"><input type="checkbox" name="avg7" /> 7-day average <small>(day view)</small></label>
+          <label class="fx-check"><input type="checkbox" name="values" /> Values on the columns <small>(when they fit)</small></label>
+          <div class="fx-grid">
+            <label class="fx-field">Shade the weekend <select name="weekend"><option value="none">No</option><option value="frisat">Friday and Saturday</option><option value="satsun">Saturday and Sunday</option></select></label>
+            <label class="fx-field">In the tooltip, a rise is <select name="changeColor"><option value="up">Green (good)</option><option value="down">Red (bad)</option><option value="none">Grey (neutral)</option></select></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="look" hidden>
+        <section>
+          <h2>Title</h2>
+          <label class="fx-check"><input type="checkbox" name="showTitle" /> Title</label>
+          <label class="fx-check"><input type="checkbox" name="titleIcon" /> Icon before the title</label>
+          <label class="fx-check"><input type="checkbox" name="showSubtitle" /> Dates under the title</label>
+          <label class="fx-field">Title <input type="text" name="title" dir="auto" placeholder="The KPI name" /></label>
+          <label class="fx-field">Info text <small>(optional: shows ⓘ next to the title, this text on hover)</small><textarea name="info" rows="2" dir="auto" placeholder="What the chart shows, in a sentence or two"></textarea></label>
+        </section>
+        <section>
+          <h2>Legend</h2>
+          <label class="fx-check"><input type="checkbox" name="showLegend" /> Color names above the chart <small>(a click shows one alone)</small></label>
+          <label class="fx-check"><input type="checkbox" name="showTotals" /> Totals and shares</label>
+        </section>
+        <section>
+          <h2>Colors</h2>
+          <div class="fx-grid">
+            <label class="fx-color">Icon and highlights <input type="color" name="accent" /></label>
+            <label class="fx-color">7-day average <input type="color" name="avgColor" /></label>
+            <label class="fx-color" id="bgColorField">Background <input type="color" name="bgColor" /></label>
+          </div>
+          <div class="fx-grid">
+            <label class="fx-field">Background <select name="background"><option value="transparent">Transparent</option><option value="white">White</option><option value="custom">Custom color</option></select></label>
+            <label class="fx-field">Tooltip <select name="tipStyle"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          </div>
+        </section>
+        <section>
+          <h2>Text</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Font <select name="fontFamily"><option value="system">System (default)</option><option value="inter">Inter</option><option value="tableau">Tableau (Benton Sans)</option><option value="arial">Arial</option><option value="segoe">Segoe UI</option><option value="georgia">Georgia</option></select></label>
+            <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
+            <label class="fx-field">Legend size <select name="legendSize"><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>16</option></select></label>
+            <label class="fx-field">Axis size <select name="axisSize"><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Ready-made looks</h2>
+          <div class="looks" id="looks"></div>
+          <p class="fx-hint">A look changes the view, highlights and shape. Colors, events, title and Info text stay as they are.</p>
+        </section>
+        <section>
+          <h2>Use this style on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds everything except the title, KPI name and Info text: member colors and order, events, view and look.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

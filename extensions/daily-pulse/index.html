@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Pulse</title>
+  <link rel="stylesheet" href="./daily-pulse.css?v=1.0.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
+  <script src="../../shared/context-menu.js?v=1.0.0"></script>
+  <script src="../../shared/std-kit.js?v=1.0.0"></script>
+  <script src="../../shared/info-text.js?v=1.0.0"></script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="./daily-pulse.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <div id="app" class="dp-root">
+    <header class="dp-top">
+      <div class="dp-heading"><div id="title" class="dp-title"></div><div id="subtitle" class="dp-subtitle"></div></div>
+      <div id="controls" class="dp-controls"></div>
+    </header>
+    <div id="legend" class="dp-legend"></div>
+    <div id="chart" class="dp-chart"></div>
+    <div id="note" class="dp-note"></div>
+    <div id="empty" class="dp-empty" hidden></div>
+    <div id="tooltip" class="dp-tooltip" role="tooltip" hidden></div>
+  </div>
+</body>
+</html>
