@@ -52,7 +52,7 @@
     gradientSpan: 'width', // width (the color shows how far a bar reaches) | bar (each bar runs color 1 → color 2)
     labelAlign: 'left', // category labels: left | right
     longNames: 'wrap', // long category names: wrap (up to 3 lines, the row grows) | cut (one line with …)
-    labelSize: 11, valueSize: 11, titleSize: 14,
+    fontFamily: 'lato', labelSize: 11, valueSize: 11, titleSize: 14,
     labelColor: '#0b0b0b', valueColor: '#0b0b0b',
     valueWeight: '400',
     background: 'transparent', bgColor: '#ffffff',
@@ -72,7 +72,7 @@
   async function init () {
     try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e)); return; }
     worksheet = tableau.extensions.worksheetContent.worksheet;
-    loadSettings();
+    loadSettings(); ExtFonts.use(cfg.fontFamily);
     if (!model) document.body.classList.add('is-first-load');
     worksheet.addEventListener(tableau.TableauEventType.SummaryDataChanged, refresh);
     try { worksheet.addEventListener(tableau.TableauEventType.FilterChanged, refresh); } catch (e) { /* n/a */ }
@@ -411,7 +411,7 @@
     const trackMode = cfg.track === 'total' && !useTotal ? 'full' : cfg.track;
     const maxV = useTotal ? total : (d3.max(list, (r) => Math.max(r.v || 0, trackMode === 'target' ? (r.target || 0) : 0)) || 1);
     const W = box.clientWidth; const H = box.clientHeight;
-    const font = (size, w) => `${w} ${size}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+    const font = (size, w) => `${w} ${size}px ${ExtFonts.css()}`;
     const tw = (t, f) => { ctx.font = f; return ctx.measureText(t).width; };
     const labF = font(+cfg.labelSize || 11, 400); const valF = font(+cfg.valueSize || 11, cfg.valueWeight || 400);
     // name column: wide enough for every level (measured over the whole tree, so opening a bar does not shift the bars)
@@ -555,7 +555,7 @@
       if (!mid) return;
       const one = r || (selected && selected.size === 1 ? rows.find((x) => selected.has(x.path)) : null);
       const big = fmt(one ? one.v : total); const small = one ? `${one.name} · ${fmtPct(one.v / total)}` : kpiName(k);
-      ctx.font = '700 100px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.font = `700 100px ${ExtFonts.css()}`;
       const px = Math.max(10, Math.min(inner * 0.5, 34, (inner * 1.6 / ctx.measureText(big).width) * 100));
       mid.innerHTML = `<b style="font-size:${px.toFixed(1)}px">${esc(big)}</b><span dir="auto">${esc(small)}</span>`;
     };
@@ -815,7 +815,7 @@
   function applyStyle () {
     const bg = cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent';
     const r = document.documentElement.style;
-    r.setProperty('--surface', bg);
+    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--surface', bg);
     r.setProperty('--label-size', (+cfg.labelSize || 11) + 'px'); r.setProperty('--value-size', (+cfg.valueSize || 11) + 'px'); r.setProperty('--title-size', (+cfg.titleSize || 14) + 'px'); r.setProperty('--subtitle-size', (+cfg.subtitleSize || 11) + 'px'); r.setProperty('--subtitle-color', cfg.subtitleColor || '#6b6a66');
     r.setProperty('--label-color', cfg.labelColor || '#0b0b0b'); r.setProperty('--value-color', cfg.valueColor || '#0b0b0b'); r.setProperty('--value-weight', cfg.valueWeight || '400');
   }

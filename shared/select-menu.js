@@ -7,7 +7,7 @@
   if (window.SelectMenu) return;
   const CSS = `
 .sm-menu { position: fixed; z-index: 2147483000; background: #fff; border: 1px solid rgba(11,11,11,.12); border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 4px; overflow: auto; font: 12px/1.3 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1d1e22; }
+  box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 4px; overflow: auto; font: 12px/1.3 var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); color: #1d1e22; }
 .sm-menu .sm-filter { display: block; width: calc(100% - 4px); margin: 2px 2px 4px; padding: 5px 8px; border: 1px solid #d9dce2; border-radius: 7px; font: inherit; box-sizing: border-box; }
 .sm-menu .sm-item { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; color: inherit; padding: 6px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
 .sm-menu .sm-item:hover, .sm-menu .sm-item.act { background: #f1f3f7; }

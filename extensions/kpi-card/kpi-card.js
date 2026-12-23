@@ -52,6 +52,7 @@
     cardColor: '#ffffff',
     cardBorder: true, // thin border around each card
     cardTopBar: true, // colored bar on top of each card
+    fontFamily: 'lato',
     labelSize: 12,
     valueSize: 0, // 0 = fit to the card
     detailSize: 11,
@@ -94,7 +95,7 @@
       return;
     }
     worksheet = tableau.extensions.worksheetContent.worksheet;
-    loadSettings();
+    loadSettings(); ExtFonts.use(cfg.fontFamily);
     if (!model) document.body.classList.add('is-first-load');
     worksheet.addEventListener(tableau.TableauEventType.SummaryDataChanged, refresh);
     // Parameters (e.g. a Day / Month / Quarter / Year switch inside the Date calculation) and filters:
@@ -1114,7 +1115,7 @@
   function applyStyle () {
     const bg = cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent';
     const r = document.documentElement.style;
-    r.setProperty('--surface', bg);
+    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--surface', bg);
     const fill = { transparent: 'transparent', glass: 'rgba(255,255,255,0.55)', custom: cfg.cardColor || '#ffffff' }[cfg.cardFill] || (bg === 'transparent' ? '#ffffff' : bg);
     r.setProperty('--card-bg', fill);
     r.setProperty('--card-border', cfg.cardBorder === false ? 'transparent' : 'rgba(11, 11, 11, 0.09)');

@@ -1,7 +1,7 @@
 {
   "name": "Bar List Plus",
   "manifestName": "BarListPlus",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Bars or a donut for a dimension, with a color, order and note per member. Ranked bars for a dimension: value and % of total, Top N + Others, several KPIs with switch buttons (incl. calculated ones), drill-down from Category to Sub-Category (up to 4 levels), optional breakdown and target, thin to thick and square to round bars.",
   "entry": "index.html",
   "icon": "icon.png",

@@ -34,3 +34,5 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 @media (max-width: 720px) { .split { grid-template-columns: 1fr; gap: 6px; } h1 { font-size: 27px; } }
 .ext { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px 14px; margin: 26px 0; }
 .ext h2 { margin: 0 0 4px; }
+pre { margin: 12px 0; padding: 12px 14px; overflow-x: auto; border: 1px solid #e6e5df; border-radius: 10px; background: #faf9f7; line-height: 1.5; }
+pre code { padding: 0; border: 0; background: none; }

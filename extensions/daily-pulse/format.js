@@ -44,6 +44,7 @@
     $('reset').addEventListener('click', () => { cfg = clone(DEFAULTS); fill(); schedule(); });
   }
   function fill () {
+    if (cfg.fontFamily === 'system') cfg.fontFamily = 'lato'; // the name used in 1.0.0
     for (const el of form.elements) { if (!el.name || !(el.name in cfg)) continue; if (el.type === 'checkbox') el.checked = !!cfg[el.name]; else el.value = cfg[el.name]; }
     refresh(); drawMembers(); drawEvents();
   }

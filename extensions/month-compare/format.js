@@ -19,7 +19,7 @@
     try { ({ ctx = ctx, defaults: DEFAULTS = {} } = JSON.parse(payload || '{}')); } catch (e) { /* empty */ }
     original = tableau.extensions.settings.get('config') || null;
     let saved = {}; try { saved = original ? JSON.parse(original) : {}; } catch (e) { saved = {}; }
-    cfg = JSON.parse(JSON.stringify({ ...DEFAULTS, ...saved }));
+    cfg = JSON.parse(JSON.stringify({ ...DEFAULTS, ...saved })); if (cfg.fontFamily === 'system') cfg.fontFamily = 'lato'; // the name used before 1.7.0
     document.querySelectorAll('select.sty').forEach((s) => { s.innerHTML = [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['longdash', 'Long dash']].map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); });
     document.querySelectorAll('select.wid').forEach((s) => { s.innerHTML = [1, 1.5, 2, 2.5, 3, 4].map((v) => `<option value="${v}">${v} px</option>`).join(''); });
     $('kpiName').placeholder = ctx.kpiRaw || 'The KPI on the sheet';

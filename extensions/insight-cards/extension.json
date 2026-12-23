@@ -1,0 +1,17 @@
+{
+  "name": "Insight Cards",
+  "manifestName": "InsightCards",
+  "version": "1.0.0",
+  "description": "Turns text calculations into insight cards: an icon and color for each, the key numbers highlighted, a ring, bar or big number beside the text, and an alert when a number passes a limit.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": ["index.html", "format.html"],
+  "encodings": [
+    { "id": "insights", "name": "Insights", "roles": ["discrete-measure", "discrete-dimension"], "maxCount": 10, "icon": "letter-x", "tooltip": "Text calculations, one sentence each, e.g. \"Online is 62% of the orders\". A dimension gives a card for each of its values." },
+    { "id": "numbers", "name": "Numbers", "dataType": "numeric", "roles": ["continuous-measure"], "maxCount": 10, "icon": "metric", "tooltip": "Optional measures for the rings, bars and alerts, or to use as {Name} in a sentence written in Format Extension." }
+  ],
+  "summary": "Text calculations become cards people actually read: an icon and color for each insight, the key numbers highlighted, a ring, bar or big number beside it, and an alert when a number passes a limit.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Four insights about a shop as cards, each with its own icon, color and ring"
+}

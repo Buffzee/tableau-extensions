@@ -62,7 +62,7 @@
 .sk-btn svg { width: 13px; height: 13px; flex: none; color: #8c9099; }
 .sk-btn.some { background: #e8effb; color: #2a5bd7; font-weight: 600; } .sk-btn.some svg { color: #2a5bd7; }
 .sk-clear { font: inherit; font-size: 11px; border: 0; background: none; color: #2a5bd7; cursor: pointer; font-weight: 600; }
-.sk-pop { position: fixed; z-index: 2147482000; width: 270px; background: #fff; border: 1px solid rgba(11,11,11,.1); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 8px; font: 12px/1.35 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #101114; }
+.sk-pop { position: fixed; z-index: 2147482000; width: 270px; background: #fff; border: 1px solid rgba(11,11,11,.1); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 8px; font: 12px/1.35 var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); color: #101114; }
 .sk-pop-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 4px 6px; }
 .sk-pop-h button { border: 0; background: none; color: #2a5bd7; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; padding: 0; }
 .sk-pop-q { width: 100%; box-sizing: border-box; font: inherit; padding: 5px 8px; border: 1px solid #d9dce2; border-radius: 7px; margin-bottom: 4px; }

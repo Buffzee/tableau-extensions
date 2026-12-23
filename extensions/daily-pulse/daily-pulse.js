@@ -39,7 +39,7 @@
     lineSmooth: true, area: true, animate: true,
     changeColor: 'up', // a rise is: up (green) | down (red) | none (grey)
     accent: '#2a78d6', avgColor: '#101114',
-    fontFamily: 'system', titleSize: 15, axisSize: 11, legendSize: 12,
+    fontFamily: 'lato', titleSize: 15, axisSize: 11, legendSize: 12,
     tipStyle: 'light', background: 'transparent', bgColor: '#ffffff'
   };
   const MAX_MEMBERS = 8; const OTHERS = '\u0001others';
@@ -53,7 +53,7 @@
   async function init () {
     try { await tableau.extensions.initializeAsync({ configure: openFormatDialog }); } catch (e) { showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e)); return; }
     worksheet = tableau.extensions.worksheetContent.worksheet;
-    loadSettings();
+    loadSettings(); ExtFonts.use(cfg.fontFamily);
     try { view = JSON.parse(sessionStorage.getItem(viewKey()) || '{}') || {}; } catch (e) { view = {}; }
     document.body.classList.add('is-first-load');
     worksheet.addEventListener(tableau.TableauEventType.SummaryDataChanged, refresh);
@@ -401,8 +401,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, a, p, t) => { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] !== undefined && a[k] !== null) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; if (p) p.appendChild(e); return e; };
   const cv = document.createElement('canvas').getContext('2d');
-  const FONTS = { system: '-apple-system, "Segoe UI", Roboto, Arial, sans-serif', inter: 'Inter, "Segoe UI", Roboto, Arial, sans-serif', tableau: '"Benton Sans", "Tableau Book", -apple-system, "Segoe UI", Arial, sans-serif', arial: 'Arial, Helvetica, sans-serif', segoe: '"Segoe UI", Tahoma, Arial, sans-serif', georgia: 'Georgia, "Times New Roman", serif' };
-  const font = () => FONTS[cfg.fontFamily] || FONTS.system;
+  const font = () => ExtFonts.css();
   const tw = (t, size, weight) => { cv.font = `${weight || 400} ${size}px ${font()}`; return cv.measureText(t).width; };
   const cut = (t, size, weight, max) => { if (tw(t, size, weight) <= max) return t; let s = t; while (s.length > 1 && tw(s + '…', size, weight) > max) s = s.slice(0, -1); return s.trim() + '…'; };
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -823,7 +822,7 @@
   function applyStyle () {
     const r = document.documentElement.style;
     r.setProperty('--surface', cfg.background === 'white' ? '#ffffff' : cfg.background === 'custom' ? (cfg.bgColor || '#ffffff') : 'transparent');
-    r.setProperty('--font', font()); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px'); r.setProperty('--legend-size', (+cfg.legendSize || 12) + 'px');
+    ExtFonts.use(cfg.fontFamily, render); r.setProperty('--title-size', (+cfg.titleSize || 15) + 'px'); r.setProperty('--legend-size', (+cfg.legendSize || 12) + 'px');
     r.setProperty('--accent', MemberColors.hex(cfg.accent) || '#2a78d6'); $('tooltip').classList.toggle('dark', cfg.tipStyle === 'dark');
   }
   function showEmpty (html) { const e = $('empty'); e.innerHTML = `<div>${html}</div>`; e.hidden = false; }

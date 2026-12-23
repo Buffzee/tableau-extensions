@@ -57,6 +57,7 @@ Modified copy of [Month Compare](https://github.com/munshi4533/tableau-extension
 
 ## Version history
 
+- **1.7.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.6.0**: *Info text* (Look): an ⓘ next to the title explains the chart on hover.
 - **1.5.0**: First version of this copy.
   - Days before the data starts are missing, not 0: the lines start there and the average leaves them out.

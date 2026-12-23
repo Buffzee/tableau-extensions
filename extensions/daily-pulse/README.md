@@ -54,4 +54,5 @@ Data loading, selection and the shared code come from [tableau-extensions](https
 
 ## Version history
 
+- **1.1.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.
 - **1.0.0**: First version.

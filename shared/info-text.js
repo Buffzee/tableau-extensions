@@ -18,7 +18,7 @@
 .ext-info:hover, .ext-info:focus-visible { color: #0b0b0b; }
 .ext-info:focus { outline: none; }
 .ext-info:focus-visible { box-shadow: 0 0 0 2px rgba(42, 120, 214, .45); }
-.ext-info-tip { position: fixed; z-index: 60; pointer-events: none; width: max-content; background: #fff; color: #52514e; border: 1px solid rgba(11,11,11,.10); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 11px; font: 400 12px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; white-space: pre-line; overflow-wrap: anywhere; }
+.ext-info-tip { position: fixed; z-index: 60; pointer-events: none; width: max-content; background: #fff; color: #52514e; border: 1px solid rgba(11,11,11,.10); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 11px; font: 400 12px/1.45 var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); white-space: pre-line; overflow-wrap: anywhere; }
 .ext-info-tip[hidden] { display: none; }
 .ext-info-tip b { display: block; color: #0b0b0b; margin-bottom: 3px; }`;
     document.head.appendChild(s);

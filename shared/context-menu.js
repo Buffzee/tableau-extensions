@@ -26,7 +26,7 @@
   const css = `
   .ext-menu { position: fixed; z-index: 1000; min-width: 190px; padding: 4px; background: #fff; color: #0b0b0b;
     border: 1px solid rgba(11,11,11,.12); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.16);
-    font: 12px/1.3 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; user-select: none; }
+    font: 12px/1.3 var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); user-select: none; }
   .ext-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; background: none;
     border-radius: 5px; font: inherit; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
   .ext-menu button:hover, .ext-menu button:focus { background: #f1f1ee; outline: none; }
