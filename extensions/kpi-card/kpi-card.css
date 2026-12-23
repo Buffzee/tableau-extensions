@@ -160,6 +160,9 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 .kc-plist em { display: block; font-style: normal; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kc-plist em i, .kc-tt-row u { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
 .kc-plist b { display: block; color: var(--label-color, var(--ink-2)); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kc-plist.under { gap: 0; }
+.kc-plist.under span { flex: none; }
+.kc-plist span.end { text-align: right; }
 .kc-card.tight .kc-parts { padding-top: 2px; }
 .kc-card.tight .kc-plist { margin-top: 3px; }
 .kc-card.tight .kc-plist span { display: flex; gap: 4px; }

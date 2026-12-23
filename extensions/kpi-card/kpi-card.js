@@ -579,6 +579,7 @@
       const bar = b.el.querySelector('.kc-pbar');
       if (bar && over() > 0 && bar.offsetHeight > 10) bar.style.height = Math.max(10, bar.offsetHeight - over()) + 'px'; // a thick bar gives way first
       if (over() > 0) b.el.classList.add('tight');
+      alignParts(b.el);
     });
     built.forEach((b) => { if (b.spark) drawSpark(b); if (b.chart) drawChart(b); });
   }
@@ -735,8 +736,34 @@
     if (!parts.length) return '';
     const h = Math.max(4, Math.min(200, +size || 10));
     const style = size === 'fill' || h === 10 ? '' : ` style="height:${h}px;border-radius:${Math.max(3, Math.min(8, Math.round(h / 4)))}px"`;
-    return `<div class="kc-parts${size === 'fill' ? ' fill' : ''}"><div class="kc-pbar"${style}>${parts.filter((q) => q.v > 0).map((q) => `<i style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>`).join('')}</div>` +
+    return `<div class="kc-parts${size === 'fill' ? ' fill' : ''}"><div class="kc-pbar"${style}>${parts.map((q, i) => (q.v > 0 ? `<i data-i="${i}" style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>` : '')).join('')}</div>` +
       `<div class="kc-plist">${parts.map((q) => `<span><em><i style="background:${esc(q.color)}"></i>${esc(q.name)}</em><b>${esc(fmt(q.v))}</b></span>`).join('')}</div></div>`;
+  }
+  // each label starts under the start of its own piece. A piece too narrow for its label (e.g. 2 of 72 at the right end):
+  // the label moves left just enough to stay inside the card and clear of its neighbour, and ends under the piece
+  function alignParts (el) {
+    const bar = el.querySelector('.kc-pbar'); const list = el.querySelector('.kc-plist');
+    if (!bar || !list) return;
+    const box = bar.getBoundingClientRect(); const W = box.width; const GAP = 8;
+    if (!W) return;
+    list.classList.add('under');
+    const labels = [...list.children];
+    const w = labels.map((s) => Math.ceil(s.getBoundingClientRect().width));
+    if (d3.sum(w) + GAP * (w.length - 1) > W) { list.classList.remove('under'); return; } // no room: equal columns, long names cut with …
+    let end = 0;
+    const start = labels.map((s, i) => { // a part that is 0 has no piece: its label goes where the piece would be
+      const piece = bar.querySelector(`[data-i="${i}"]`);
+      if (!piece) return end;
+      const r = piece.getBoundingClientRect(); end = r.right - box.left;
+      return r.left - box.left;
+    });
+    const x = start.slice();
+    for (let i = x.length - 1, limit = W; i >= 0; i--) { x[i] = Math.min(x[i], limit - w[i]); limit = x[i] - GAP; }
+    for (let i = 0, from = 0; i < x.length; i++) { x[i] = Math.max(x[i], from); from = x[i] + w[i] + GAP; }
+    labels.forEach((s, i) => {
+      s.style.marginLeft = (x[i] - (i ? x[i - 1] + w[i - 1] : 0)) + 'px'; s.style.width = w[i] + 'px';
+      s.classList.toggle('end', x[i] < start[i] - 1);
+    });
   }
   const partRows = (parts, fmt) => parts.map((q) => `<div class="kc-tt-row"><span><u style="background:${esc(q.color)}"></u>${esc(q.name)}</span><b>${esc(fmt(q.v))} · ${Math.round(q.share * 100)}%</b></div>`).join('');
 

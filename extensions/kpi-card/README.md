@@ -90,6 +90,7 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.12.1**: Each split bar label starts under its own color. When a piece is too narrow, its label ends under it instead.
 - **1.12.0**: *Bar thickness* for the split bar: thin (as before) to huge, or fill the card.
 - **1.11.0**: *Split bar* (Cards → Chart): the number split into up to 6 measures, with labels, values and colors; what is missing shows as Other. *If the comparison period is incomplete* (Big number, or per card): compare daily averages instead of hiding the change. Both are off by default.
 - **1.10.0**: *Info text* per card (Format → Cards): ⓘ next to the name with your own explanation on hover. Line breaks and Arabic text work. The numbers tooltip on the rest of the card is unchanged.
