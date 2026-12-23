@@ -52,6 +52,7 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.5.1**: *Chart → Legend* hides or shows the color names, for bars with a Breakdown and for the donut.
 - **1.5.0**: First version of this copy.
   - *Members* tab: a color, an order and a tooltip note per member, tied to its name. Colors and order for Breakdown too.
   - *Donut*, with the same colors, order, tooltips and clicks as the bars.

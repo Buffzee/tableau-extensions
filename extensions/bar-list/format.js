@@ -15,7 +15,7 @@
   // ---- presets: the look only (never KPIs, formulas, Top N, sort or title text)
   const STYLE_KEYS = ['subtitleSize', 'subtitleColor', 'thickness', 'barSize', 'corners', 'track', 'colorMode', 'barColor', 'barColor2', 'gradientSpan',
     'labelContent', 'labelPos', 'labelAlign', 'longNames', 'labelSize', 'valueSize', 'valueWeight', 'labelColor', 'valueColor',
-    'titleSize', 'titleAlign', 'showTitle', 'nullLast', 'background', 'bgColor', 'subShade', 'donutHole', 'donutLegend', 'donutCenter', 'memberColors'];
+    'titleSize', 'titleAlign', 'showTitle', 'nullLast', 'background', 'bgColor', 'subShade', 'donutHole', 'showLegend', 'donutLegend', 'donutCenter', 'memberColors'];
   // Team presets: built into the extension, the same for everyone (send a style code to add one)
   const TEAM_PRESETS = [
     { name: 'Amber, thin', style: { thickness: 'thin', corners: 'pill', track: 'none', colorMode: 'single', barColor: '#f2b01e', labelContent: 'both', labelPos: 'auto', nullLast: false } },
@@ -143,7 +143,7 @@
   function refresh () {
     const donut = cfg.chart === 'donut';
     document.querySelectorAll('#chartType button').forEach((b) => b.classList.toggle('on', b.dataset.chart === cfg.chart));
-    $('donutBox').hidden = !donut; document.querySelectorAll('[data-bars]').forEach((x) => { x.hidden = donut; });
+    $('donutBox').hidden = !donut; form.donutLegend.disabled = !cfg.showLegend; document.querySelectorAll('[data-bars]').forEach((x) => { x.hidden = donut; });
     $('bgColorField').hidden = cfg.background !== 'custom';
     $('drillHint').innerHTML = (ctx.levels || 1) > 1
       ? `${ctx.levels} levels on Category. Viewers open a bar with <b>+</b> or a <b>double-click</b>; a click still filters the dashboard.`

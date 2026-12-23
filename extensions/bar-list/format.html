@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.5.0" />
+  <meta name="ext-version" content="1.5.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Bar List Plus</title>
-  <link rel="stylesheet" href="./format.css?v=1.5.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.5.0"></script>
-  <script src="./member-colors.js?v=1.5.0"></script>
-  <script src="./kpi-formula.js?v=1.5.0"></script>
-  <script src="./format.js?v=1.5.0" defer></script>
+  <link rel="stylesheet" href="./format.css?v=1.5.1" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.5.1"></script>
+  <script src="./member-colors.js?v=1.5.1"></script>
+  <script src="./kpi-formula.js?v=1.5.1"></script>
+  <script src="./format.js?v=1.5.1" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -87,6 +87,11 @@
           </div>
           <label class="fx-check"><input type="checkbox" name="expandButtons" /> Expand all / Collapse buttons</label>
           <label class="fx-check"><input type="checkbox" name="subShade" /> Sub-bars a lighter shade of their parent</label>
+        </section>
+        <section>
+          <h2>Legend</h2>
+          <label class="fx-check"><input type="checkbox" name="showLegend" /> Show the color names <small>(above bars with a Breakdown, or beside the donut)</small></label>
+          <p class="fx-hint">Hidden, the names and values still show when someone points at the chart.</p>
         </section>
         <section>
           <h2>Labels</h2>

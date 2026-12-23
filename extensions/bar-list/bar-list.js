@@ -18,6 +18,7 @@
     chart: 'bars', // bars | donut (parts of a total; an average or a ratio stays as bars)
     donutHole: 'normal', // thin | normal | thick (ring) | pie (no hole)
     donutLegend: 'auto', // auto | right | bottom | none
+    showLegend: true, // the color names: above the bars (Breakdown) or beside the donut
     donutCenter: true, // the total (or the part pointed at) in the middle
     info: '', // text behind the ⓘ next to the title ('' = no ⓘ)
     memberColors: {}, // member name -> '#rrggbb' (first level and Breakdown)
@@ -523,7 +524,7 @@
   function drawDonut (box, k, total, fmt, share, label) {
     const rows = lastRows; const W = box.clientWidth; const H = box.clientHeight;
     box.style.justifyContent = '';
-    const where = cfg.donutLegend === 'auto' ? (W >= H * 1.2 ? 'right' : 'bottom') : cfg.donutLegend;
+    const where = !cfg.showLegend ? 'none' : cfg.donutLegend === 'auto' ? (W >= H * 1.2 ? 'right' : 'bottom') : cfg.donutLegend;
     rows.forEach((r) => { r.color = r.others ? '#a5a49e' : catColor.get(r.name); });
     const wrap = document.createElement('div'); wrap.className = `bl-donut ${where}`;
     wrap.innerHTML = '<div class="bl-ring"></div>' + (where === 'none' ? '' : '<div class="bl-keys"></div>');
@@ -595,7 +596,7 @@
   }
   function renderLegend (donut) {
     const lg = $('legend');
-    lg.hidden = !model.hasBreakdown || donut;
+    lg.hidden = !model.hasBreakdown || donut || !cfg.showLegend;
     if (model.hasBreakdown) lg.innerHTML = segOrder.map((s) => `<span><i style="background:${segColor.get(s)}"></i>${esc(s)}</span>`).join('');
   }
 
