@@ -69,6 +69,7 @@
     statusRule: 'change', // what decides green / yellow / red: change | value | target
     partial: '', // '' = as set for all cards | hide | avg
     parts: [], // chart type "parts": [{ key: measure, label, color }] = the pieces the number is split into
+    partsSize: '10', // thickness of the split bar in px | fill (all space under the numbers)
     icon: 'auto', // auto (hidden when there is nothing to show, e.g. Total) | always | hide
     statusGood: '', statusWarn: '', statusBand: '' // thresholds (see statusOf)
   };
@@ -572,7 +573,13 @@
     built.forEach((b) => box.appendChild(b.el));
     fitValues(built);
     // a low card: the split bar puts each label and value on one line
-    built.forEach((b) => { if (b.ct === 'parts' && b.el.scrollHeight > b.el.clientHeight) b.el.classList.add('tight'); });
+    built.forEach((b) => {
+      if (b.ct !== 'parts') return;
+      const over = () => b.el.scrollHeight - b.el.clientHeight;
+      const bar = b.el.querySelector('.kc-pbar');
+      if (bar && over() > 0 && bar.offsetHeight > 10) bar.style.height = Math.max(10, bar.offsetHeight - over()) + 'px'; // a thick bar gives way first
+      if (over() > 0) b.el.classList.add('tight');
+    });
     built.forEach((b) => { if (b.spark) drawSpark(b); if (b.chart) drawChart(b); });
   }
 
@@ -649,7 +656,7 @@
     const parts = ct === 'parts' ? partValues(card, c, selR || [range], v) : [];
     el.innerHTML =
       `<div class="kc-head"><div class="kc-label"><span class="kc-namerow"><span class="kc-name">${esc(name)}</span>${infoIcon(c, name)}</span>${cfg.showRange || selR ? `<span class="kc-range${selR ? ' sel' : ''}">${esc(rangeText)}</span>` : ''}</div>${legend}</div>` +
-      `<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : ''}">${icon}<span>${esc(fmt(v))}</span></div>${delta}${sec}${prog}${ct === 'spark' ? '<div class="kc-spark"></div>' : ct === 'parts' ? partsHtml(parts, fmt) : ct === 'none' ? '' : '<div class="kc-chart"></div>'}`;
+      `<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : ''}">${icon}<span>${esc(fmt(v))}</span></div>${delta}${sec}${prog}${ct === 'spark' ? '<div class="kc-spark"></div>' : ct === 'parts' ? partsHtml(parts, fmt, c.partsSize) : ct === 'none' ? '' : '<div class="kc-chart"></div>'}`;
 
     // hover: what's behind the number
     el.addEventListener('mousemove', (e) => {
@@ -724,9 +731,11 @@
     list.forEach((q) => { q.share = all ? q.v / all : 0; });
     return list;
   }
-  function partsHtml (parts, fmt) {
+  function partsHtml (parts, fmt, size) {
     if (!parts.length) return '';
-    return `<div class="kc-parts"><div class="kc-pbar">${parts.filter((q) => q.v > 0).map((q) => `<i style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>`).join('')}</div>` +
+    const h = Math.max(4, Math.min(200, +size || 10));
+    const style = size === 'fill' || h === 10 ? '' : ` style="height:${h}px;border-radius:${Math.max(3, Math.min(8, Math.round(h / 4)))}px"`;
+    return `<div class="kc-parts${size === 'fill' ? ' fill' : ''}"><div class="kc-pbar"${style}>${parts.filter((q) => q.v > 0).map((q) => `<i style="flex:${q.share} 1 0;background:${esc(q.color)}"></i>`).join('')}</div>` +
       `<div class="kc-plist">${parts.map((q) => `<span><em><i style="background:${esc(q.color)}"></i>${esc(q.name)}</em><b>${esc(fmt(q.v))}</b></span>`).join('')}</div></div>`;
   }
   const partRows = (parts, fmt) => parts.map((q) => `<div class="kc-tt-row"><span><u style="background:${esc(q.color)}"></u>${esc(q.name)}</span><b>${esc(fmt(q.v))} · ${Math.round(q.share * 100)}%</b></div>`).join('');

@@ -153,6 +153,8 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 .kc-parts { width: 100%; margin-top: auto; padding-top: 6px; flex: none; }
 .kc-pbar { display: flex; gap: 2px; height: 10px; border-radius: 3px; overflow: hidden; background: var(--track); }
 .kc-pbar i { min-width: 3px; }
+.kc-parts.fill { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 0; }
+.kc-parts.fill .kc-pbar { flex: 1 1 auto; height: auto; min-height: 10px; border-radius: 8px; }
 .kc-plist { display: flex; gap: 8px; margin-top: 5px; text-align: left; }
 .kc-plist span { flex: 1 1 0; min-width: 0; font-size: var(--detail-size); }
 .kc-plist em { display: block; font-style: normal; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

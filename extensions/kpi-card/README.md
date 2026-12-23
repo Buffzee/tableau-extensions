@@ -90,6 +90,7 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.12.0**: *Bar thickness* for the split bar: thin (as before) to huge, or fill the card.
 - **1.11.0**: *Split bar* (Cards → Chart): the number split into up to 6 measures, with labels, values and colors; what is missing shows as Other. *If the comparison period is incomplete* (Big number, or per card): compare daily averages instead of hiding the change. Both are off by default.
 - **1.10.0**: *Info text* per card (Format → Cards): ⓘ next to the name with your own explanation on hover. Line breaks and Arabic text work. The numbers tooltip on the rest of the card is unchanged.
 - **1.9.0**: Standard kit (shared with every extension): **Filters** shelf (new, optional): up to 10 dimensions, each a drop-down on the chart with Show all · Unselect all, search and "only"; each list shows only the values the other drop-downs leave. Sums add up across them; unique counts / averages need one value picked (a note says so). Needs the extension re-added from the new .trex. Day ranges read DD-MMM-YY (01-Nov-26 – 08-Nov-26); Format → Date format (Classic keeps 1–8 Nov 2026).

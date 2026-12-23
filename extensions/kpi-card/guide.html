@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.11.0" />
+  <meta name="ext-version" content="1.12.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use KPI Card + Info</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.11.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.12.0" />
 </head>
 <body>
   <main>
@@ -109,6 +109,7 @@
         <li>Make one measure for each part in Tableau, for example <code>SUM(IF [Age] &lt;= 1 THEN 1 END)</code>, and drop them all on <b>Measures</b>.</li>
         <li>In Cards, open the total's card → Number format, target, chart &amp; icon color → Chart → <b>Split bar</b>.</li>
         <li>Pick the measure, label and color of each part, then press <b>Hide the parts' own cards</b>.</li>
+        <li><b>Bar thickness</b> goes from thin to Fill the card. On a large dashboard, use Thick or more.</li>
       </ol>
     </div>
     <p>If the parts don't add up to the number, the rest shows as a grey <b>Other</b>. The parts are measures, not a dimension, so Tableau still sends one row per day.</p>

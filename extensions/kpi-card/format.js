@@ -206,6 +206,7 @@
         <input type="text" data-pf="label" value="${esc(q.label)}" placeholder="Label" aria-label="Label">
         <input type="color" data-pf="color" value="${esc(q.color || PART_COLORS[i % PART_COLORS.length])}" title="Color">
         <button type="button" class="x" data-partdel title="Remove">×</button></div>`).join('')}
+      <label class="fx-field">Bar thickness<select data-f="partsSize">${opts([['10', 'Thin (10)'], ['16', 'Medium (16)'], ['24', 'Thick (24)'], ['36', 'Extra thick (36)'], ['50', 'Huge (50)'], ['fill', 'Fill the card']], c.partsSize || '10')}</select></label>
       ${parts.length < 6 ? '<button type="button" class="fx-btn ghost" data-partadd>+ Part</button>' : ''}
       ${shown ? '<button type="button" class="fx-btn ghost" data-parthide>Hide the parts\' own cards</button>' : ''}</div>`;
   }
