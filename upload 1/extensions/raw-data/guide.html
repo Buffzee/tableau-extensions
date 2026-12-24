@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.1.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Raw Data Export</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.1" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Raw Data Export</h1>
+    <p class="lead">A ⬇ on every card and chart. One click gives the rows behind that number as an Excel or CSV file. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="Four cards with a download button each. Below them, the export button shows that a file with 360 rows is ready." />
+    <nav class="toc"><a href="#how">1. How it works</a><a href="#code">Style code</a><a href="#calcs">2. Parameter and calculations</a><a href="#add">3. The sheet</a><a href="#dash">4. The dashboard</a><a href="#on">5. Switch on the buttons</a><a href="#cols">6. Columns</a><a href="#proof">Prove the number</a><a href="#file">7. The file</a><a href="#size">8. Large files</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="how">1. How it works</h2>
+    <p>An extension can't read another sheet, so the two talk through a parameter:</p>
+    <ol class="n">
+      <li>A click on ⬇ writes the name of the set and the first and last day into the parameter.</li>
+      <li>A small sheet with Raw Data Export is filtered by that parameter. Tableau itself picks the rows, with the filters of the dashboard.</li>
+      <li>Raw Data Export reads the rows, builds the file in the browser and empties the parameter.</li>
+    </ol>
+    <p>While nobody downloads, the sheet lets no row through, so it does not slow the dashboard down.</p>
+
+    <h2 id="code">Style code</h2>
+    <p>There is none, and none is needed: a new button looks like the pictures. The charts and cards have codes of their own, on their guide pages.</p>
+
+    <h2 id="calcs">2. One parameter, two calculations</h2>
+    <p><b>Parameter</b> <code>Download Request</code>: data type String, allowable values All, current value <code>All Rows</code> for now. With it the sheet has rows while you build it; the last step empties it.</p>
+    <p><b>Calculation</b> <code>Download Key</code>:</p>
+    <pre><code>[Download Request]</code></pre>
+    <p><b>Calculation</b> <code>Download Rows</code>, with a line for each card or chart:</p>
+    <pre><code>CASE SPLIT([Download Request], '|', 1)
+WHEN 'All Rows' THEN TRUE
+WHEN 'Orders' THEN TRUE
+WHEN 'Returned' THEN [Status] = 'Returned'
+WHEN 'Express' THEN [Express]
+ELSE FALSE END
+AND (IFNULL(SPLIT([Download Request], '|', 2), '') = ''
+  OR DATE([Order Date]) &gt;= DATE(SPLIT([Download Request], '|', 2)))
+AND (IFNULL(SPLIT([Download Request], '|', 3), '') = ''
+  OR DATE([Order Date]) &lt;= DATE(SPLIT([Download Request], '|', 3)))</code></pre>
+    <p>The name after <code>WHEN</code> is the name of the card or the title of the chart, letter for letter. After <code>THEN</code> stands the condition for its rows: <code>TRUE</code> for all, or the same condition that the card counts. The period comes from the click, so leave it out here. Only a chart without dates, such as Bar List Plus, needs its period as a condition.</p>
+
+    <h2 id="add">3. The sheet</h2>
+    <p>First, <a href="../../manifests/RawDataExport.trex" download>download RawDataExport.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the places to click in Tableau, numbered 1 to 6." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On a new sheet, open the mark type list on the Marks card.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>RawDataExport.trex</code> and allow it.</li>
+      <li>Drag <code>Download Key</code> to <b>Request</b>.</li>
+      <li>Drag a count of the rows to <b>Counts</b>. It is compared with the rows in the file. You can add others, such as the number of customers.</li>
+      <li>Drag <code>Download Rows</code> to <b>Filters</b> and tick <b>True</b>. If True is not in the list, the parameter is not <code>All Rows</code>.</li>
+    </ol>
+
+    <h2 id="dash">4. The dashboard</h2>
+    <ol class="n">
+      <li>Put the sheet on the dashboard, about 230 × 44. It is a button and shows the progress. It has to stay visible: a hidden sheet is not read.</li>
+      <li>Give it the same filters as the cards: right-click a filter → <b>Apply to Worksheets → Selected Worksheets</b> and tick this sheet as well. Leave a date filter out if the cards don't have it.</li>
+      <li>Empty the parameter <code>Download Request</code>. From now on the sheet has rows only during a download.</li>
+    </ol>
+    <img class="w760" src="guide-images/states.png" width="760" alt="The five states of the button: ready, reading, file saved, no rows, and an error." />
+    <p>Click the finished state to save the file again, or the × to stop.</p>
+
+    <h2 id="on">5. Switch on the ⬇ of the cards and charts</h2>
+    <p>KPI Card, Month Compare Plus, Bar List Plus and Daily Pulse have the setting: <b>Format Extension → Look → Download button</b>.</p>
+    <div class="split">
+      <img src="guide-images/buttons-on.png" width="560" alt="Format window of KPI Card with the Download button section, numbered 1 and 2." />
+      <ol class="n">
+        <li>Show the button.</li>
+        <li>The name of the parameter.</li>
+      </ol>
+    </div>
+    <p>A card asks for the set with its own name. If the name in the calculation is another one, type it under <b>Cards</b>:</p>
+    <div class="split">
+      <img src="guide-images/card-set.png" width="560" alt="Format window of KPI Card with the settings of one card, numbered 1 and 2." />
+      <ol class="n">
+        <li>The name after <code>WHEN</code>. Two cards can share a set.</li>
+        <li>No button on this card.</li>
+      </ol>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Extension</th><th>The file covers</th></tr>
+      <tr><td>KPI Card</td><td>The period on show (such as MTD or Last month), or the days that are selected in its chart</td></tr>
+      <tr><td>Month Compare Plus</td><td>From the first to the last day of all months on show</td></tr>
+      <tr><td>Daily Pulse</td><td>The days on show, also after zooming in</td></tr>
+      <tr><td>Bar List Plus</td><td>What the calculation says: it has no dates of its own</td></tr>
+    </table></div>
+
+    <h2 id="cols">6. Choose the columns</h2>
+    <p>While the parameter is <code>All Rows</code>, or after a first download, click <b>Format Extension</b> on the Marks card of the sheet, or right-click the button.</p>
+    <div class="split">
+      <img src="guide-images/format-columns.png" width="560" alt="Format window, Columns tab, with its parts numbered 1 to 4." />
+      <ol class="n">
+        <li>Leave a column out. Fewer columns arrive faster.</li>
+        <li>Give it another name in the file.</li>
+        <li>Move it up or down.</li>
+        <li>What happens with columns that come later.</li>
+      </ol>
+    </div>
+
+    <h2 id="proof">Columns that prove the number</h2>
+    <p>Someone who downloads a card wants to check it. Under Columns, write one line per card or chart: its name, the columns to look at, and after a <code>|</code> how the number is made.</p>
+    <pre>Order against budget = Order Id, Order Value, Budget, Budget Day | Order Value ÷ Budget; the card shows the median</pre>
+    <p>These columns come first in the file, and the About sheet repeats the explanation. All other columns follow after them.</p>
+
+    <h2 id="file">7. The file</h2>
+    <img class="w760" src="guide-images/file.png" width="760" alt="The first rows of the Excel file, with a column for each field." />
+    <p>Dates and numbers arrive as dates and numbers, with a filter on every column. A second sheet, <b>About</b>, says which number was clicked, the period, the counts and the filters. The file name says it too: <code>Returned 2025-12-01 to 2025-12-20.xlsx</code>.</p>
+    <p><b>A count of customers</b> is smaller than its rows, because a customer can have several. Put that count on <b>Counts</b> as well, and it shows next to the number of rows.</p>
+
+    <h2 id="size">8. Large files</h2>
+    <p>Above 300,000 rows the file is a CSV, which is quicker to make and to open. You can change it under <b>File → Type</b>. Tableau gives an extension 1,000,000 rows at most, and the button says so when there were more. One file is made at a time.</p>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/raw-data/</code></p>
+    <p>Viewers also need the permission <b>Download Full Data</b> on the workbook. Without it, the cards work and the download says what is missing. Give it only if every viewer may have the rows.</p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. The rows go from Tableau into the file on the same computer: the code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>⬇ turns and nothing happens</td><td>The sheet with Raw Data Export is not on this dashboard, or it is hidden.</td></tr>
+      <tr><td>"No rows"</td><td>The name of the set is not in <code>Download Rows</code>, letter for letter, or the filters leave nothing.</td></tr>
+      <tr><td>"The sheet did not take the request"</td><td>Put <code>Download Key</code> on Request.</td></tr>
+      <tr><td>"The card shows …: other filters?"</td><td>The card and this sheet have different filters, or the condition in <code>Download Rows</code> is not the one the card counts. A card with an amount says it too, until that amount is on Counts.</td></tr>
+      <tr><td>"The sheet counts …"</td><td>None of the measures on Counts is a count of the rows. Add one, such as <code>CNT(Orders)</code>.</td></tr>
+      <tr><td>"Needs Download Full Data"</td><td>Ask the owner of the workbook for this permission.</td></tr>
+      <tr><td>The workbook has no parameter named …</td><td>Create it, or type its name under Download button.</td></tr>
+      <tr><td>A white box behind the button</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>The browser asks about several downloads</td><td>Allow them for this site.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

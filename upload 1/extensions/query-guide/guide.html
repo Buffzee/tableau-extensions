@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.1.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use the Query Guide</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.2" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use the Query Guide</h1>
+    <p class="lead">A button on the dashboard for the people who check it. A click opens a small picture of the dashboard. Every part of it opens its own page: what the number means, how it is calculated, and a short query to check it. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="A window with a small picture of a dashboard with six parts." />
+    <nav class="toc"><a href="#add">1. Add the button</a><a href="#check">2. Check a number</a><a href="#own">3. Your own guide</a><a href="#look">4. The button</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add the button</h2>
+    <p>This one works on a <b>dashboard</b>. First, <a href="../../manifests/QueryGuide.trex" download>download QueryGuide.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <ol class="n">
+      <li>On the dashboard, choose <b>Floating</b> under Objects.</li>
+      <li>Drag <b>Extension</b> to the place of the button, for example the header.</li>
+      <li>Choose <b>Access Local Extensions</b> and pick <code>QueryGuide.trex</code>.</li>
+      <li>Set the size on the Layout tab. A width of 230 and a height of 44 work well.</li>
+    </ol>
+
+    <h2 id="check">2. Check a number</h2>
+    <p>Press the button, then click a card.</p>
+    <img class="w760" src="guide-images/card.png" width="760" alt="The page of one chart: its picture, the steps, the query and the fields." />
+    <ul>
+      <li><b>Simple query</b> is one <code>SELECT</code> that gives the number of the card. <b>Full query</b> takes the same steps as the dashboard. Each of them runs by itself.</li>
+      <li><b>Copy query</b> copies what is shown. Paste it in your SQL tool and run it. The query also stays selected, so Ctrl + C (⌘ C on a Mac) copies it by hand.</li>
+      <li><b>Save as file</b> gives the same query as a <code>.sql</code> file.</li>
+      <li><b>The date field</b> moves the query back to the day of the last refresh.</li>
+      <li><b>It must match</b> names the other cards that show the same number.</li>
+      <li><b>Mark as checked</b> puts a tick on the card, so you see what is left. <b>Find</b> shows every card that uses a table or a field.</li>
+    </ul>
+
+    <h2 id="own">3. Bring in your own guide</h2>
+    <p>Right-click the button → <b>Format Extension</b>. A guide travels as a style code, so it stays in your workbook and is never part of this website.</p>
+    <ol class="n">
+      <li><b>Paste style code…</b>, paste it, then <b>Apply code</b>, then <b>OK</b>.</li>
+      <li><b>Copy style code</b> takes the guide to another dashboard.</li>
+    </ol>
+    <img src="guide-images/format.png" width="560" alt="Format window: paste or copy the style code." />
+    <p>What a guide is made of is described in <a href="https://github.com/Buffzee/tableau-extensions/blob/main/extensions/query-guide/sample.js">sample.js</a>.</p>
+
+    <h2 id="look">4. The button</h2>
+    <p>On the <b>Button</b> tab: its text, the text on hover, only the icon, the style, colors and font.</p>
+
+    <h2 id="good">Good to know</h2>
+    <ul>
+      <li><b>Speed:</b> the button reads no data, and the guide loads only when somebody opens it.</li>
+      <li><b>It does not run a query.</b> The reviewer copies it and runs it in their own SQL tool, with their own access.</li>
+      <li><b>The numbers in the pictures are fixed.</b> They show which card it is, not the value of today.</li>
+      <li><b>Everybody who can open the dashboard can open the guide</b> and read the names of the tables in it. To keep it for the review only, hide or remove the object afterwards.</li>
+      <li><b>When a calculation changes,</b> the guide does not notice. Paste a new style code.</li>
+      <li><b>PDF and image exports</b> leave a dashboard extension blank. That is a known limit of Tableau.</li>
+    </ul>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address. It does not ask for full data access.</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/query-guide/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your guide nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>Only the icon, no text</td><td>There is no room for the text. Make the object wider.</td></tr>
+      <tr><td>The guide is about a made-up shop</td><td>That is the sample. Bring in your own (step 3).</td></tr>
+      <tr><td>"This is not a Query Guide style code"</td><td>The code was not copied as a whole. Open the file, select all of it, and copy again.</td></tr>
+      <tr><td>"This window does not allow the button to copy"</td><td>The query is already selected: press Ctrl + C (⌘ C on a Mac). Or press <b>Save as file</b>.</td></tr>
+      <tr><td>"The guide could not open"</td><td>Another window of this extension is still open. Close it. In a browser, also allow pop-ups for your Tableau site.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>
