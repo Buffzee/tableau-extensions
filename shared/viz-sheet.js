@@ -26,7 +26,8 @@
   // SUM(Orders) → Orders, AGG(Rate) → Rate, DAY(Order Date) stays readable as Order Date
   const cleanName = (n) => { let s = String(n ?? ''); let m; while ((m = s.match(/^(?:SUM|AVG|MIN|MAX|CNTD?|COUNTD?|MEDIAN|ATTR|AGG|STDEVP?|VARP?|MDY|MY|(?:YEAR|QUARTER|MONTH|WEEK|DAY|HOUR|MINUTE|SECOND)(?:-Trunc)?|TRUNC_[A-Z]+)\((.*)\)$/i))) s = m[1]; return s.replace(/^\[|\]$/g, '').trim(); };
   function resolve (name, names) { if (names.includes(name)) return name; return names.find((n) => same(n, name)) || names.find((n) => same(cleanName(n), cleanName(name))) || null; }
-  function number (dv) { if (!dv) return null; const n = dv.nativeValue; const v = typeof n === 'number' ? n : n === null || n === undefined || n instanceof Date || typeof n === 'boolean' ? NaN : dv.value === '' ? NaN : Number(dv.value); return Number.isFinite(v) ? v : null; }
+  // Tableau sends the decimals of some databases (Postgres numeric) as text: nativeValue is then null, and the number is only in value
+  function number (dv) { if (!dv) return null; const n = typeof dv.nativeValue === 'number' ? dv.nativeValue : typeof dv.value === 'number' ? dv.value : typeof dv.value === 'string' && dv.value.trim() ? Number(dv.value) : NaN; return Number.isFinite(n) ? n : null; }
   function text (dv) { const s = dv ? String(dv.formattedValue ?? dv.value ?? '').trim() : ''; return !s || /^%?null%?$/i.test(s) ? '' : s; }
 
   function start (o) {
@@ -73,6 +74,8 @@
           const [data, enc] = await Promise.all([rows(), encodings()]);
           // Tableau can answer with no rows in the middle of a filter change: keep what is shown and ask again
           if (!data.rows.length && api.data && api.data.rows.length && o.needs(enc) && emptyTries < (o.trustEmpty && o.trustEmpty() ? 1 : EMPTY_WAITS.length)) { updating(true); setTimeout(refresh, EMPTY_WAITS[emptyTries++]); waiting = true; break; }
+          // the first answer of a slow sheet can be empty too: ask a few times before saying that there is nothing
+          if (!data.rows.length && !api.data && o.needs(enc) && emptyTries < 3) { setTimeout(refresh, EMPTY_WAITS[emptyTries++]); waiting = true; break; }
           emptyTries = 0; const s = signature(data, enc);
           if (s !== sig || !api.model || api.model.error) { sig = s; api.data = data; api.enc = enc; api.model = model(); isNew = true; }
           break;
@@ -82,7 +85,7 @@
           if (!api.data) { api.model = { error: e.message || String(e) }; isNew = true; }
         }
       }
-      loading = false; document.body.classList.remove('is-first-load'); if (!waiting) updating(false);
+      loading = false; if (!waiting || api.data) document.body.classList.remove('is-first-load'); if (!waiting) updating(false);
       if (isNew) draw(); if (again) load();
     }
     // row numbers as they were read (from 0); nothing = clear the selection

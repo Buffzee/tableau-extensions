@@ -882,7 +882,7 @@
 
   // ================================================================ helpers
   const ctx = document.createElement('canvas').getContext('2d');
-  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : (dv.nativeValue === null ? NaN : Number(dv.value)); return Number.isFinite(v) ? v : null; }
+  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : typeof dv.value === 'number' || (typeof dv.value === 'string' && dv.value.trim()) ? Number(dv.value) : NaN; return Number.isFinite(v) ? v : null; } // decimals can arrive as text, with nativeValue null
   const formatted = (dv) => (dv ? String(dv.formattedValue ?? dv.value ?? '') : '');
   function resolve (name, names) {
     if (names.includes(name)) return name;

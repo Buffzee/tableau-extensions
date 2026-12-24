@@ -859,7 +859,7 @@
   }
   const parseIso = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
   const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
-  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : (dv.nativeValue === null ? NaN : Number(dv.value)); return Number.isFinite(v) ? v : null; }
+  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : typeof dv.value === 'number' || (typeof dv.value === 'string' && dv.value.trim()) ? Number(dv.value) : NaN; return Number.isFinite(v) ? v : null; } // decimals can arrive as text, with nativeValue null
   function resolve (name, names) {
     if (names.includes(name)) return name;
     const lc = String(name).toLowerCase(); const cn = cleanName(name).toLowerCase();

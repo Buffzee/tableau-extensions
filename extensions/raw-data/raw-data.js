@@ -82,7 +82,7 @@
     try {
       if (!reader.pageCount) return null; const page = await reader.getPageAsync(0); if (!page.data.length) return null;
       const row = page.data.find((d) => d.some((v) => String(v.value) === value || String(v.formattedValue) === value)); if (!row) return { other: true };
-      const counts = page.columns.map((c) => ({ name: clean(c.fieldName), v: row[c.index].nativeValue ?? row[c.index].value })).filter((c) => typeof c.v === 'number' && isFinite(c.v)); return { counts };
+      const counts = page.columns.map((c) => ({ name: clean(c.fieldName), v: native(row[c.index]) })).filter((c) => typeof c.v === 'number' && isFinite(c.v)); return { counts };
     } finally { await reader.releaseAsync().catch(() => {}); }
   }
   const clean = (n) => String(n || '').replace(/^(SUM|AVG|MIN|MAX|CNT|CNTD|COUNT|COUNTD|AGG|ATTR)\((.*)\)$/i, '$2');
@@ -137,7 +137,13 @@
     show({ is: 'done', off: !fits || !card || rows !== total, title: `${count(rows)} rows · ${kind === 'xlsx' ? 'Excel' : 'CSV'}`, text: rows !== total ? `Only the first ${count(rows)} of ${count(total)}` : !fits ? `The sheet counts ${more}` : !card ? `The card shows ${count(r.number)}: other filters?` : more ? `${r.set} · ${more}` : r.set });
     console.log(`[Raw Data Export] ${rows} rows, ${cols.length} columns, ${kind}, ${Date.now() - t0} ms`);
   }
-  function native (dv) { const v = dv.nativeValue !== undefined ? dv.nativeValue : dv.value; return v === '%null%' || v === undefined ? null : v; }
+  // Tableau sends the decimals of some databases (Postgres numeric) as text: nativeValue is then null, and the number is only in value.
+  // A number too long to be exact stays text.
+  function native (dv) {
+    if (dv.nativeValue !== null && dv.nativeValue !== undefined) return dv.nativeValue === '%null%' ? null : dv.nativeValue;
+    const v = dv.value; if (typeof v !== 'string') return v === undefined ? null : v; const n = v.trim() ? Number(v) : NaN;
+    if (Number.isFinite(n)) return Math.abs(n) > Number.MAX_SAFE_INTEGER ? v : n; return dv.nativeValue === undefined && v !== '%null%' ? v : null;
+  }
   async function filtersNow () {
     try {
       const l = await sheet.getFiltersAsync(); const out = [];

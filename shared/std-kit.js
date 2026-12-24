@@ -183,13 +183,15 @@
         const n = v / scale; const body = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[2].includes(',') || Math.abs(shown) < 1000 });
         return m[1].replace(/-$/, '') + (n < 0 ? '-' : '') + body + m[3];
       };
-      const mk = (v, orig) => ({ value: v, nativeValue: v, formattedValue: fmtLike(orig, orig && orig.nativeValue, v) });
+      // decimals can arrive as text, with nativeValue null
+      const numOf = (d) => (!d ? NaN : typeof d.nativeValue === 'number' ? d.nativeValue : typeof d.value === 'number' || (typeof d.value === 'string' && d.value.trim()) ? Number(d.value) : NaN);
+      const mk = (v, orig) => ({ value: v, nativeValue: v, formattedValue: fmtLike(orig, numOf(orig), v) });
       let mixed = false;
       const out = [...groups.values()].map((g) => {
         if (g.length === 1) return g[0];
         const r = { ...g[0], __tupleIds: g.map((x) => x.__tupleId).filter((x) => x != null) }; // a click selects every split mark
         meas.forEach((m) => {
-          const vs = g.map((x) => x[m] && x[m].nativeValue).filter((v) => typeof v === 'number' && Number.isFinite(v));
+          const vs = g.map((x) => numOf(x[m])).filter((v) => Number.isFinite(v));
           if (!vs.length) return;
           const fn = (m.match(/^([A-Z]+)\(/i) || [])[1]; const F2 = fn ? fn.toUpperCase() : 'SUM';
           let v;
@@ -199,7 +201,7 @@
           else if (vs.every((x) => x === vs[0])) v = vs[0];
           else if (F2 === 'AGG' && !/%|\brate\b|ratio|\bavg\b|average|\bper\b|\bmean\b|\bshare\b|margin/i.test(m)) v = vs.reduce((a, b) => a + b, 0); // a calculation: usually a SUM-based count or amount
           else { mixed = true; v = (F2 === 'CNTD' || F2 === 'COUNTD') ? vs.reduce((a, b) => a + b, 0) : vs.reduce((a, b) => a + b, 0) / vs.length; }
-          r[m] = mk(v, g.find((x) => x[m] && x[m].nativeValue) ? g.find((x) => x[m] && x[m].nativeValue)[m] : null);
+          r[m] = mk(v, (g.find((x) => numOf(x[m])) || {})[m] || null);
         });
         return r;
       });

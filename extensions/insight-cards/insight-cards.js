@@ -322,7 +322,7 @@
   }
 
   // ================================================================ helpers
-  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : (dv.nativeValue === null ? NaN : Number(dv.value)); return Number.isFinite(v) ? v : null; }
+  function toNumber (dv) { if (!dv) return null; const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : typeof dv.value === 'number' || (typeof dv.value === 'string' && dv.value.trim()) ? Number(dv.value) : NaN; return Number.isFinite(v) ? v : null; } // decimals can arrive as text, with nativeValue null
   function resolve (name, names) {
     if (names.includes(name)) return name; const cn = cleanName(name).toLowerCase();
     return names.find((n) => n.toLowerCase() === String(name).toLowerCase()) || names.find((n) => cleanName(n).toLowerCase() === cn) || null;

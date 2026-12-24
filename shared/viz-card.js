@@ -78,7 +78,14 @@
       const constant = (name) => { const c = resolve(name, names); if (!c || !data.rows.length) return null; const t = text(data.rows[0][c]); return data.rows.every((r) => text(r[c]) === t) ? tidy(t) || null : null; };
       return { names, used, col: (id) => used(id)[0] || null, rest, extras, constant };
     }
-    function build (data, enc, cfg) { kit = makeKit(data, enc); const m = o.build(data, enc, cfg, kit); return m; }
+    function build (data, enc, cfg) { kit = makeKit(data, enc); if (!data.rows.length && o.needs(enc)) return { empty: 'Nothing to show for these filters.' }; return o.build(data, enc, cfg, kit); }
+    // for the author: why the chart is empty, in the words of Tableau
+    function why () {
+      const { data, enc } = sheet; if (!data || !ExtMenu.authoring()) return ''; if (!data.rows.length) return 'Tableau sent no rows.';
+      const list = (o.shelves || []).flatMap((id) => enc[id] || []).map((f) => f.name); const lost = list.filter((n) => !resolve(n, kit.names)); const part = lost.length ? `no column for ${lost.join(', ')}` : '';
+      const blank = list.map((n) => resolve(n, kit.names)).filter((c) => c && data.rows.every((r) => number(r[c]) === null) && /^[A-Z0-9]+\(/.test(c)).map((c) => `${c} is ${text(data.rows[0][c]) || 'empty'}`).join(', ');
+      return `Tableau sent ${plural(data.rows.length, 'row')}${part || blank ? ': ' + [part, blank].filter(Boolean).join('; ') : ''}.`;
+    }
 
     function style (cfg) {
       const r = document.documentElement.style; InfoText.look(cfg.infoColor, cfg.infoFill); ExtFonts.use(cfg.fontFamily, () => sheet.model && sheet.render());
@@ -97,7 +104,7 @@
       const loose = !ownLine && (info || raw); h.hidden = !(sub || legend.length || loose); h.innerHTML = h.hidden ? '' : `${sub ? `<span class="vc-sub" dir="auto">${esc(sub)}</span>` : ''}${legend.length ? `<span class="vc-legend">${legend.map(([n, c, kind]) => `<span${kind ? ` class="${kind}"` : ''}><i style="--c:${c}"></i>${esc(n)}</span>`).join('')}</span>` : ''}<span class="grow"></span>${loose ? icons : ''}`;
       const host = ownLine ? t : h; InfoText.wire(host, cfg.title, cfg.info); RawButton.wire(host, set, () => ({ number: m.cases === undefined ? m.total : m.cases }));
       const words = live && cfg.showInsight ? fillIn(cfg.insight, o.facts ? o.facts(m, cfg) || {} : {}) : ''; $('insight').hidden = !words; $('insight').innerHTML = words ? `${BULB}<span>${esc(words)}</span>` : '';
-      $('note').hidden = !cfg.note; $('note').textContent = cfg.note || ''; $('empty').hidden = live; if (!live) { $('empty').innerHTML = `<div>${say}</div>`; $('stage').innerHTML = ''; return; }
+      $('note').hidden = !cfg.note; $('note').textContent = cfg.note || ''; $('empty').hidden = live; if (!live) { const reason = m.empty ? why() : ''; $('empty').innerHTML = `<div>${say}${reason ? `<small>${esc(reason)}</small>` : ''}</div>`; $('stage').innerHTML = ''; return; }
       paint();
     }
     function paint () {

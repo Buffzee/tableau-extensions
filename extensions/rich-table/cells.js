@@ -26,7 +26,7 @@
     if (/tier|threshold|level|type|segment|priority/i.test(name) && kinds <= 12) return 'pill';
     return 'text';
   }
-  const cell = (dv) => ({ t: text(dv), v: number(dv), numeric: !!dv && typeof dv.nativeValue === 'number' });
+  const cell = (dv) => ({ t: text(dv), v: number(dv), numeric: !!dv && (typeof dv.nativeValue === 'number' || (dv.nativeValue === null && number(dv) !== null)) });
   // the mark inside a badge: a number in the name (Level 2 → 2), else its first letter
   function mark (name, own) { if (own) return own; const m = String(name).match(/\d+/); if (m && m[0].length < 3) return m[0]; return /^(no|none|not|without)\b/i.test(name) ? '–' : (String(name).match(/\p{L}/u) || ['•'])[0].toUpperCase(); }
 

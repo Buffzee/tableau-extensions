@@ -11,7 +11,7 @@
     if (!dv) return null; const m = String(dv.value ?? '').match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0];
     const n = dv.nativeValue; return n instanceof Date && !isNaN(n) ? `${n.getUTCFullYear()}-${pad(n.getUTCMonth() + 1)}-${pad(n.getUTCDate())}` : null;
   }
-  const num = (dv) => { const v = !dv || dv.nativeValue === null || dv.value === '' ? NaN : typeof dv.nativeValue === 'number' ? dv.nativeValue : Number(dv.value); return Number.isFinite(v) ? v : 0; };
+  const num = (dv) => { const v = !dv || dv.value === '' || dv.value === null || dv.value === undefined ? NaN : typeof dv.nativeValue === 'number' ? dv.nativeValue : Number(dv.value); return Number.isFinite(v) ? v : 0; };
 
   // takes the rows apart; kept free of Tableau
   function sum (columns, rows, live) {

@@ -1237,7 +1237,8 @@
   }
   function toNumber (dv) {
     if (!dv) return null;
-    const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : (dv.nativeValue === null ? NaN : Number(dv.value));
+    // decimals can arrive as text, with nativeValue null
+    const v = typeof dv.nativeValue === 'number' ? dv.nativeValue : typeof dv.value === 'number' || (typeof dv.value === 'string' && dv.value.trim()) ? Number(dv.value) : NaN;
     return Number.isFinite(v) ? v : null;
   }
   function resolve (name, names) {
