@@ -38,5 +38,6 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.1**: Copying works where the browser refuses its clipboard or does not answer. The query stays selected, and **Save as file** gives it as a `.sql` file.
 - **1.1.0**: A simple query next to the full one. The full query is always shown whole.
 - **1.0.0**: First version.

@@ -18,14 +18,23 @@
   const simple = () => easy && !!query().simple; const head = () => (simple() ? '' : fill(base(query()), PERIODS)); const tail = () => (simple() ? fill(query().simple, G.simplePeriods || PERIODS) : fill(query().own, PERIODS));
   const text = () => (head() ? head() + '\n' : '') + tail();
   const words = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-  // Tableau's window may refuse the clipboard: then the old way, and if that fails too the text is shown, selected
-  async function copy (b, text, show) {
-    let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-      const a = document.createElement('textarea'); a.value = text; a.className = 'away'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e2) { /* refused */ } a.remove();
-    }
-    if (!ok) { const [from, to] = show(); const r = document.createRange(); r.setStartBefore(from); r.setEndAfter(to); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-    b.textContent = ok ? 'Copied' : 'Press Ctrl + C'; setTimeout(() => { b.textContent = 'Copy query'; }, 2500);
+  // Copying must not depend on one way: inside Tableau the clipboard of the browser can be refused, or never answer at all.
+  // 1. the copy command, at once, while the click still counts   2. the clipboard, for a second at most
+  // The query stays selected on the screen either way, so Ctrl + C works too, and it can be saved as a file.
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms, false); });
+  function mark ([from, to]) { const r = document.createRange(); r.setStartBefore(from); r.setEndAfter(to); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function command (t) {
+    let took = false; const put = (e) => { e.clipboardData.setData('text/plain', t); e.preventDefault(); took = true; };
+    document.addEventListener('copy', put, true); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* refused */ } document.removeEventListener('copy', put, true); return ok && took;
   }
+  async function clipboard (t) { try { return await Promise.race([navigator.clipboard.writeText(t).then(() => true), wait(1000)]); } catch (e) { return false; } }
+  async function copy (b, t, parts) {
+    const said = b.parentElement.querySelector('.said'); mark(parts); const ok = command(t) || await clipboard(t); if (!b.isConnected) return;
+    said.hidden = false; said.className = `said ${ok ? 'ok' : 'no'}`; said.innerHTML = ok ? '<b>Copied.</b> If nothing is pasted, the query is still selected below: press <b>Ctrl + C</b> (<b>⌘ C</b> on a Mac).' : '<b>This window does not allow the button to copy.</b> The query is selected below: press <b>Ctrl + C</b> (<b>⌘ C</b> on a Mac), or use <b>Save as file</b>.';
+    b.textContent = ok ? 'Copied ✓' : 'Copy query'; clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = 'Copy query'; }, 2500);
+  }
+  function save (name, t) { const url = URL.createObjectURL(new Blob([t + '\n'], { type: 'text/plain' })); const a = document.createElement('a'); a.href = url; a.download = name + '.sql'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+  const BUTTONS = (d) => `<button type="button" class="btn file" ${d}="file">Save as file</button><button type="button" class="btn main" ${d}="copy">Copy query</button><p class="said" role="status" hidden></p>`;
 
   // ---- first page: the picture of the dashboard
   const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
@@ -35,7 +44,7 @@
     cur = -1; document.body.className = 'home';
     $('page').innerHTML = `<div class="map">${G.layout.map((band) => `<div class="band" style="grid-template-columns:${band.map((l) => `minmax(0,${+l.width || 1}fr)`).join(' ')}">${band.map((l) => `<div class="col">${l.items.map(row).join('')}</div>`).join('')}</div>`).join('')}</div><p class="cap">${esc(G.caption || '')}</p>
       ${G.record ? `<section class="proof"><h2>${esc(G.record.title)}</h2><ul>${li(G.record.lines)}</ul>${(G.record.open || []).length ? `<ul class="todo">${li(G.record.open)}</ul>` : ''}</section>` : ''}
-      ${(G.checks || []).length ? `<section><h2>Check the whole screen</h2>${G.checks.map((x, i) => `<details><summary>${esc(x.title)}</summary><div class="in"><p>${esc(x.text)}</p><button type="button" class="btn main" data-check="${i}">Copy query</button></div><pre>${paint(x.sql)}</pre></details>`).join('')}</section>` : ''}`;
+      ${(G.checks || []).length ? `<section><h2>Check the whole screen</h2>${G.checks.map((x, i) => `<details><summary>${esc(x.title)}</summary><div class="in"><p>${esc(x.text)}</p>${BUTTONS(`data-n="${i}" data-check`)}</div><pre>${paint(x.sql)}</pre></details>`).join('')}</section>` : ''}`;
     bar(); search(); scrollTo(0, 0);
   }
 
@@ -61,7 +70,7 @@
       <article><div class="head"><div><h2>${esc(c.title)}</h2><p>${esc(c.what)}</p></div><button type="button" class="btn tick" data-go="tick" aria-pressed="${done.has(c.id)}"></button></div>
       ${c.proof ? `<p class="match">${esc(c.proof)}</p>` : ''}
       <div class="split2"><div><div class="pic"><div class="c k-${kind(c)}">${picture(c)}</div></div><p class="cap">${esc(G.pictureNote || '')}</p><h3>How it is calculated</h3><ol>${li(c.how)}</ol></div>
-      <div class="sql">${c.queries.some((q) => q.simple) ? '<div class="ways" role="group" aria-label="Kind of query"><button type="button" data-way="1">Simple query</button><button type="button" data-way="">Full query</button></div>' : ''}<div class="ctl">${many && !c.select ? `<div class="tabs" role="group" aria-label="Part of the card">${c.queries.map((q, n) => `<button type="button" data-tab="${n}">${esc(q.name)}</button>`).join('')}</div>` : ''}${c.select ? `<label>${esc(c.select)}<select id="pick">${c.queries.map((q, n) => `<option value="${n}">${esc(q.name)}</option>`).join('')}</select></label>` : ''}${c.period ? `<label>${esc(G.periodName || 'Period')}<select id="period">${Object.keys(PERIODS).map((p) => `<option${p === period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}${G.day ? `<label>${esc(G.day.label)}<input id="day" type="date" min="${esc(G.day.min || '')}" value="${day}"></label>` : ''}<button type="button" class="btn main" data-go="copy">Copy query</button><p id="old" hidden>${esc((G.day || {}).note || '')}</p></div>
+      <div class="sql">${c.queries.some((q) => q.simple) ? '<div class="ways" role="group" aria-label="Kind of query"><button type="button" data-way="1">Simple query</button><button type="button" data-way="">Full query</button></div>' : ''}<div class="ctl">${many && !c.select ? `<div class="tabs" role="group" aria-label="Part of the card">${c.queries.map((q, n) => `<button type="button" data-tab="${n}">${esc(q.name)}</button>`).join('')}</div>` : ''}${c.select ? `<label>${esc(c.select)}<select id="pick">${c.queries.map((q, n) => `<option value="${n}">${esc(q.name)}</option>`).join('')}</select></label>` : ''}${c.period ? `<label>${esc(G.periodName || 'Period')}<select id="period">${Object.keys(PERIODS).map((p) => `<option${p === period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}${G.day ? `<label>${esc(G.day.label)}<input id="day" type="date" min="${esc(G.day.min || '')}" value="${day}"></label>` : ''}${BUTTONS('data-go')}<p id="old" hidden>${esc((G.day || {}).note || '')}</p></div>
       <p class="runs" id="runs"></p><pre id="base" hidden></pre><pre class="own" id="own"></pre></div></div>
       ${c.rules ? `<section><h3>${esc(c.rulesTitle || 'What each one means')}</h3><dl class="rules">${c.rules.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}${r[2] ? `<br><code>${esc(r[2])}</code>` : ''}</dd>`).join('')}</dl></section>` : ''}
       <section><h3>Where it comes from</h3><div class="src" id="src"></div></section><section class="pair">${list('It must match', c.ties)}${list('Good to know', c.notes)}</section>${c.sheet ? `<p class="cap">Sheet in Tableau: ${esc(c.sheet)}</p>` : ''}</article>`;
@@ -69,7 +78,7 @@
   }
   function sql () {
     const q = query(); $('own').innerHTML = paint(tail()); $('base').innerHTML = paint(head()); $('base').hidden = !head(); $('old').hidden = !day;
-    $('runs').innerHTML = `<b>Runs by itself.</b> ${words(simple() ? q.simpleNote || G.simpleNote || '' : q.say || G.baseNote || '')}`; all('[data-way]').forEach((b) => { b.setAttribute('aria-pressed', !!b.dataset.way === simple()); b.disabled = !!b.dataset.way && !q.simple; });
+    document.querySelector('.ctl .said').hidden = true; $('runs').innerHTML = `<b>Runs by itself.</b> ${words(simple() ? q.simpleNote || G.simpleNote || '' : q.say || G.baseNote || '')}`; all('[data-way]').forEach((b) => { b.setAttribute('aria-pressed', !!b.dataset.way === simple()); b.disabled = !!b.dataset.way && !q.simple; });
     all('[data-tab]').forEach((b, i) => b.setAttribute('aria-pressed', i === v)); if ($('pick')) $('pick').value = v;
     $('src').innerHTML = Object.entries(q.reads).map(([t, f2]) => `<div><h4><code>${esc(t)}</code></h4><dl>${f2.map((x) => `<dt><code>${esc(x)}</code></dt><dd>${esc(((G.fields || {})[t] || {})[x] || '')}</dd>`).join('')}</dl></div>`).join('');
   }
@@ -79,12 +88,12 @@
   const step = (n) => card((cur + n + CARDS.length) % CARDS.length); const close = () => tableau.extensions.ui.closeDialog('done');
   const GO = {
     home, close, prev: () => step(-1), next: () => step(1), clear: () => { done.clear(); memory.set(KEY, []); home(); },
-    copy: (b) => copy(b, text(), () => [$('base'), $('own')]),
+    copy: (b) => copy(b, text(), [$('base'), $('own')]), file: () => save(`${CARDS[cur].id}-${query().name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, text()),
     tick: () => { const { id } = CARDS[cur]; if (done.has(id)) done.delete(id); else done.add(id); memory.set(KEY, [...done]); bar(); ticks(); }
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.id) card(CARDS.findIndex((c) => c.id === d.id)); else if (d.tab) { v = +d.tab; sql(); } else if ('way' in d) { easy = !!d.way; sql(); } else if (d.check) copy(b, G.checks[+d.check].sql, () => { const x = b.closest('details'); x.open = true; return [x.lastElementChild, x.lastElementChild]; }); else if (d.go) GO[d.go](b);
+    if (d.id) card(CARDS.findIndex((c) => c.id === d.id)); else if (d.tab) { v = +d.tab; sql(); } else if ('way' in d) { easy = !!d.way; sql(); } else if (d.check) { const x = G.checks[+d.n]; const p = b.closest('details').lastElementChild; if (d.check === 'copy') copy(b, x.sql, [p, p]); else save(`check-${+d.n + 1}`, x.sql); } else if (d.go) GO[d.go](b);
   });
   document.addEventListener('input', (e) => {
     const { id, value } = e.target; if (id === 'find') { word = value; search(); } else if (id === 'pick') { v = +value; sql(); } else if (id === 'period') { period = value; sql(); } else if (id === 'day') { day = /^\d{4}-\d\d-\d\d$/.test(value) ? value : ''; sql(); }
