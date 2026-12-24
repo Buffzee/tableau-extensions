@@ -1,0 +1,52 @@
+# Range Lanes for Tableau
+
+Where is the middle, and how far do the rest spread? A lane per group with a dot on a band, or a runner with the time in which nearly all are done.
+
+![Four lanes with a dot for the median and a band for the middle half.](guide-images/hero.png)
+
+**[Download the .trex](https://buffzee.github.io/tableau-extensions/)** · **[How to use, with pictures](https://buffzee.github.io/tableau-extensions/extensions/range-lanes/guide.html)** · **[Try it in the browser](https://buffzee.github.io/tableau-extensions/extensions/range-lanes/dev/preview.html)**
+
+## Quick start
+
+Needs Tableau 2024.2 or later.
+
+1. Open the [home page](https://buffzee.github.io/tableau-extensions/) and press **Download .trex**.
+2. In a worksheet: Marks card → mark type → **Viz Extensions → Add Extension → Access Local Viz Extensions**, and pick the file.
+3. Drag the groups to **Group**.
+4. Drag two or three measures to **Range**, in their order.
+5. Drag a measure to **Beside it** (optional).
+
+![Drawing: where to click in Tableau](guide-images/add-in-tableau.svg)
+
+## Shelves
+
+| Shelf | What it does |
+|---|---|
+| Group | The groups, one lane each |
+| Range | Three measures (low, middle, high) or two (middle, high) |
+| Beside it | Optional. A number at the end of the lane |
+
+## Settings
+
+| Tab | What you set |
+|---|---|
+| Lanes | How numbers are written, spacing, range, all words |
+| Groups | Color, name, order and small text of the groups |
+| Words | Title, Info text (ⓘ), the sentence under the chart, small lines, legend, where the ⓘ and ⬇ stand |
+| Look | Font, text size, background, motion, download button |
+| Presets | Ready-made looks, and a style code to copy the setup to another sheet |
+
+## How it works
+
+- **The log scale** makes 1K to 10K as wide as 10K to 100K. Say so in the Info text.
+- **Hover** shows what the picture leaves out, and every field on Tooltip or Detail. Counts and sums are added up over a mark; an average or a median is shown only for a single row, because it cannot be added up.
+- **Click** a part to select its rows, for a filter action. Escape clears it.
+- **Speed:** Tableau sends grouped rows only. No timers, no network calls.
+
+## Credits
+
+Data loading and the shared code come from [tableau-extensions](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. All pictures and sample data are made up.
+
+## Version history
+
+- **1.0.0**: First version.

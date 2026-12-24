@@ -1,0 +1,50 @@
+{
+  "name": "Amount Hills",
+  "manifestName": "AmountHills",
+  "version": "1.0.0",
+  "description": "Shows which amounts are asked for, as hills along a line of amounts stacked by group; every amount tells its share and how many stay below it.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "amount",
+      "name": "Amount",
+      "roles": [
+        "discrete-dimension",
+        "continuous-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "grid",
+      "tooltip": "The amount, as a dimension."
+    },
+    {
+      "id": "group",
+      "name": "Group",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "letter-x",
+      "tooltip": "Optional. The groups, one color each."
+    },
+    {
+      "id": "count",
+      "name": "Count",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "icon": "metric",
+      "tooltip": "The number of cases."
+    }
+  ],
+  "summary": "Which amounts do people pick? Hills along a line of amounts, colored by group. Round numbers stand out as peaks, and every point tells how many stay below it.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Hills of order values with a peak at 100, colored by kind of customer"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Gauge Row",
+  "manifestName": "GaugeRow",
+  "version": "1.0.0",
+  "description": "A row of gauges with the same three zones, one per group, for a number with a good and a bad side.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "group",
+      "name": "Group",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "grid",
+      "tooltip": "Optional. The groups, a gauge each."
+    },
+    {
+      "id": "value",
+      "name": "Value",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "icon": "metric",
+      "tooltip": "The number the needle points at, e.g. a median."
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 10,
+      "icon": "letter-x",
+      "tooltip": "Optional. More measures for the line under the gauges and for the box on hover."
+    }
+  ],
+  "summary": "A gauge per group with the same three zones, for a number that has a good and a bad side. The needle, the number and a line of your own under it.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Four gauges with green, amber and red zones and a needle each"
+}

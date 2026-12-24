@@ -15,6 +15,7 @@
     columns: [], // [{ name, label, off }] in the order of the file; [] = every column of the table as it comes
     newColumns: true, // columns that are not in the list yet go at the end (off: they are left out)
     table: '', // the logical table to read, when the data source has more than one
+    checks: '', // a line per download: Name = column, column | how the number is made
     format: 'auto', // auto = Excel, and CSV above AUTO_MAX rows | xlsx | csv
     prefix: '', // in front of the file name
     about: true, // a second Excel sheet: what was asked, when, the filters
@@ -92,10 +93,17 @@
     // a sheet without rows can answer without columns: ask again next time
     if (out.length && out.every((t) => t.columns.length)) tables = out; return out;
   }
-  function choose (columns) {
+  // the columns that prove the number of this download come first in its file, also when they are left out of the others
+  function proofOf (set) {
+    for (const l of String(cfg.checks || '').split('\n')) { const at = l.indexOf('='); if (at < 0 || !same(l.slice(0, at), set)) continue; const [cols, ...how] = l.slice(at + 1).split('|'); return { cols: cols.split(',').map((c) => c.trim()).filter(Boolean), how: how.join('|').trim() }; }
+    return { cols: [], how: '' };
+  }
+  function choose (columns, first) {
     const listed = cfg.columns.map((c) => ({ set: c, col: columns.find((x) => same(x.name, c.name)) })).filter((x) => x.col); const names = new Set(listed.map((x) => x.col.name));
     const rest = cfg.newColumns || !listed.length ? columns.filter((c) => !names.has(c.name)) : [];
-    return [...listed.filter((x) => !x.set.off).map((x) => ({ ...x.col, label: x.set.label || x.col.name })), ...rest.map((c) => ({ ...c, label: c.name }))];
+    const file = [...listed.filter((x) => !x.set.off).map((x) => ({ ...x.col, label: x.set.label || x.col.name })), ...rest.map((c) => ({ ...c, label: c.name }))];
+    const lead = first.map((n) => file.find((c) => same(c.name, n) || same(c.label, n)) || columns.filter((c) => same(c.name, n)).map((c) => ({ ...c, label: (listed.find((x) => x.col === c) || { set: {} }).set.label || c.name }))[0]).filter(Boolean);
+    return [...new Set(lead), ...file.filter((c) => !lead.includes(c))];
   }
 
   async function run (j) {
@@ -103,14 +111,14 @@
     let a = null; for (const w of WAITS) { if (w) await Promise.race([sleep(w), new Promise((ok) => { wake = ok; })]); halt(j); a = await answer(r.value); if (a && !a.other) break; }
     if (!a || a.other) { show({ is: 'done', off: true, title: `${r.set}: no rows`, text: a ? 'The sheet did not take the request.' : 'Nothing in this period and filters' }); return; }
     halt(j); const all = await readTables(); const t = all.find((x) => same(x.caption, cfg.table)) || all[0]; if (!t) throw new Error('This sheet has no table behind it: put a count of the rows on Counts.');
-    const cols = choose(t.columns); if (!cols.length) throw new Error('No column is chosen in Format Extension.'); halt(j);
+    const proof = proofOf(r.set); const cols = choose(t.columns, proof.cols); if (!cols.length) throw new Error('No column is chosen in Format Extension.'); halt(j);
     const opt = { ignoreSelection: true, includeDataValuesOption: tableau.IncludeDataValuesOption ? tableau.IncludeDataValuesOption.OnlyNativeValues : 'only-native-values' };
     if (cols.length < t.columns.length && cols.every((c) => c.id)) opt.columnsToIncludeById = cols.map((c) => c.id); else opt.includeAllColumns = true;
     const reader = await sheet.getUnderlyingTableDataReaderAsync(t.id, PAGE, opt); let rows = 0; const total = reader.totalRowCount; let file; let kind; const meta = { sheet: 'Data' };
     try {
       kind = cfg.format === 'csv' || total > XLSX_MAX || (cfg.format !== 'xlsx' && total > AUTO_MAX) ? 'csv' : 'xlsx';
       const filters = kind === 'xlsx' && cfg.about ? await filtersNow() : [];
-      file = TableFile.create(kind, { columns: cols.map((c) => ({ name: c.label, type: c.type })), sheet: meta.sheet, about: cfg.about ? () => [['Rows behind', r.set], ['From', r.from || 'all dates'], ['To', r.to || 'all dates'], ['Rows', rows], ...(r.number === null ? [] : [['Number on the card', r.number]]), ...a.counts.filter((c) => c.v !== rows).map((c) => [c.name, c.v]), ...filters, ['Saved', stampText(new Date())]] : null });
+      file = TableFile.create(kind, { columns: cols.map((c) => ({ name: c.label, type: c.type })), sheet: meta.sheet, about: cfg.about ? () => [['Rows behind', r.set], ...(proof.how ? [['How the number is made', proof.how]] : []), ...(proof.cols.length ? [['Check it with', cols.slice(0, proof.cols.length).filter((c) => proof.cols.some((n) => same(n, c.name) || same(n, c.label))).map((c) => c.label).join(', ')]] : []), ['From', r.from || 'all dates'], ['To', r.to || 'all dates'], ['Rows', rows], ...(r.number === null ? [] : [['Number on the card', r.number]]), ...a.counts.filter((c) => c.v !== rows).map((c) => [c.name, c.v]), ...filters, ['Saved', stampText(new Date())]] : null });
       let at = null;
       for (let i = 0; i < reader.pageCount; i++) {
         halt(j); const page = await reader.getPageAsync(i); halt(j);

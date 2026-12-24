@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Raw Data Export</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
 </head>
 <body>
   <main>
@@ -14,7 +14,7 @@
     <h1>How to use Raw Data Export</h1>
     <p class="lead">A ⬇ on every card and chart. One click gives the rows behind that number as an Excel or CSV file. The pictures use a made-up shop.</p>
     <img class="w760" src="guide-images/hero.png" width="760" alt="Four cards with a download button each. Below them, the export button shows that a file with 360 rows is ready." />
-    <nav class="toc"><a href="#how">1. How it works</a><a href="#calcs">2. Parameter and calculations</a><a href="#add">3. The sheet</a><a href="#dash">4. The dashboard</a><a href="#on">5. Switch on the buttons</a><a href="#cols">6. Columns</a><a href="#file">7. The file</a><a href="#size">8. Large files</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+    <nav class="toc"><a href="#how">1. How it works</a><a href="#calcs">2. Parameter and calculations</a><a href="#add">3. The sheet</a><a href="#dash">4. The dashboard</a><a href="#on">5. Switch on the buttons</a><a href="#cols">6. Columns</a><a href="#proof">Prove the number</a><a href="#file">7. The file</a><a href="#size">8. Large files</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
     <h2 id="how">1. How it works</h2>
     <p>An extension can't read another sheet, so the two talk through a parameter:</p>
@@ -100,6 +100,11 @@ AND (IFNULL(SPLIT([Download Request], '|', 3), '') = ''
         <li>What happens with columns that come later.</li>
       </ol>
     </div>
+
+    <h2 id="proof">Columns that prove the number</h2>
+    <p>Someone who downloads a card wants to check it. Under Columns, write one line per card or chart: its name, the columns to look at, and after a <code>|</code> how the number is made.</p>
+    <pre>Order against budget = Order Id, Order Value, Budget, Budget Day | Order Value ÷ Budget; the card shows the median</pre>
+    <p>These columns come first in the file, and the About sheet repeats the explanation. All other columns follow after them.</p>
 
     <h2 id="file">7. The file</h2>
     <img class="w760" src="guide-images/file.png" width="760" alt="The first rows of the Excel file, with a column for each field." />

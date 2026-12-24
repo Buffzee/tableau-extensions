@@ -1,0 +1,40 @@
+{
+  "name": "Bubble Chain",
+  "manifestName": "BubbleChain",
+  "version": "1.0.0",
+  "description": "What is left after every step, as bubbles that get smaller, joined by arrows with the share that went on, with small facts under them.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "steps",
+      "name": "Steps",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 6,
+      "icon": "metric",
+      "tooltip": "Two to six measures in their order, e.g. Visitors, Carts, Orders."
+    },
+    {
+      "id": "facts",
+      "name": "Facts",
+      "roles": [
+        "continuous-measure",
+        "discrete-measure"
+      ],
+      "maxCount": 4,
+      "icon": "letter-x",
+      "tooltip": "Optional. Up to four small facts under the bubbles."
+    }
+  ],
+  "summary": "What is left after every step? Bubbles that get smaller, joined by arrows with the share that went on, and small facts under them.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Three bubbles from visitors to orders, joined by arrows with shares"
+}

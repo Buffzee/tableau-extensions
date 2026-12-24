@@ -1,7 +1,7 @@
 {
   "name": "Raw Data Export",
   "manifestName": "RawDataExport",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gives the rows behind a card or a chart as an Excel or CSV file. The download buttons of the other extensions ask for the rows; this sheet reads them and builds the file in the browser.",
   "entry": "index.html",
   "icon": "icon.png",
