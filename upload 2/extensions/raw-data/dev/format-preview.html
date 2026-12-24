@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.1.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Raw Data Export (preview)</title>
+  <link rel="stylesheet" href="./format.css?v=1.1.1" />
+  <script>window.tableau = window.parent.__mockDialogTableau;</script>
+  <script src="./format.js?v=1.1.1" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Raw Data Export</h1>
+      <p>Which rows, which columns, which file.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="cols" class="on">Columns</button>
+        <button type="button" data-tab="file">File</button>
+        <button type="button" data-tab="btn">Button</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="cols">
+        <section>
+          <h2>Columns in the file <span class="fx-links"><button type="button" class="fx-link" data-all="1">All</button><button type="button" class="fx-link" data-all="0">None</button></span></h2>
+          <p class="fx-hint">Untick what the file does not need: fewer columns also arrive faster. The box on the right gives a column another name in the file.</p>
+          <label class="fx-field" id="tableField">Table <select name="table"></select></label>
+          <input type="search" id="find" placeholder="Find a column" aria-label="Find a column" />
+          <div id="cols"></div>
+          <label class="fx-check"><input type="checkbox" name="newColumns" /> Add columns that come later to the data source</label>
+        </section>
+        <section>
+          <h2>Columns that prove the number</h2>
+          <label class="fx-field">Per download <small>(one per line: name = columns | how the number is made)</small><textarea name="checks" rows="5" dir="auto" placeholder="Average order = Order ID, Value, Items | Value ÷ Items, the median of all orders"></textarea></label>
+          <p class="fx-hint">These columns come first in the file of that download. The text after <code>|</code> goes to its second sheet, About.</p>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="file" hidden>
+        <section>
+          <h2>Request</h2>
+          <label class="fx-field">Parameter <select name="param"></select></label>
+          <p class="fx-hint">The text parameter the download buttons write to. Its value stays empty; the buttons fill it for a moment.</p>
+        </section>
+        <section>
+          <h2>File</h2>
+          <label class="fx-field">Type <select name="format"><option value="auto">Excel, and CSV above 300,000 rows</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option></select></label>
+          <p class="fx-hint">Excel holds 1,048,575 rows. Tableau gives an extension 1,000,000 at most.</p>
+          <label class="fx-field">In front of the file name <small>(optional)</small><input type="text" name="prefix" maxlength="40" dir="auto" placeholder="e.g. Shop" /></label>
+          <p class="fx-hint" id="nameHint"></p>
+          <label class="fx-check"><input type="checkbox" name="about" /> "About" sheet in the Excel file <small>(the period, the counts, the filters)</small></label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="btn" hidden>
+        <section>
+          <h2>Own button</h2>
+          <label class="fx-check"><input type="checkbox" name="showButton" /> Show a button here <small>(off: only the progress of a download shows)</small></label>
+          <div id="own">
+            <label class="fx-field">Text <input type="text" name="buttonText" maxlength="40" dir="auto" /></label>
+            <label class="fx-field">Downloads the set <input type="text" name="ownSet" maxlength="60" dir="auto" /></label>
+            <p class="fx-hint">The set must be one of the names in the filter calculation of this sheet, e.g. All Rows.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Look</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Style <select name="look"><option value="solid">Filled</option><option value="outline">Outline</option></select></label>
+            <label class="fx-field">Corners <select name="corners"><option value="square">Square</option><option value="soft">Slightly rounded</option><option value="round">Round</option><option value="pill">Pill</option></select></label>
+            <label class="fx-color">Color <input type="color" name="accent" /></label>
+          </div>
+          <div class="fx-grid">
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Text size <select name="textSize"><option value="0">Follows the height</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Story Guide",
+  "manifestName": "StoryGuide",
+  "type": "dashboard",
+  "version": "1.1.2",
+  "description": "A button that tells newcomers the story behind a dashboard, with moving pictures, in English and Arabic.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "fullData": false,
+  "minApiVersion": "1.9",
+  "previewPages": ["index.html", "story.html", "format.html"],
+  "summary": "A button that tells newcomers the story behind a dashboard: moving pictures, a tour of the screen and a word list, in English and Arabic.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "A story window: a customer stands in front of a gate, and its height bar is the limit"
+}

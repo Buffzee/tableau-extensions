@@ -1,0 +1,50 @@
+{
+  "name": "Range Lanes",
+  "manifestName": "RangeLanes",
+  "version": "1.0.2",
+  "description": "A lane per group with its typical value and its spread: a dot on a band, or a runner with the time in which nearly all are done.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "group",
+      "name": "Group",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "grid",
+      "tooltip": "The groups, one lane each."
+    },
+    {
+      "id": "range",
+      "name": "Range",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 3,
+      "icon": "metric",
+      "tooltip": "Three measures (low, middle, high) for a band, or two (middle, high) for a runner."
+    },
+    {
+      "id": "side",
+      "name": "Beside it",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "icon": "letter-x",
+      "tooltip": "Optional. A number at the end of the lane."
+    }
+  ],
+  "summary": "Where is the middle, and how far do the rest spread? A lane per group with a dot and a band, or a runner that shows the typical time and when nearly all are done.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Four lanes with a dot for the median and a band for the middle half"
+}

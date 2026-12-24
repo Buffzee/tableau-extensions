@@ -1,0 +1,16 @@
+{
+  "name": "Rich Table",
+  "manifestName": "RichTable",
+  "version": "1.0.3",
+  "description": "A table that explains itself: badges, colored labels, steps joined by arrows, share rings and bars beside the numbers. Also a light list for large data, with a search that Tableau answers.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": ["index.html", "format.html"],
+  "encodings": [
+    { "id": "columns", "name": "Columns", "maxCount": 30, "icon": "grid", "tooltip": "Every field you want as a column, from left to right. Dimensions and measures both work." }
+  ],
+  "summary": "A table that explains itself: badges, colored labels, steps joined by arrows, share rings and bars beside the numbers. It is also a light list for large data, with a search that Tableau answers.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Four delivery services as a table, with a badge, the steps of each service, the share of the orders as a ring and the on-time rate as a bar"
+}

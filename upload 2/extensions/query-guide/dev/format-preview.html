@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.1.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Query Guide (preview)</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.2" />
+  <script>window.tableau = window.parent.__mockDialogTableau;</script>
+  <script src="../../shared/copy-text.js?v=1.1.2"></script>
+  <script src="../../shared/format-dialog.js?v=1.1.2"></script>
+  <script src="./format.js?v=1.1.2" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Query Guide</h1>
+      <p>Changes preview live on the dashboard.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="guide" class="on">Guide</button>
+        <button type="button" data-tab="button">Button</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="guide">
+        <section>
+          <h2>What the button opens</h2>
+          <p class="fx-hint" id="which"></p>
+          <div class="preset-row">
+            <button type="button" id="pasteCode" class="fx-btn primary">Paste style code…</button>
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+          </div>
+          <textarea id="presetCode" rows="4" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds the whole guide and the look of the button. It is saved in this workbook.</p>
+        </section>
+        <section>
+          <h2>Window</h2>
+          <label class="fx-field">Size <select name="windowSize"><option value="large">Large (1280 × 800)</option><option value="medium">Medium (1000 × 680)</option></select></label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="button" hidden>
+        <section>
+          <h2>Text</h2>
+          <label class="fx-field">On the button <input type="text" name="label" maxlength="60" /></label>
+          <label class="fx-field">On hover <input type="text" name="hint" maxlength="120" /></label>
+          <label class="fx-check"><input type="checkbox" name="iconOnly" /> Only the icon <small>(the text on hover stays)</small></label>
+        </section>
+        <section>
+          <h2>Look</h2>
+          <div class="looks" id="looks"></div>
+          <div class="fx-grid">
+            <label class="fx-field">Style <select name="look"><option value="outline">Outline</option><option value="solid">Solid</option><option value="soft">Soft</option></select></label>
+            <label class="fx-color">Button <input type="color" name="color" /></label>
+            <label class="fx-color">Icon <input type="color" name="accent" /></label>
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Text size <select name="textSize"><option value="0">Follows the height</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>
