@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Story Guide</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
+  <style>#fields .it-body textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 5px 7px; border: 1px solid var(--field); border-radius: 6px; resize: vertical } #fields .lab { margin-top: 12px }</style>
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
+  <script src="./sample.js?v=1.0.0"></script>
+  <script src="./scenes.js?v=1.0.0"></script>
+  <script src="./format.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Story Guide</h1>
+      <p>Changes preview live on the dashboard.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="story" class="on">Story</button>
+        <button type="button" data-tab="words">Words</button>
+        <button type="button" data-tab="button">Button</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="story">
+        <section>
+          <h2>Story</h2>
+          <p class="fx-hint" id="which"></p>
+          <div class="fx-grid">
+            <label class="fx-field">Name of the main character <input type="text" name="heroEn" maxlength="24" /></label>
+            <label class="fx-field">The name in Arabic <input type="text" name="heroAr" dir="rtl" maxlength="24" /></label>
+          </div>
+        </section>
+        <section>
+          <h2>Languages</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Languages <select name="langs"><option value="both">English and Arabic, with a button to switch</option><option value="en">English only</option><option value="ar">Arabic only</option></select></label>
+            <label class="fx-field" id="firstField">It opens in <select name="firstLang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
+          </div>
+          <p class="fx-hint">A viewer who switches gets the same language next time.</p>
+        </section>
+        <section>
+          <h2>Chapters</h2>
+          <div id="chapters"></div>
+        </section>
+        <section>
+          <h2>Window</h2>
+          <label class="fx-field">Size <select name="windowSize"><option value="large">Large (1180 × 760)</option><option value="medium">Medium (960 × 640)</option></select></label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="words" hidden>
+        <section>
+          <h2>Change the words</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Chapter <select id="pickChapter"></select></label>
+            <label class="fx-field">Language <select id="pickLang"></select></label>
+          </div>
+          <p class="fx-hint"><code>{name}</code> becomes the name of the main character. Keep the texts in the pictures about as long as they are now.</p>
+          <div id="fields"></div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="button" hidden>
+        <section>
+          <h2>Text</h2>
+          <div class="fx-grid">
+            <label class="fx-field">In English <input type="text" name="label" maxlength="60" /></label>
+            <label class="fx-field">In Arabic <input type="text" name="labelAr" dir="rtl" maxlength="60" /></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="iconOnly" /> Only the icon <small>(the text shows on hover)</small></label>
+          <label class="fx-check"><input type="checkbox" name="pulse" /> Pulse until the viewer has opened the story once</label>
+        </section>
+        <section>
+          <h2>Look</h2>
+          <div class="looks" id="looks"></div>
+          <div class="fx-grid">
+            <label class="fx-field">Style <select name="look"><option value="solid">Solid</option><option value="outline">Outline</option><option value="soft">Soft</option></select></label>
+            <label class="fx-color">Button <input type="color" name="color" /></label>
+            <label class="fx-color">Icon <input type="color" name="accent" /></label>
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Text size <select name="textSize"><option value="0">Follows the height</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
+          </div>
+          <p class="fx-hint">The font is used in the story too. Arabic is always shown in Almarai.</p>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Bring in a story, or take this one along</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds the whole story, its words in every language, and the look of the button.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

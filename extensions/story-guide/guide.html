@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use the Story Guide</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use the Story Guide</h1>
+    <p class="lead">A button on the dashboard. A click tells a newcomer the story behind it: what the numbers are about, how to read the screen, and what the words mean. The pictures use a made-up bank.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="The first chapter: a customer in front of a gate. The height bar of the gate is the daily limit." />
+    <nav class="toc"><a href="#add">1. Add the button</a><a href="#watch">2. Watch the story</a><a href="#own">3. Your own story</a><a href="#words">4. Change the words</a><a href="#look">5. The button</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add the button</h2>
+    <p>This one works on a <b>dashboard</b>. First, <a href="../../manifests/StoryGuide.trex" download>download StoryGuide.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the four places to click in Tableau." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>Choose <b>Floating</b>.</li>
+      <li>Drag <b>Extension</b> to the place of the button, for example the header.</li>
+      <li>Choose <b>Access Local Extensions</b> and pick <code>StoryGuide.trex</code>.</li>
+      <li>Set the size on the Layout tab. A width of 280 and a height of 44 work well.</li>
+    </ol>
+
+    <h2 id="watch">2. Watch the story</h2>
+    <p>Press the button. The story plays by itself, and every step also works by hand.</p>
+    <img class="w760" src="guide-images/levels.png" width="760" alt="A chapter with a slider: the higher the amount, the more locks." />
+    <ul>
+      <li><b>Next, Back</b> or the arrow keys go through the chapters. The names at the bottom jump to one.</li>
+      <li><b>Pause</b> holds the picture. In the chapter with the levels, drag the slider to try an amount.</li>
+      <li>In the tour of the dashboard, click a part of the small screen to read about it.</li>
+      <li>The button at the top switches the language. The picture turns around too, because Arabic reads from right to left.</li>
+    </ul>
+    <img class="w760" src="guide-images/arabic.png" width="760" alt="The same story in Arabic, with the picture mirrored." />
+
+    <h2 id="own">3. Bring in your own story</h2>
+    <p>Right-click the button → <b>Format Extension</b>. A story travels as a style code, so it stays in your workbook and is never part of this website.</p>
+    <ol class="n">
+      <li>Presets → <b>Paste style code…</b>, paste it, then <b>Apply code</b>.</li>
+      <li>On the Story tab, give the main character another name, or leave out chapters.</li>
+      <li>Presets → <b>Copy style code</b> takes the finished story to another dashboard.</li>
+    </ol>
+    <img src="guide-images/format-story.png" width="560" alt="Format window, Story tab: the name of the main character, the languages and the chapters." />
+    <p>What a story is made of is described in <a href="https://github.com/Buffzee/tableau-extensions/blob/main/extensions/story-guide/sample.js">sample.js</a>.</p>
+
+    <h2 id="words">4. Change the words</h2>
+    <p>On the <b>Words</b> tab, choose a chapter and a language, and type. <code>{name}</code> becomes the name of the main character.</p>
+    <img src="guide-images/format-words.png" width="560" alt="Format window, Words tab: the title, the text and the words in the picture of one chapter." />
+
+    <h2 id="look">5. The button</h2>
+    <p>On the <b>Button</b> tab: its text in both languages, only the icon, the style, colors and font. It pulses until a viewer has opened the story once; you can switch that off.</p>
+    <img src="guide-images/buttons.png" width="560" alt="The button in five looks: navy, coral, outline, soft and only the icon." />
+
+    <h2 id="good">Good to know</h2>
+    <ul>
+      <li><b>Speed:</b> the button reads no sheet and no data. The story loads only when somebody opens it.</li>
+      <li><b>Numbers in the story are fixed text.</b> They do not follow the dashboard, so write down the period they belong to.</li>
+      <li><b>Less motion:</b> when a computer is set to reduce motion, the story shows still pictures.</li>
+      <li><b>The language</b> a viewer chose and "already watched" are kept in that viewer's browser only.</li>
+      <li><b>PDF and image exports</b> leave a dashboard extension blank. That is a known limit of Tableau.</li>
+    </ul>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address. It does not ask for full data access.</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/story-guide/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your story and your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>Only the icon, no text</td><td>There is no room for the text. Make the object wider.</td></tr>
+      <tr><td>"The story could not open"</td><td>Another window of this extension is still open. Close it. In a browser, also allow pop-ups for your Tableau site.</td></tr>
+      <tr><td>The story is about a made-up bank</td><td>That is the sample. Bring in your own (step 3).</td></tr>
+      <tr><td>A text in a picture is too long</td><td>Make it shorter under Words. The words in the pictures do not wrap.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>
