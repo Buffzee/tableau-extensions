@@ -7,14 +7,16 @@
   try { await tableau.extensions.initializeDialogAsync(); } catch (e) { document.body.textContent = 'Could not open the guide: ' + (e.message || e); return; }
   const { esc, draw: picture, kind } = GuidePictures; const { memory } = GuideSettings; const $ = (id) => document.getElementById(id); const all = (q) => [...document.querySelectorAll(q)];
   const cfg = GuideSettings.read(tableau); ExtFonts.use(cfg.fontFamily); const G = (cfg.guide.cards || []).length ? cfg.guide : GuideSample; const CARDS = G.cards; const PERIODS = G.periods || {};
-  const KEY = 'checked:' + (G.id || G.title); const done = new Set(memory.get(KEY) || []); let cur = -1; let v = 0; let open = false; let day = ''; let word = ''; let period = G.period || Object.keys(PERIODS)[0];
+  const KEY = 'checked:' + (G.id || G.title); const done = new Set(memory.get(KEY) || []); let cur = -1; let v = 0; let easy = true; let day = ''; let word = ''; let period = G.period || Object.keys(PERIODS)[0];
 
   // ---- the query
-  const KW = /(--[^\n]*)|('[^']*'|"[^"]*")|\b(WITH|AS|SELECT|DISTINCT|ON|FROM|WHERE|AND|OR|IS|NOT|NULL|TRUE|FALSE|IN|LEFT|INNER|JOIN|LATERAL|GROUP|ORDER|HAVING|BY|DESC|LIMIT|COUNT|SUM|AVG|MIN|MAX|ROUND|FILTER|OVER|PARTITION|CASE|WHEN|THEN|ELSE|END|BETWEEN|ILIKE|LIKE|INTERVAL|DATE|CURRENT_DATE|EXTRACT|DOW|EPOCH|COALESCE|NULLIF|AT|TIME|ZONE|UNION|ALL|VALUES|MATERIALIZED)\b|\b(\d[\d.]*)\b/g;
+  const KW = /(--[^\n]*)|('[^']*'|"[^"]*")|\b(WITH|AS|SELECT|DISTINCT|ON|FROM|WHERE|AND|OR|IS|NOT|EXISTS|NULL|TRUE|FALSE|IN|LEFT|INNER|JOIN|LATERAL|GROUP|ORDER|HAVING|BY|DESC|LIMIT|COUNT|SUM|AVG|MIN|MAX|ROUND|FILTER|OVER|PARTITION|CASE|WHEN|THEN|ELSE|END|BETWEEN|ILIKE|LIKE|INTERVAL|DATE|CURRENT_DATE|EXTRACT|DOW|EPOCH|COALESCE|NULLIF|AT|TIME|ZONE|UNION|ALL|VALUES|MATERIALIZED)\b|\b(\d[\d.]*)\b/g;
   function paint (s) { let o = ''; let i = 0; for (const m of s.matchAll(KW)) { o += esc(s.slice(i, m.index)) + `<span class="${m[1] ? 'cm' : m[2] ? 'st' : m[3] ? 'kw' : 'nu'}">${esc(m[0])}</span>`; i = m.index + m[0].length; } return o + esc(s.slice(i)); }
-  const fill = (s) => { const t = (s || '').replaceAll('{PERIOD}', PERIODS[period] || ''); return day ? t.replaceAll('CURRENT_DATE', `DATE '${day}'`) : t; };
+  const fill = (s, periods) => { const t = (s || '').replaceAll('{PERIOD}', periods[period] || ''); return day ? t.replaceAll('CURRENT_DATE', `DATE '${day}'`) : t; };
   const query = () => CARDS[cur].queries[v]; const base = (q) => (typeof q.base === 'number' ? G.bases[q.base] : q.base || '');
-  const full = () => { const q = query(); return fill((base(q) ? base(q) + '\n' : '') + q.own); };
+  // two ways to the same number: a simple SELECT, or the full query with the steps of the dashboard. Both run by themselves
+  const simple = () => easy && !!query().simple; const head = () => (simple() ? '' : fill(base(query()), PERIODS)); const tail = () => (simple() ? fill(query().simple, G.simplePeriods || PERIODS) : fill(query().own, PERIODS));
+  const text = () => (head() ? head() + '\n' : '') + tail();
   const words = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   // Tableau's window may refuse the clipboard: then the old way, and if that fails too the text is shown, selected
   async function copy (b, text, show) {
@@ -45,7 +47,7 @@
       ${cur < 0 ? `<div class="find"><input id="find" type="search" placeholder="Find a card, table or field" aria-label="Find a card, table or field" autocomplete="off" value="${esc(word)}"><span id="hits" role="status"></span></div>` : '<button type="button" class="btn" data-go="prev" aria-label="Previous card">←</button><button type="button" class="btn" data-go="next" aria-label="Next card">→</button>'}
       <button type="button" class="btn x" data-go="close" aria-label="Close">✕</button>`;
   }
-  const hay = CARDS.map((c) => [c.title, c.what, c.sheet, ...(c.how || []), ...(c.notes || []), ...c.queries.flatMap((q) => [q.name, q.own, ...Object.keys(q.reads), ...Object.values(q.reads).flat()])].join(' ').toLowerCase());
+  const hay = CARDS.map((c) => [c.title, c.what, c.sheet, ...(c.how || []), ...(c.notes || []), ...c.queries.flatMap((q) => [q.name, q.own, q.simple || '', ...Object.keys(q.reads), ...Object.values(q.reads).flat()])].join(' ').toLowerCase());
   function search () {
     const s = word.trim().toLowerCase(); let k = 0; CARDS.forEach((c, i) => { const hit = !s || hay[i].includes(s); k += hit; all('.map [data-id]').filter((a) => a.dataset.id === c.id).forEach((a) => a.classList.toggle('off', !hit)); });
     if ($('hits')) $('hits').textContent = !s ? '' : k ? `${k} of ${CARDS.length} use it` : 'Nothing found';
@@ -59,15 +61,15 @@
       <article><div class="head"><div><h2>${esc(c.title)}</h2><p>${esc(c.what)}</p></div><button type="button" class="btn tick" data-go="tick" aria-pressed="${done.has(c.id)}"></button></div>
       ${c.proof ? `<p class="match">${esc(c.proof)}</p>` : ''}
       <div class="split2"><div><div class="pic"><div class="c k-${kind(c)}">${picture(c)}</div></div><p class="cap">${esc(G.pictureNote || '')}</p><h3>How it is calculated</h3><ol>${li(c.how)}</ol></div>
-      <div class="sql"><div class="ctl">${many && !c.select ? `<div class="tabs" role="group" aria-label="Part of the card">${c.queries.map((q, n) => `<button type="button" data-tab="${n}">${esc(q.name)}</button>`).join('')}</div>` : ''}${c.select ? `<label>${esc(c.select)}<select id="pick">${c.queries.map((q, n) => `<option value="${n}">${esc(q.name)}</option>`).join('')}</select></label>` : ''}${c.period ? `<label>${esc(G.periodName || 'Period')}<select id="period">${Object.keys(PERIODS).map((p) => `<option${p === period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}${G.day ? `<label>${esc(G.day.label)}<input id="day" type="date" min="${esc(G.day.min || '')}" value="${day}"></label>` : ''}<button type="button" class="btn main" data-go="copy">Copy query</button><p id="old" hidden>${esc((G.day || {}).note || '')}</p></div>
-      <button type="button" class="fold" data-go="fold"><span></span><b></b></button><pre id="base" hidden></pre><pre class="own" id="own"></pre></div></div>
+      <div class="sql">${c.queries.some((q) => q.simple) ? '<div class="ways" role="group" aria-label="Kind of query"><button type="button" data-way="1">Simple query</button><button type="button" data-way="">Full query</button></div>' : ''}<div class="ctl">${many && !c.select ? `<div class="tabs" role="group" aria-label="Part of the card">${c.queries.map((q, n) => `<button type="button" data-tab="${n}">${esc(q.name)}</button>`).join('')}</div>` : ''}${c.select ? `<label>${esc(c.select)}<select id="pick">${c.queries.map((q, n) => `<option value="${n}">${esc(q.name)}</option>`).join('')}</select></label>` : ''}${c.period ? `<label>${esc(G.periodName || 'Period')}<select id="period">${Object.keys(PERIODS).map((p) => `<option${p === period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}${G.day ? `<label>${esc(G.day.label)}<input id="day" type="date" min="${esc(G.day.min || '')}" value="${day}"></label>` : ''}<button type="button" class="btn main" data-go="copy">Copy query</button><p id="old" hidden>${esc((G.day || {}).note || '')}</p></div>
+      <p class="runs" id="runs"></p><pre id="base" hidden></pre><pre class="own" id="own"></pre></div></div>
       ${c.rules ? `<section><h3>${esc(c.rulesTitle || 'What each one means')}</h3><dl class="rules">${c.rules.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}${r[2] ? `<br><code>${esc(r[2])}</code>` : ''}</dd>`).join('')}</dl></section>` : ''}
       <section><h3>Where it comes from</h3><div class="src" id="src"></div></section><section class="pair">${list('It must match', c.ties)}${list('Good to know', c.notes)}</section>${c.sheet ? `<p class="cap">Sheet in Tableau: ${esc(c.sheet)}</p>` : ''}</article>`;
     bar(); ticks(); sql(); scrollTo(0, 0); const a = $('page').querySelector('nav [aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' });
   }
   function sql () {
-    const q = query(); $('own').innerHTML = paint(fill(q.own)); $('base').innerHTML = paint(fill(base(q))); $('base').hidden = !open || !base(q); $('old').hidden = !day;
-    const f = document.querySelector('.fold'); f.hidden = !base(q); f.setAttribute('aria-expanded', open); f.firstElementChild.innerHTML = words(q.say || G.baseNote || ''); f.lastElementChild.textContent = open ? 'Hide these lines' : 'Show the full query';
+    const q = query(); $('own').innerHTML = paint(tail()); $('base').innerHTML = paint(head()); $('base').hidden = !head(); $('old').hidden = !day;
+    $('runs').innerHTML = `<b>Runs by itself.</b> ${words(simple() ? q.simpleNote || G.simpleNote || '' : q.say || G.baseNote || '')}`; all('[data-way]').forEach((b) => { b.setAttribute('aria-pressed', !!b.dataset.way === simple()); b.disabled = !!b.dataset.way && !q.simple; });
     all('[data-tab]').forEach((b, i) => b.setAttribute('aria-pressed', i === v)); if ($('pick')) $('pick').value = v;
     $('src').innerHTML = Object.entries(q.reads).map(([t, f2]) => `<div><h4><code>${esc(t)}</code></h4><dl>${f2.map((x) => `<dt><code>${esc(x)}</code></dt><dd>${esc(((G.fields || {})[t] || {})[x] || '')}</dd>`).join('')}</dl></div>`).join('');
   }
@@ -76,13 +78,13 @@
   // ---- clicks and keys
   const step = (n) => card((cur + n + CARDS.length) % CARDS.length); const close = () => tableau.extensions.ui.closeDialog('done');
   const GO = {
-    home, close, prev: () => step(-1), next: () => step(1), clear: () => { done.clear(); memory.set(KEY, []); home(); }, fold: () => { open = !open; sql(); },
-    copy: (b) => copy(b, full(), () => { open = true; sql(); return [$('base'), $('own')]; }),
+    home, close, prev: () => step(-1), next: () => step(1), clear: () => { done.clear(); memory.set(KEY, []); home(); },
+    copy: (b) => copy(b, text(), () => [$('base'), $('own')]),
     tick: () => { const { id } = CARDS[cur]; if (done.has(id)) done.delete(id); else done.add(id); memory.set(KEY, [...done]); bar(); ticks(); }
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.id) card(CARDS.findIndex((c) => c.id === d.id)); else if (d.tab) { v = +d.tab; sql(); } else if (d.check) copy(b, G.checks[+d.check].sql, () => { const x = b.closest('details'); x.open = true; return [x.lastElementChild, x.lastElementChild]; }); else if (d.go) GO[d.go](b);
+    if (d.id) card(CARDS.findIndex((c) => c.id === d.id)); else if (d.tab) { v = +d.tab; sql(); } else if ('way' in d) { easy = !!d.way; sql(); } else if (d.check) copy(b, G.checks[+d.check].sql, () => { const x = b.closest('details'); x.open = true; return [x.lastElementChild, x.lastElementChild]; }); else if (d.go) GO[d.go](b);
   });
   document.addEventListener('input', (e) => {
     const { id, value } = e.target; if (id === 'find') { word = value; search(); } else if (id === 'pick') { v = +value; sql(); } else if (id === 'period') { period = value; sql(); } else if (id === 'day') { day = /^\d{4}-\d\d-\d\d$/.test(value) ? value : ''; sql(); }

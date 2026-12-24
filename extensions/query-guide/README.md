@@ -25,7 +25,7 @@ A **dashboard** extension.
 
 - **The guide is not in this folder.** `sample.js` is about a made-up shop. A real guide arrives as a style code and is saved in the workbook. `sample.js` also describes what a guide is made of.
 - **Pictures** are drawn from a few numbers (`pictures.js`): a KPI, a split bar, notes, a table, bars, a donut, lines. They are pictures, so they do not follow the data.
-- **Queries:** the lines that many queries share are written once and folded away. **Copy query** always copies the whole query. A date field can replace `CURRENT_DATE`, and `{PERIOD}` follows a list of periods.
+- **Two queries for a number:** a simple one (one `SELECT`, to paste and run) and the full one, with the steps the dashboard takes. Both run by themselves, and **Copy query** copies exactly what is shown. A date field can replace `CURRENT_DATE`, and `{PERIOD}` follows a list of periods.
 - **Every text of a guide is shown as text**, never as HTML.
 - **Ticks:** "Mark as checked" is kept in that reviewer's browser only.
 - **Permission:** none for full data. It reads no data at all and runs no query.
@@ -38,4 +38,5 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.0**: A simple query next to the full one. The full query is always shown whole.
 - **1.0.0**: First version.
