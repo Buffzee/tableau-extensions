@@ -32,7 +32,7 @@
     rows.forEach((r, i) => {
       const dv = r[dayField]; let d = number(dv); if (d === null) { const m = text(dv).match(/-?\d+(\.\d+)?/); d = m ? parseFloat(m[0]) : null; } if (d === null) return; // not waiting
       const n = caseField ? number(r[caseField]) || 0 : 1; if (n <= 0) return; d = Math.max(0, d); const lane = Math.floor(d) > E ? late : lanes[Math.floor(d)];
-      lane.n += n; lane.rows.push({ i, n, d, about: more.map((c) => [cleanName(c), text(r[c]) || '–']) }); sum += d * n; total += n; longest = longest === null ? d : Math.max(longest, d);
+      lane.n += n; lane.rows.push({ i, n, d, about: more.map((c) => { const t = text(r[c]) || '–'; return [cleanName(c), number(r[c]) === null ? t : NumberText.tidy(t, NumberText.places([t], 1))]; }) }); sum += d * n; total += n; longest = longest === null ? d : Math.max(longest, d);
     });
     return { E, lanes: late.n ? [...lanes, late] : lanes, total, average: total ? sum / total : null, longest };
   }

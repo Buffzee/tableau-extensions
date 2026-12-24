@@ -1,7 +1,7 @@
 {
   "name": "Status Cards",
   "manifestName": "StatusCards",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turns the statuses of a process into cards that tell the story: the number, who decided what, the share, a summary with a ring, and a list of the rest with an explanation each.",
   "entry": "index.html",
   "icon": "icon.png",

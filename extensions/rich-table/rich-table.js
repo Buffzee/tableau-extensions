@@ -35,7 +35,7 @@
     shelf.forEach((f) => {
       const field = resolve(f.name, names); if (!field || used.has(field)) return; used.add(field);
       const name = cleanName(f.name); const twin = cols.some((c) => same(c.name, name)); const key = twin ? f.name : name; const set = setOf(cfg, key);
-      const cells = rows.map((r) => RichCells.cell(r[field])); const auto = RichCells.guess(name, cells, !cols.length, rows.length); const kind = RichCells.KINDS.some(([k]) => k === set.kind) ? set.kind : auto;
+      const cells = rows.map((r) => RichCells.cell(r[field])); const n = NumberText.places(cells.filter((c) => c.v !== null).map((c) => c.t)); if (n !== null) cells.forEach((c) => { if (c.v !== null) c.t = NumberText.tidy(c.t, n); }); const auto = RichCells.guess(name, cells, !cols.length, rows.length); const kind = RichCells.KINDS.some(([k]) => k === set.kind) ? set.kind : auto;
       const pct = cells.some((c) => /%\s*$/.test(c.t)) || set.format === 'pct'; const isNum = kind === 'number' || kind === 'bar';
       cols.push({ name: key, field, auto, kind, set, cells, pct, isNum, label: set.label || key, align: set.align || (kind === 'number' ? 'right' : kind === 'pill' ? 'center' : 'left'), bold: set.bold === undefined ? kind === 'number' && rows.length <= 15 : set.bold, i: cols.length });
     });

@@ -155,7 +155,7 @@
     return (enc.numbers || []).map((f) => {
       const col = resolve(f.name, names); const name = cleanName(f.name); if (!col) return { name, value: null, text: '–', pct: false };
       const vals = rows.map((r) => r[col]).filter((d) => d && toNumber(d) !== null); const one = vals.length ? new Set(vals.map((d) => String(d.value))).size === 1 : false;
-      const sample = vals.length ? String(vals[0].formattedValue ?? '') : ''; const pct = /%\s*$/.test(sample);
+      const long = vals.length ? String(vals[0].formattedValue ?? '') : ''; const sample = NumberText.tidy(long, NumberText.places([long], 1)); const pct = /%\s*$/.test(sample);
       // several rows (a dimension is on the sheet too): a sum adds up, anything else shows its first row
       const adds = /^(SUM|CNT|COUNT)\(/i.test(f.name); const v = !vals.length ? null : one || !adds ? toNumber(vals[0]) : vals.reduce((s, d) => s + toNumber(d), 0);
       return { name, value: v, pct, text: v === null ? '–' : one || !adds ? sample || plain(v) : plain(v) };

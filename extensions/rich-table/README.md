@@ -47,4 +47,5 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.0.1**: 1.50000 now reads 1.5: a number without a format of its own no longer shows every decimal of the database. Amounts get two decimals, whole numbers none. A number format set in Tableau with up to two decimals is kept.
 - **1.0.0**: First version.

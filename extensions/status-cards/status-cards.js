@@ -20,7 +20,7 @@
     fontFamily: 'lato', textSize: 16, accent: '#e8503a', background: 'transparent', bgColor: '#ffffff',
     rawBtn: false, rawParam: 'Download Request'
   };
-  const { esc, same, cleanName, resolve, number, text } = VizSheet; const $ = (id) => document.getElementById(id); const N = new Intl.NumberFormat('en-US');
+  const { esc, same, cleanName, resolve, number, text } = VizSheet; const $ = (id) => document.getElementById(id); const N = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   const I = { yes: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', no: '<path d="m6.5 6.5 11 11m0-11-11 11"/>', un: '<path d="M9 9.2a3.1 3.1 0 1 1 4.4 2.8c-1 .5-1.4 1-1.4 2.1"/><path d="M12 18v.01"/>' };
   const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   let first = true; let picked = ''; let pickedFor = null;
@@ -31,7 +31,7 @@
     const sf = resolve(f.name, names); const cf = enc.cases && enc.cases[0] ? resolve(enc.cases[0].name, names) : null; const list = new Map();
     rows.forEach((r, i) => { const n = text(r[sf]) || 'Null'; const x = list.get(n) || { name: n, n: 0, rows: [] }; x.n += cf ? number(r[cf]) || 0 : 1; x.rows.push(i); list.set(n, x); });
     // a number for all statuses together stands in every row, so its first filled row is enough; a card also asks for its own rows
-    const numbers = (enc.numbers || []).map((q) => { const c = resolve(q.name, names); const all = rows.map((r) => (c && number(r[c]) !== null ? { v: number(r[c]), t: text(r[c]) } : null)); const d = all.find(Boolean); return { name: cleanName(q.name), all, v: d ? d.v : null, t: d ? d.t : '–' }; });
+    const numbers = (enc.numbers || []).map((q) => { const c = resolve(q.name, names); const all = rows.map((r) => (c && number(r[c]) !== null ? { v: number(r[c]), t: text(r[c]) } : null)); const n = NumberText.places(all.filter(Boolean).map((x) => x.t), 1); all.forEach((x) => { if (x) x.t = NumberText.tidy(x.t, n); }); const d = all.find(Boolean); return { name: cleanName(q.name), all, v: d ? d.v : null, t: d ? d.t : '–' }; });
     return { list: [...list.values()].sort((a, b) => MemberColors.natural(a.name, b.name)), numbers, cfgCards: cfg.cards };
   }
   const find = (m, name) => m.list.find((x) => same(x.name, name));
@@ -78,8 +78,8 @@
   function drawRing (c, m, cfg, base) {
     const part = sum(m, c.members || []); const r = base > 0 ? part / base : 0; const L = 2 * Math.PI * 41; const on = Math.min(1, r) * L; const more = { part: N.format(part), base: N.format(base) };
     const stats = (c.stats || []).map((s) => {
-      let v = '–'; if (s.kind === 'measure') { const x = valueOf(m, s.measure || '', null); v = x.v !== null ? x.t + (s.unit ? ' ' + s.unit : '') : '–'; } else { const den = sum(m, s.of || []); v = den > 0 ? pct(sum(m, s.members || []) / den) : '–'; }
-      const color = MemberColors.hex(s.color); return `<div class="st"${color ? ` style="--sc:${StatusColors.readable(color)}"` : ''}><b>${esc(v)}</b><strong dir="auto">${esc(s.label || '')}</strong>${s.sub ? `<div class="sub" dir="auto">${esc(fill(s.sub, m, more))}</div>` : ''}</div>`;
+      let v = '–'; let unit = ''; if (s.kind === 'measure') { const x = valueOf(m, s.measure || '', null); if (x.v !== null) { v = x.t; unit = s.unit || ''; } } else { const den = sum(m, s.of || []); v = den > 0 ? pct(sum(m, s.members || []) / den) : '–'; }
+      const color = MemberColors.hex(s.color); return `<div class="st"${color ? ` style="--sc:${StatusColors.readable(color)}"` : ''}><b>${esc(v)}${unit ? ` <small dir="auto">${esc(unit)}</small>` : ''}</b><strong dir="auto">${esc(s.label || '')}</strong>${s.sub ? `<div class="sub" dir="auto">${esc(fill(s.sub, m, more))}</div>` : ''}</div>`;
     }).join('');
     const p = r * 100; const shown = p > 0 && p < 1 ? '<1%' : p > 99 && p < 100 ? '>99%' : Math.round(p) + '%';
     return `<div class="glance"><div class="ringbox"><svg viewBox="0 0 92 92" role="img" aria-label="${esc(`${shown} ${c.ringText || ''}`)}"><circle class="bg" cx="46" cy="46" r="41"/>${on > 0.3 ? `<circle class="fg" cx="46" cy="46" r="41" stroke-dasharray="${on.toFixed(1)} ${(L + 1).toFixed(1)}" transform="rotate(-90 46 46)"/>` : ''}<text x="46" y="${c.ringText ? 48 : 53}" text-anchor="middle">${shown}</text>${c.ringText ? `<text class="w" x="46" y="61" text-anchor="middle">${esc(c.ringText)}</text>` : ''}</svg>${c.caption ? `<div class="cap" dir="auto">${esc(fill(c.caption, m, more))}</div>` : ''}</div>${stats ? `<div class="stats">${stats}</div>` : ''}</div>${c.note ? `<div class="nt" dir="auto">${esc(fill(c.note, m, more))}</div>` : ''}`;
