@@ -1,5 +1,5 @@
 /* Format Extension dialog for the Story Guide. The common parts are in shared/format-dialog.js */
-/* global FormatDialog, StoryScenes, StorySample */
+/* global FormatDialog, StoryScenes, StoryNumbers, StorySample */
 'use strict';
 
 (function () {
@@ -13,7 +13,7 @@
       { name: 'Outline', text: 'White, with a line', pv: tile('#fff', '#1f2a44', '#e8503a'), set: { look: 'outline', color: '#1f2a44', accent: '#e8503a' } },
       { name: 'Soft', text: 'Quiet', pv: tile('#e4e6ea', '#e4e6ea', '#e8503a'), set: { look: 'soft', color: '#1f2a44', accent: '#e8503a' } }
     ],
-    refresh: (cfg) => { $('firstField').hidden = cfg.langs !== 'both'; },
+    refresh: (cfg) => { $('firstField').hidden = cfg.langs !== 'both'; $('liveFields').hidden = !cfg.liveSheet; now(); },
     fill: () => draw()
   });
   const story = () => (fd.cfg.story.text ? fd.cfg.story : StorySample);
@@ -21,12 +21,20 @@
   const chosen = () => (fd.cfg.chapters.length ? fd.cfg.chapters : ORDER);
 
   function draw () {
-    const s = story(); const langs = Object.keys(s.text); if (!langs.includes(at.lang)) at.lang = langs[0]; const T = s.text[langs.includes('en') ? 'en' : langs[0]].chapters; const names = s.names || {};
+    const s = story(); const langs = Object.keys(s.text); if (!langs.includes(at.lang)) at.lang = langs[0]; const T = s.text[langs.includes('en') ? 'en' : langs[0]].chapters; const names = s.names || {}; const shown = StoryScenes.named(s, { en: fd.cfg.heroEn, ar: fd.cfg.heroAr }, fd.ctx.numbers).text[langs.includes('en') ? 'en' : langs[0]].chapters;
     $('which').innerHTML = fd.cfg.story.text ? 'This dashboard has <b>its own story</b>.' : 'This is the <b>sample story</b>. To bring in your own, open <b>Presets → Paste style code</b>, or change the words under <b>Words</b>.';
     form.elements.heroEn.placeholder = names.en || ''; form.elements.heroAr.placeholder = names.ar || '';
-    $('chapters').innerHTML = ORDER.filter((id) => T[id]).map((id) => `<label class="fx-check"><input type="checkbox" data-chapter="${id}" ${chosen().includes(id) ? 'checked' : ''}> ${esc(T[id].short)} <small>${esc(T[id].title.split('{name}').join(fd.cfg.heroEn || names.en || ''))}</small></label>`).join('');
+    const sheets = [...(fd.ctx.sheets || [])]; const w = fd.cfg.liveSheet; if (w && !sheets.some((n) => FormatDialog.same(n, w))) sheets.push(w);
+    $('liveSheet').innerHTML = `<option value="">The story itself (they stay the same)</option>${sheets.map((n) => `<option ${w && FormatDialog.same(n, w) ? 'selected' : ''}>${esc(n)}</option>`).join('')}`;
+    $('chapters').innerHTML = ORDER.filter((id) => T[id]).map((id) => `<label class="fx-check"><input type="checkbox" data-chapter="${id}" ${chosen().includes(id) ? 'checked' : ''}> ${esc(T[id].short)} <small>${esc(shown[id].title)}</small></label>`).join('');
     $('pickChapter').innerHTML = ORDER.filter((id) => T[id]).map((id) => `<option value="${id}" ${id === at.id ? 'selected' : ''}>${esc(T[id].short)}</option>`).join('');
     $('pickLang').innerHTML = langs.map((l) => `<option value="${l}" ${l === at.lang ? 'selected' : ''}>${esc(s.text[l].name || l)}</option>`).join(''); fields();
+  }
+  // what the sheet gave when this window opened
+  let first = null;
+  function now () {
+    const c = fd.cfg; const x = fd.ctx; const mine = [c.liveSheet, c.livePart, c.liveValue].join('\n'); if (first === null) first = mine; const t = (n) => { const k = StoryNumbers.tokens(n, 'en'); return `${k.total}${n.part ? `, of which ${k.part} apart` : ''}, from ${k.from} to ${k.to}`; };
+    $('liveNow').textContent = !c.liveSheet ? 'The numbers written in the story are used. They do not change.' : mine !== first ? 'Press OK, then open the story: it reads the sheet every time. The date in the picture shows how new the numbers are.' : x.numbers ? `Read just now: ${t(x.numbers)}.` : `Not read: ${x.problem || 'unknown reason'}. The story uses the numbers written in it.`;
   }
   // every text of a chapter: its title and text, the texts in its picture, and the two lists
   const leaves = (o, path) => (typeof o === 'string' ? [[path, o]] : o && typeof o === 'object' ? Object.keys(o).flatMap((k) => leaves(o[k], [...path, k])) : []);
@@ -39,7 +47,7 @@
     $('fields').innerHTML = h;
   }
   form.addEventListener('input', (e) => {
-    const el = e.target;
+    const el = e.target; if (el.id === 'liveSheet') { fd.cfg.liveSheet = el.value; $('liveFields').hidden = !el.value; now(); fd.schedule(); return; }
     if (el.dataset.path) { let o = own().text[at.lang]; const p = JSON.parse(el.dataset.path); p.slice(0, -1).forEach((k) => { o = o[k]; }); o[p[p.length - 1]] = el.value; fd.schedule(); } else if (el.dataset.chapter) {
       const l = [...form.querySelectorAll('[data-chapter]:checked')].map((x) => x.dataset.chapter); if (!l.length) { el.checked = true; return; } fd.cfg.chapters = l.length === form.querySelectorAll('[data-chapter]').length ? [] : l; fd.schedule();
     } else if (el.id === 'pickChapter') { at.id = el.value; fields(); } else if (el.id === 'pickLang') { at.lang = el.value; fields(); }

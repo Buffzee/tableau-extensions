@@ -7,6 +7,7 @@
  * In a right-to-left language the picture is mirrored, so the story also walks from right to left; words and check marks
  * are turned back (see txt and tick).
  */
+/* global StoryNumbers */
 (function () {
   'use strict';
   const C = { navy: '#1F2A44', deep: '#141C30', coral: '#E8503A', coralD: '#C23A27', coralL: '#FF8A75', amber: '#F0A43A', amberD: '#CF7F14', amberL: '#FFD08A', slate: '#7C8DB5', slateD: '#5B6C96', green: '#22A35A', red: '#D93A3F', skin: '#E9B993', skinD: '#D09B72', line: '#DDE1EA', mute: '#6B7488' };
@@ -33,24 +34,28 @@
   const house = (y) => `<g transform="translate(0 ${y})"><path d="M-34 0 V-30 L0 -58 L34 -30 V0 Z" fill="#fff"/><path d="M-42 -26 L0 -62 L42 -26" stroke="${C.navy}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="-9" y="-24" width="18" height="24" rx="2" fill="${C.navy}"/></g>`;
   const cap = `<path d="M-30 6 V24 C-30 38 30 38 30 24 V6 Z" fill="${C.deep}"/><path d="M0 -24 L62 0 L0 24 L-62 0 Z" fill="${C.navy}"/><path d="M0 -24 L62 0 L0 24 Z" fill="#2B3957"/><path d="M0 0 L42 10 V34" stroke="${C.amber}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="38" r="7" fill="${C.amber}"/>`;
 
-  const face = (id, r, y, beard) => `<circle cx="0" cy="${y}" r="${r}" fill="${C.skin}"/>${beard ? `<path d="M${-r} ${y + 1} A${r} ${r} 0 0 0 ${r} ${y + 1} C${r - 3} ${y + 7} ${r * 0.62} ${y + 6} ${r * 0.5} ${y + 5} C${r * 0.3} ${y + 3} ${-r * 0.1} ${y + 3} ${-r * 0.32} ${y + 5} C${-r * 0.6} ${y + 6} ${-r + 3} ${y + 7} ${-r} ${y + 1} Z" fill="#2A1D16"/><path d="M-4 ${y + 11} Q3 ${y + 15} 10 ${y + 11}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : `<path d="M-3 ${y + 9} Q3 ${y + 14} 9 ${y + 9}" stroke="${C.navy}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}<g data-k="${id}Eyes"><circle cx="-5" cy="${y - 3}" r="2.8" fill="${C.navy}"/><circle cx="10" cy="${y - 3}" r="2.8" fill="${C.navy}"/></g>`;
+  const fullBeard = (r, y) => `<path d="M${-r} ${y + 1} A${r} ${r} 0 0 0 ${r} ${y + 1} C${r - 3} ${y + 7} ${r * 0.62} ${y + 6} ${r * 0.5} ${y + 5} C${r * 0.3} ${y + 3} ${-r * 0.1} ${y + 3} ${-r * 0.32} ${y + 5} C${-r * 0.6} ${y + 6} ${-r + 3} ${y + 7} ${-r} ${y + 1} Z" fill="#2A1D16"/>`;
+  const shortBeard = (y) => `<path d="M-9 ${y + 7} C-2 ${y + 2} 8 ${y + 2} 15 ${y + 7} L14 ${y + 15} C10 ${y + 20} -2 ${y + 20} -7 ${y + 15} Z" fill="#2A1D16"/>`;
+  const face = (id, r, y, beard) => `<circle cx="0" cy="${y}" r="${r}" fill="${C.skin}"/>${beard ? `${beard === 'short' ? shortBeard(y) : fullBeard(r, y)}<path d="M-4 ${y + 11} Q3 ${y + 15} 10 ${y + 11}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : `<path d="M-3 ${y + 9} Q3 ${y + 14} 9 ${y + 9}" stroke="${C.navy}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}<g data-k="${id}Eyes"><circle cx="-5" cy="${y - 3}" r="2.8" fill="${C.navy}"/><circle cx="10" cy="${y - 3}" r="2.8" fill="${C.navy}"/></g>`;
   const person = (id, x, c, d, o = {}) => g(id, `<ellipse cx="4" cy="1" rx="38" ry="6" fill="#000" opacity=".18"/>
     <path d="M-31 0 V-56 C-31 -78 -17 -90 0 -90 C17 -90 31 -78 31 -56 V0 Z" fill="${c}"/><path d="M8 0 V-89 C22 -86 31 -75 31 -56 V0 Z" fill="${d}"/>
     ${o.tie ? `<path d="M-6 -90 L0 -80 L6 -90 Z" fill="#fff"/><path d="M0 -82 L5 -60 L0 -52 L-5 -60 Z" fill="${o.tie}"/>` : ''}${face(id, 24, -112)}
     <path d="M-25 -108 C-29 -142 27 -146 25 -106 C20 -122 4 -126 -6 -124 C-16 -122 -22 -118 -25 -108 Z" fill="${o.hair || C.navy}"/>`, `transform="translate(${x} ${o.y || GY}) scale(${o.z || 1})"`);
-  // a man in a white thobe with a red and white shemagh and a black agal
+  // a man in a white thobe with a headcloth and a black agal. o.plain = a white headcloth, not a red and white one;
+  // o.bisht = the color of a cloak with a gold edge over the thobe
   function thobe (id, x, o = {}) {
-    const n = 'sg' + (++serial);
+    const n = 'sg' + (++serial); const cloth = o.plain ? '#F7F8FB' : `url(#${n})`; const gold = '#E3B34C';
+    const bisht = o.bisht ? `<path d="M-19 -90 C-40 -86 -50 -66 -52 -40 L-56 -3 H-15 L-11 -78 Z" fill="${o.bisht}"/><path d="M19 -90 C40 -86 50 -66 52 -40 L56 -3 H17 L13 -78 Z" fill="${o.bisht}"/><path d="M34 -84 C46 -76 50 -60 52 -40 L56 -3 H40 Z" fill="#000" opacity=".16"/><path d="M-11 -84 L-15 -3 M13 -84 L17 -3" stroke="${gold}" stroke-width="5.500" fill="none"/><path d="M-11 -84 L-15 -3 M13 -84 L17 -3" stroke="#fff" stroke-width="1" stroke-dasharray="2 3" opacity=".7" fill="none"/>` : '';
     return g(id, `<defs><pattern id="${n}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><path d="M0 1.750 H7 M1.750 0 V7" stroke="${C.red}" stroke-width="1.700"/></pattern></defs>
       <ellipse cx="4" cy="1" rx="40" ry="6" fill="#000" opacity=".18"/>
       <path d="M-14 0 h13 v-6 h-10 Z M4 0 h15 l-5 -6 h-10 Z" fill="${C.navy}"/>
       <path d="M-36 -4 L-31 -58 C-30 -80 -17 -91 0 -91 C17 -91 30 -80 31 -58 L36 -4 Z" fill="#fff"/><path d="M12 -4 L10 -90 C22 -87 30 -78 31 -58 L36 -4 Z" fill="#D5DCE8"/>
-      <path d="M1 -76 V-34" stroke="#B8C2D3" stroke-width="2"/><path d="M1 -66 h.1 M1 -56 h.1 M1 -46 h.1" stroke="#8D99B0" stroke-width="4" stroke-linecap="round"/>
-      <path d="M-31 -112 C-34 -152 36 -152 33 -112 C33 -94 40 -78 47 -54 L26 -42 C22 -58 20 -70 20 -84 H-18 C-18 -70 -20 -58 -24 -42 L-45 -54 C-38 -78 -31 -94 -31 -112 Z" fill="url(#${n})"/>
+      <path d="M1 -76 V-34" stroke="#B8C2D3" stroke-width="2"/><path d="M1 -66 h.1 M1 -56 h.1 M1 -46 h.1" stroke="#8D99B0" stroke-width="4" stroke-linecap="round"/>${bisht}
+      <path d="M-31 -112 C-34 -152 36 -152 33 -112 C33 -94 40 -78 47 -54 L26 -42 C22 -58 20 -70 20 -84 H-18 C-18 -70 -20 -58 -24 -42 L-45 -54 C-38 -78 -31 -94 -31 -112 Z" fill="${cloth}"/>
       <path d="M13 -140 C28 -134 33 -126 33 -112 C33 -94 40 -78 47 -54 L26 -42 C22 -58 20 -70 20 -84 C28 -104 26 -126 13 -140 Z" fill="${C.deep}" opacity=".16"/>
-      ${face(id, 20, -107, true)}
-      <path d="M-22 -110 C-20 -128 22 -128 24 -110 C26 -128 14 -134 1 -134 C-12 -134 -24 -128 -22 -110 Z" fill="url(#${n})"/>
-      <path d="M-28 -125 Q1 -135 30 -125" stroke="${C.deep}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-25 -132 Q1 -142 27 -132" stroke="${C.deep}" stroke-width="5" fill="none" stroke-linecap="round"/>`, `transform="translate(${x} ${GY}) scale(${o.z || 1})"`);
+      ${face(id, 20, -107, o.beard || true)}
+      <path d="M-22 -110 C-20 -128 22 -128 24 -110 C26 -128 14 -134 1 -134 C-12 -134 -24 -128 -22 -110 Z" fill="${cloth}"/>${o.plain ? `<path d="M-22 -110 C-20 -128 22 -128 24 -110" stroke="#D3D9E5" stroke-width="1.500" fill="none"/>` : ''}
+      <path d="M-28 -125 Q1 -135 30 -125" stroke="${C.deep}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-25 -132 Q1 -142 27 -132" stroke="${C.deep}" stroke-width="5" fill="none" stroke-linecap="round"/>`, `transform="translate(${x} ${o.y || GY}) scale(${o.z || 1})"`);
   }
   const crate = (id, s, label, o = {}) => { const r = Math.min(10, s * 0.1); return g(id, `<ellipse cx="${s * 0.04}" cy="1" rx="${s * 0.56}" ry="${Math.max(3, s * 0.03)}" fill="#000" opacity=".18"/>
     <rect x="${-s / 2}" y="${-s}" width="${s}" height="${s}" rx="${r}" fill="${C.amber}"/><path d="M${s * 0.22} ${-s} H${s / 2 - r} Q${s / 2} ${-s} ${s / 2} ${-s + r} V${-r} Q${s / 2} 0 ${s / 2 - r} 0 H${s * 0.22} Z" fill="${C.amberD}" opacity=".55"/>
@@ -86,6 +91,7 @@
     const money = (v) => put(S.money, comma(v)); const short = (v) => put(S.thousands, comma(v / 1000));
     const top = Math.max(A.ask * 2, 1); const hOf = (v) => 300 * Math.sqrt(v / top); // how high an amount stands
     const hero = (id, x, o) => (story.hero === 'thobe' ? thobe(id, x, o) : person(id, x, C.coral, C.coralD, o));
+    const chief = (id, x, i) => (story.chiefs === 'bisht' ? thobe(id, x, { y: GY - 40, z: 1.14, plain: true, bisht: ['#6B4427', '#D9BC87'][i], beard: ['full', 'short'][i] }) : person(id, x, ['#7C8DB5', '#FFFFFF'][i], ['#5B6C96', '#CDD5E6'][i], { tie: C.coral, hair: i ? '#5A3E2B' : '#10182B', y: GY - 34, z: 1.06 }));
     const blink = (q, id, t) => { if (q[id + 'Eyes']) q[id + 'Eyes']('scaleAt', 2, -110, 1, (t % 3.1) > 2.95 ? 0.1 : 1); };
     const small = A.small; const tiers = story.tiers.map((r) => ({ ...r, to: r.to || 1e15 }));
     const scenes = {
@@ -169,13 +175,13 @@
           ${[...Array(26)].map((_, i) => `<circle cx="${(i * 197) % 1500 - 150}" cy="${20 + (i * 83) % 210}" r="${1.2 + (i % 3) * 0.7}" fill="#fff" opacity=".${3 + i % 5}"/>`).join('')}
           <g data-k="cones"><path d="M355 -1100 L250 ${GY} H510 L405 -1100 Z" fill="#FFE2B0" opacity=".17"/><path d="M795 -1100 L690 ${GY} H950 L845 -1100 Z" fill="#FFE2B0" opacity=".17"/></g>${ground('#111A2E')}
           <ellipse cx="600" cy="${GY + 14}" rx="440" ry="42" fill="#2B3957"/><ellipse cx="600" cy="${GY + 6}" rx="440" ry="40" fill="#3A4A6E"/>
-          ${[[380, 'm1', C.slate, C.slateD], [820, 'm2', '#FFFFFF', '#CDD5E6']].map(([x, k, c, d], i) => `${person(k, x, c, d, { tie: C.coral, hair: i ? '#5A3E2B' : '#10182B', y: GY - 34, z: 1.06 })}<path d="M${x - 66} ${GY - 62} H${x + 66} L${x + 56} ${GY + 14} H${x - 56} Z" fill="${C.coral}"/><path d="M${x + 24} ${GY - 62} H${x + 66} L${x + 56} ${GY + 14} H${x + 24} Z" fill="${C.coralD}"/><rect x="${x - 74}" y="${GY - 70}" width="148" height="14" rx="5" fill="#fff"/>${txt(x, GY - 16, L.approval.people[i][0], { s: 26, w: 900, c: '#fff' })}${txt(x, GY + 74, L.approval.people[i][1], { s: 18, c: '#fff' })}`).join('')}
+          ${[[380, 'm1'], [820, 'm2']].map(([x, k], i) => `${chief(k, x, i)}<path d="M${x - 66} ${GY - 62} H${x + 66} L${x + 56} ${GY + 14} H${x - 56} Z" fill="${C.coral}"/><path d="M${x + 24} ${GY - 62} H${x + 66} L${x + 56} ${GY + 14} H${x + 24} Z" fill="${C.coralD}"/><rect x="${x - 74}" y="${GY - 70}" width="148" height="14" rx="5" fill="#fff"/>${txt(x, GY - 16, L.approval.people[i][0], { s: 26, w: 900, c: '#fff' })}${txt(x, GY + 74, L.approval.people[i][1], { s: 18, c: '#fff' })}`).join('')}
           ${[0, 1].map((i) => g('copy' + i, `<rect x="-30" y="-38" width="60" height="76" rx="7" fill="#fff"/><path d="M-18 -20 h36 M-18 -6 h36 M-18 8 h22" stroke="${C.amber}" stroke-width="5" stroke-linecap="round"/>`)).join('')}
           ${g('case', `<path d="M-124 -122 h88 l16 18 h144 v226 h-248 Z" fill="${C.amberD}"/><rect x="-124" y="-98" width="248" height="220" rx="10" fill="${C.amber}"/><rect x="-108" y="-84" width="216" height="192" rx="7" fill="#fff"/>${L.approval.file.map(([a, b], i) => txt(-94, -66 + i * 46, a, { s: 13.5, w: 400, c: C.mute, a: 'start' }) + txt(-94, -45 + i * 46, b, { s: 18, w: 900, a: 'start' })).join('')}`)}
           ${[0, 1].map((i) => g('key' + i, `<circle cx="0" cy="-16" r="16" fill="none" stroke="${C.amber}" stroke-width="8"/><path d="M0 0 V38 M0 22 h13 M0 34 h10" stroke="${C.amber}" stroke-width="8" stroke-linecap="round"/>`)).join('')}`,
       tick (t, q) {
         q.cones.op(p(t, 3.4, 4.2)); q.case('translate', mix(-200, 600, p(t, 0.4, 2.2, out)), 196 + Math.sin(t * 1.6) * 4, 1);
-        [0, 1].forEach((i) => { const f = p(t, 5.4, 7.4); const x = i ? 820 : 380; q['copy' + i]('translate', mix(600, x + (i ? -96 : 96), f), mix(230, GY - 108, f) - Math.sin(f * Math.PI) * 90, 1); q['copy' + i].op(t > 5.4 ? 1 : 0); const u = p(t, 8.6 + i * 0.25, 9.6 + i * 0.25, back); q['key' + i]('translate', x + (i ? 4 : 0), GY - 246 + Math.sin(t * 2 + i) * 5, Math.max(0.001, u)); q['key' + i].op(u > 0 ? 1 : 0); });
+        [0, 1].forEach((i) => { const f = p(t, 5.4, 7.4); const x = i ? 820 : 380; q['copy' + i]('translate', mix(600, x + (i ? -96 : 96), f), mix(230, GY - 108, f) - Math.sin(f * Math.PI) * 90, 1); q['copy' + i].op(t > 5.4 ? 1 : 0); const u = p(t, 8.6 + i * 0.25, 9.6 + i * 0.25, back); q['key' + i]('translate', x + (i ? 4 : 0), GY - (story.chiefs === 'bisht' ? 262 : 246) + Math.sin(t * 2 + i) * 5, Math.max(0.001, u)); q['key' + i].op(u > 0 ? 1 : 0); });
         blink(q, 'm1', t); blink(q, 'm2', t + 1.3);
       } },
 
@@ -196,6 +202,7 @@
         return `${sun(980, 190, 110, '#FFC5B4')}${ground()}
           ${g('scr', `<rect x="246" y="82" width="370" height="336" rx="18" fill="${C.navy}"/><rect x="258" y="94" width="346" height="312" rx="9" fill="#fff"/><path d="M400 418 h62 l12 24 h-86 Z" fill="${C.deep}"/>`)}
           <g>${this.pawns.map((_, i) => g('p' + i, `<circle cx="0" cy="-9" r="4.600" fill="${C.skin}"/><path d="M-6 4 V0 a6 6 0 0 1 12 0 V4 Z" fill="${[C.coral, C.navy, C.slate, C.coralD][(i * 7) % 4]}"/>`)).join('')}</g>
+          ${S.asOf ? g('asof', `<rect x="-112" y="-18" width="224" height="36" rx="18" fill="#fff"/>${txt(0, 6, S.asOf, { s: 16 })}`, 'transform="translate(431 484)"') : ''}
           ${L.crowd.map((l, i) => g('q' + i, `<rect width="310" height="76" rx="16" fill="#fff"/><path d="M0 30 l-16 8 l16 10 Z" fill="#fff"/><circle cx="40" cy="38" r="20" fill="${C.coral}"/>${txt(40, 46, rtl ? '؟' : '?', { s: 24, w: 900, c: '#fff' })}${l.map((s, n) => txt(74, 34 + n * 21, s, { s: 17.5, a: 'start' })).join('')}`)).join('')}`;
       },
       tick (t, q) {
@@ -225,9 +232,9 @@
     const art = (id) => { const s = scenes[id]; flip = rtl && !s.keep; const body = s.draw(); const html = flip ? `<g transform="translate(1200 0) scale(-1 1)">${body}</g>` : body; const v = s.view; const view = flip ? [1200 - v[0] - v[2], v[1], v[2], v[3]] : v; flip = false; return { html, view: view.join(' ') }; };
     return { scenes, art };
   }
-  // {name} in the words becomes the name of the main character
-  function named (story, names = {}) {
-    const text = {}; Object.keys(story.text).forEach((l) => { const n = names[l] || (story.names || {})[l] || Object.values(story.names || {})[0] || ''; text[l] = JSON.parse(JSON.stringify(story.text[l]), (k, v) => (typeof v === 'string' ? v.split('{name}').join(n) : v)); });
+  // {name} in the words becomes the name of the main character, and {total}, {to}... the numbers (see numbers.js)
+  function named (story, names = {}, numbers = null) {
+    const text = {}; Object.keys(story.text).forEach((l) => { const n = names[l] || (story.names || {})[l] || Object.values(story.names || {})[0] || ''; const words = { name: n, ...StoryNumbers.tokens(numbers || story.numbers, l) }; text[l] = JSON.parse(JSON.stringify(story.text[l]), (k, v) => (typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (all, k) => words[k] ?? all) : v)); });
     return { ...story, text };
   }
   window.StoryScenes = { make, named, ORDER: ['limit', 'opening', 'request', 'tiers', 'checks', 'approval', 'endings', 'crowd', 'tour', 'words'] };

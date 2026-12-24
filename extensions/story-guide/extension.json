@@ -2,7 +2,7 @@
   "name": "Story Guide",
   "manifestName": "StoryGuide",
   "type": "dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A button that tells newcomers the story behind a dashboard, with moving pictures, in English and Arabic.",
   "entry": "index.html",
   "icon": "icon.png",

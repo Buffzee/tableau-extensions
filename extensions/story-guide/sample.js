@@ -3,12 +3,14 @@
  *   names      {name} in the words becomes this name                hero      'shirt' or 'thobe'
  *   amounts    first → now = the limit before and after it is opened, stop = where it was held, ask = the big request
  *   tiers      up to which amount (null = no end), and how many of the four locks
+ *   numbers    used where no sheet is chosen for them: {total}, {part}, {in10} (part, in tenths), {from} and {to} in the words
+ *   chiefs     'suit' or 'bisht'
  *   map        a small copy of the dashboard for the tour: tiles by kind (cards, insights, filters, table, bars, ring, lines,
  *              columns) with their real place; s = the stop of the tour they belong to
  *   text       the words, by language
  */
 window.StorySample = {
-  id: 'sample', hero: 'shirt', names: { en: 'Sam', ar: 'سام' },
+  id: 'sample', hero: 'shirt', chiefs: 'suit', numbers: { total: 48210, part: 19300, from: '2026-01-05', to: '2026-03-29' }, names: { en: 'Sam', ar: 'سام' },
   amounts: { first: 20000, stop: 30000, now: 40000, ask: 200000, small: [1000, 5000, 15000], other: [180000, 300000], days: 5 },
   tiers: [{ to: 80000, locks: 1 }, { to: 160000, locks: 2 }, { to: null, locks: 4 }],
   map: { w: 1600, h: 800, tabs: 3, tab: 0, tiles: [
@@ -17,7 +19,7 @@ window.StorySample = {
   ] },
   text: {
     en: {
-      name: 'English', dir: 'ltr', next: 'Next', done: 'Open the dashboard', money: '${n}', thousands: '{n}K',
+      name: 'English', dir: 'ltr', asOf: 'As of {to}', next: 'Next', done: 'Open the dashboard', money: '${n}', thousands: '{n}K',
       chapters: {
         limit: { short: 'The limit', title: 'Every customer has a daily limit', text: 'Think of a gate with a height bar. The bar is the most money {name} can send in one day.', ruler: ['The most to', 'send in one day'] },
         opening: { short: 'Opening', title: 'A new account starts with a stop', text: 'The bar cannot rise above $30,000. Once the account is opened fully, that stop is gone.' },
@@ -26,7 +28,7 @@ window.StorySample = {
         checks: { short: 'The checks', title: 'First: is it really {name}?', text: 'An ID check confirms who is asking. For larger amounts there is a phone call too.' },
         approval: { short: 'Approval', title: 'Two people hold the keys', text: 'The largest requests go to two managers at the same time.' },
         endings: { short: 'The ending', title: 'A case can end in three ways', text: 'It takes two yeses to raise the bar, and one no to keep it. After 5 days without an answer, a case expires.' },
-        crowd: { short: 'The why', title: 'Now picture thousands of requests', text: 'Nobody can follow them one by one, so the dashboard answers three questions.' },
+        crowd: { short: 'The why', title: 'Now picture {total} requests', text: 'They came in from {from} to {to}. Nobody can follow them one by one, so the dashboard answers three questions.' },
         tour: { short: 'The dashboard', title: 'How to read the dashboard', text: '' },
         words: { short: 'The words', title: 'Words you will meet', text: 'Come back to this page any time from the story button.' }
       },
@@ -40,7 +42,7 @@ window.StorySample = {
       words: [['Limit', 'The most money a customer can send in one day.'], ['Level', 'The size of the request. It decides the checks.'], ['ID check', 'Confirms who is asking.'], ['Expired', 'Nobody decided in time.']]
     },
     ar: {
-      name: 'العربية', dir: 'rtl', next: 'التالي', done: 'افتح الداشبورد', money: '{n} دولار', thousands: '{n} ألف',
+      name: 'العربية', dir: 'rtl', asOf: 'حتى {to}', next: 'التالي', done: 'افتح الداشبورد', money: '{n} دولار', thousands: '{n} ألف',
       chapters: {
         limit: { short: 'الحد', title: 'لكل عميل حد يومي', text: 'تخيّل بوابة لها عارضة. ارتفاع العارضة هو أكبر مبلغ يستطيع {name} إرساله في اليوم.', ruler: ['أكبر مبلغ يُرسل', 'في اليوم'] },
         opening: { short: 'الفتح', title: 'الحساب الجديد يبدأ بحاجز', text: 'لا ترتفع العارضة فوق 30,000 دولار. وعندما يُفتح الحساب بالكامل يزول الحاجز.' },
@@ -49,7 +51,7 @@ window.StorySample = {
         checks: { short: 'التحقق', title: 'أولًا: هل هو {name} فعلًا؟', text: 'فحص الهوية يؤكد من يطلب. وللمبالغ الأكبر يوجد اتصال هاتفي أيضًا.' },
         approval: { short: 'الموافقة', title: 'شخصان معهما المفاتيح', text: 'أكبر الطلبات تصل إلى مديرَين في الوقت نفسه.' },
         endings: { short: 'النهاية', title: 'تنتهي الحالة بإحدى ثلاث طرق', text: 'ترتفع العارضة بموافقتين، ويكفي رفض واحد لتبقى مكانها. وبعد 5 أيام دون رد تنتهي صلاحية الحالة.' },
-        crowd: { short: 'لماذا؟', title: 'والآن تخيّل آلاف الطلبات', text: 'لا أحد يستطيع متابعتها واحدًا واحدًا، لذلك تجيب الداشبورد عن ثلاثة أسئلة.' },
+        crowd: { short: 'لماذا؟', title: 'والآن تخيّل هذا العدد: {total}', text: 'هذه هي الطلبات من {from} إلى {to}. لا أحد يستطيع متابعتها واحدًا واحدًا، لذلك تجيب الداشبورد عن ثلاثة أسئلة.' },
         tour: { short: 'الداشبورد', title: 'كيف تقرأ الداشبورد', text: '' },
         words: { short: 'الكلمات', title: 'كلمات ستقابلها', text: 'يمكنك الرجوع إلى هذه الصفحة في أي وقت من زر الحكاية.' }
       },

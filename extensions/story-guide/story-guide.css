@@ -7,6 +7,7 @@ button[hidden], span[hidden], p[hidden] { display: none; }
 #open.soft { background: color-mix(in srgb, var(--color) 12%, #fff); color: var(--color); }
 #open.only, #open:has(span[hidden]) { padding-inline: calc(var(--h) * .14); }
 #open:hover { filter: brightness(1.12); } #open.outline:hover, #open.soft:hover { filter: brightness(.96); }
+#open.busy { opacity: .7; cursor: progress; }
 #open:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 #open i { position: relative; flex: none; width: calc(var(--h) * .72); height: calc(var(--h) * .72); border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
 #open i svg { width: 46%; height: 46%; }

@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Story Guide</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
   <style>#fields .it-body textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 5px 7px; border: 1px solid var(--field); border-radius: 6px; resize: vertical } #fields .lab { margin-top: 12px }</style>
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
-  <script src="./sample.js?v=1.0.0"></script>
-  <script src="./scenes.js?v=1.0.0"></script>
-  <script src="./format.js?v=1.0.0" defer></script>
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
+  <script src="./sample.js?v=1.1.0"></script>
+  <script src="./numbers.js?v=1.1.0"></script>
+  <script src="./scenes.js?v=1.1.0"></script>
+  <script src="./format.js?v=1.1.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -48,6 +49,15 @@
           <div id="chapters"></div>
         </section>
         <section>
+          <h2>Numbers in the story</h2>
+          <label class="fx-field">Take them from <select id="liveSheet"></select></label>
+          <div class="fx-grid" id="liveFields">
+            <label class="fx-field">Text of the rows to count apart <small>(optional)</small><input type="text" name="livePart" dir="auto" maxlength="80" placeholder="e.g. Online" /></label>
+            <label class="fx-field">Name of the number <small>(optional)</small><input type="text" name="liveValue" dir="auto" maxlength="80" placeholder="The first number" /></label>
+          </div>
+          <p class="fx-hint" id="liveNow"></p>
+        </section>
+        <section>
           <h2>Window</h2>
           <label class="fx-field">Size <select name="windowSize"><option value="large">Large (1180 × 760)</option><option value="medium">Medium (960 × 640)</option></select></label>
         </section>
@@ -60,7 +70,7 @@
             <label class="fx-field">Chapter <select id="pickChapter"></select></label>
             <label class="fx-field">Language <select id="pickLang"></select></label>
           </div>
-          <p class="fx-hint"><code>{name}</code> becomes the name of the main character. Keep the texts in the pictures about as long as they are now.</p>
+          <p class="fx-hint"><code>{name}</code> becomes the name of the main character. <code>{total}</code>, <code>{part}</code>, <code>{in10}</code>, <code>{from}</code> and <code>{to}</code> become the numbers of the story. Keep the texts in the pictures about as long as they are now.</p>
           <div id="fields"></div>
         </section>
       </div>

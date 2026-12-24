@@ -18,7 +18,7 @@ A **dashboard** extension.
 
 | Tab | What you set |
 |---|---|
-| Story | Name of the main character, languages and the one it opens in, chapters, size of the window |
+| Story | Name of the main character, languages and the one it opens in, chapters, the sheet with the numbers of the story, size of the window |
 | Words | Every text of every chapter, in each language |
 | Button | Its text, only the icon, pulse, style, colors, font, text size |
 | Presets | A style code that holds the whole story and the look |
@@ -28,7 +28,8 @@ A **dashboard** extension.
 - **The story is not in this folder.** `sample.js` is a made-up one. A real story arrives as a style code and is saved in the workbook. `sample.js` also describes what a story is made of.
 - **Chapters:** the limit, opening it, the request, the levels, the checks, the approval, the ending, the reason for a dashboard, the tour, the words. The tour draws a small copy of the dashboard from a list of tiles, so another screen only needs another list.
 - **Every picture is a function of time** (`scenes.js`), so playing, pausing, going back and "no motion" use the same code. In a right-to-left language the picture is mirrored and its words are turned back.
-- **Permission:** none for full data. It reads no sheet, no filter and no data.
+- **Live numbers:** when the story opens, one chosen sheet is read once (`numbers.js`): a date and a number for every day. `{total}`, `{part}`, `{in10}`, `{from}` and `{to}` in the words become the result. If that fails or takes over 4 seconds, the numbers written in the story are used, with their own dates.
+- **Permission:** none for full data. It reads the summary data of that one sheet and nothing else.
 - **Limit of Tableau:** dashboard extensions are blank in PDF and image exports.
 
 ## Credits
@@ -37,4 +38,5 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.0**: Numbers that follow a sheet of the dashboard, with their date in the picture. The two approvers can wear a thobe and a bisht (`chiefs: 'bisht'`).
 - **1.0.0**: First version.

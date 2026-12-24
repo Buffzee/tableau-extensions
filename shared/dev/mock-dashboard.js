@@ -50,6 +50,11 @@
       },
       worksheets: spec.sheets.map((name) => ({
       name,
+      // { dashboard: { data: { 'Sheet name': { columns: [{ fieldName, dataType }], rows: [[M.dv(...), ...]] } } } }
+      getSummaryDataReaderAsync: async () => {
+        await wait(); log('data', name); const d = (spec.data || {})[name] || { columns: [], rows: [] }; const columns = d.columns.map((c, index) => ({ ...c, index }));
+        return { pageCount: d.rows.length ? 1 : 0, totalRowCount: d.rows.length, getPageAsync: async () => { await wait(); return { columns, data: d.rows }; }, releaseAsync: async () => {} };
+      },
       getFiltersAsync: async () => { await wait(); log('filters', name); return store.filter((x) => x.sheet === name).map(shape); },
       applyFilterAsync: (field, values, how, o) => { log('apply', name, field, values, how, o); return change(name, field, (x) => { const ok = x.domain.filter((d) => values.includes(d === null ? '%null%' : typeof d === 'object' ? d.text : String(d))); x.applied = ok.map((d) => d); x.exclude = !!(o && o.isExcludeMode); }); },
       applyRangeFilterAsync: (field, o) => { log('range', name, field, { min: o.min instanceof Date ? o.min.toISOString() : o.min, max: o.max instanceof Date ? o.max.toISOString() : o.max, nullOption: o.nullOption }); const t = (v, d) => (v === undefined ? d : v instanceof Date ? v.toISOString().slice(0, 10) : v); return change(name, field, (x) => { x.applied = [t(o.min, x.domain[0]), t(o.max, x.domain[1])]; }); },

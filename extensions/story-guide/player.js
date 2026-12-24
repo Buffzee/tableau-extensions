@@ -1,4 +1,4 @@
-/* Plays a story: StoryPlayer(element, { story, names, chapters, lang, langs, onLang, onClose }) → { start(chapter), show(chapter, second), close() } */
+/* Plays a story: StoryPlayer(element, { story, names, numbers, chapters, lang, langs, onLang, onClose }) → { start(chapter), show(chapter, second), close() } */
 /* global StoryScenes */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
   window.StoryPlayer = function (host, opt) {
-    const story = StoryScenes.named(opt.story, opt.names); const langs = (opt.langs || Object.keys(story.text)).filter((l) => story.text[l]); let lang = langs.includes(opt.lang) ? opt.lang : langs[0];
+    const story = StoryScenes.named(opt.story, opt.names, opt.numbers); const langs = (opt.langs || Object.keys(story.text)).filter((l) => story.text[l]); let lang = langs.includes(opt.lang) ? opt.lang : langs[0];
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const order = (opt.chapters && opt.chapters.length ? StoryScenes.ORDER.filter((id) => opt.chapters.includes(id)) : StoryScenes.ORDER);
     let S; let kit; let cur = -1; let t = 0; let playing = false; let last = 0; let raf = 0; let q = null; let st = {}; let held = false;
     const $ = (s) => host.querySelector(s); const def = () => kit.scenes[order[cur]]; const ui = () => UI[lang] || UI.en;

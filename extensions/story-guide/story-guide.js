@@ -1,8 +1,9 @@
 /* Story Guide – Tableau Dashboard Extension
  * A button on the dashboard. A click opens a window that tells a newcomer, with moving pictures, what the dashboard is about.
- * Light by design: the button reads no sheet and no data, and the story is loaded only when somebody opens it.
+ * Light by design: the story is loaded only when somebody opens it. Only then, and only if a sheet is chosen for the
+ * numbers of the story, that one sheet is read once.
  */
-/* global tableau, StorySettings, ExtFonts, ExtMenu */
+/* global tableau, StorySettings, StoryNumbers, ExtFonts, ExtMenu */
 'use strict';
 
 (function () {
@@ -33,17 +34,24 @@
   const closed = (e) => tableau.ErrorCodes && e && e.errorCode === tableau.ErrorCodes.DialogClosedByUser;
   const page = (name) => new URL(name + window.location.search, window.location.href).href;
 
+  // { numbers } or { problem }: a story with old numbers is better than no story
+  async function readNumbers () {
+    if (!cfg.liveSheet) return {};
+    try { return { numbers: await StoryNumbers.read(tableau.extensions.dashboardContent.dashboard, { sheet: cfg.liveSheet, part: cfg.livePart, value: cfg.liveValue }) }; } catch (e) { console.warn('Story Guide uses the numbers written in the story:', e.message || e); return { problem: String(e.message || e) }; }
+  }
   async function openStory () {
     if (busy) return; busy = true; const o = { ...StorySettings.SIZES[cfg.windowSize] || StorySettings.SIZES.large };
     if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
     try {
       memory.set('seen:' + StorySettings.idOf(cfg), '1'); $('open').classList.remove('pulse');
-      await tableau.extensions.ui.displayDialogAsync(page('story.html'), '', o);
+      $('open').classList.add('busy'); const live = await readNumbers(); $('open').classList.remove('busy');
+      await tableau.extensions.ui.displayDialogAsync(page('story.html'), JSON.stringify({ numbers: live.numbers }), o);
     } catch (e) { if (!closed(e)) say('The story could not open. ' + (e.message || e)); }
     busy = false; draw(); // the viewer may have changed the language
   }
   async function openFormat () {
-    try { await tableau.extensions.ui.displayDialogAsync(page('format.html'), JSON.stringify({ defaults: StorySettings.DEFAULTS }), { width: 620, height: 740 }); } catch (e) { if (!closed(e)) console.error(e); }
+    const ctx = { sheets: tableau.extensions.dashboardContent.dashboard.worksheets.map((w) => w.name), ...await readNumbers() };
+    try { await tableau.extensions.ui.displayDialogAsync(page('format.html'), JSON.stringify({ ctx, defaults: StorySettings.DEFAULTS }), { width: 620, height: 740 }); } catch (e) { if (!closed(e)) console.error(e); }
     draw();
   }
   init();
