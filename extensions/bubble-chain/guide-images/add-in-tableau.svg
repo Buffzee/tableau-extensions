@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14" fill="#33322f">
+  <title>Drawing of the Marks card: choose the mark type, add the extension, drop the fields</title>
+  <rect width="1000" height="430" rx="12" fill="#f4f4f1"/>
+  <g>
+    <text x="40" y="44" font-weight="700" font-size="16">Mark type list</text>
+    <rect x="40" y="60" width="270" height="330" rx="8" fill="#fff" stroke="#d6d5cf"/>
+    <rect x="56" y="76" width="238" height="32" rx="5" fill="#fff" stroke="#b9b8b1"/><text x="70" y="97">Automatic</text><path d="M272 88l6 7 6-7z" fill="#52514e"/>
+    <g fill="#898781"><text x="70" y="138">Bar</text><text x="70" y="164">Line</text><text x="70" y="190">Area</text><text x="70" y="216">…</text></g>
+    <path d="M56 234h238" stroke="#e6e5df"/>
+    <text x="70" y="262" font-weight="700" font-size="12" fill="#898781">VIZ EXTENSIONS</text>
+    <rect x="56" y="276" width="238" height="34" rx="5" fill="#e4eefb"/><text x="70" y="298" font-weight="600" fill="#1d5fae">+ Add Extension</text>
+  </g>
+  <path d="M322 292h40m-9-7l9 7-9 7" stroke="#e8503a" stroke-width="2.5" fill="none"/>
+  <g>
+    <text x="376" y="44" font-weight="700" font-size="16">Add an extension</text>
+    <rect x="376" y="60" width="254" height="330" rx="8" fill="#fff" stroke="#d6d5cf"/>
+    <g fill="#ecebe6"><rect x="394" y="80" width="100" height="74" rx="6"/><rect x="510" y="80" width="100" height="74" rx="6"/><rect x="394" y="168" width="100" height="74" rx="6"/><rect x="510" y="168" width="100" height="74" rx="6"/></g>
+    <rect x="394" y="274" width="216" height="38" rx="5" fill="#2a78d6"/><text x="502" y="298" text-anchor="middle" font-weight="600" fill="#fff">Access Local Viz Extensions</text>
+    <text x="502" y="342" text-anchor="middle" fill="#6b6a65">then pick BubbleChain.trex</text><text x="502" y="363" text-anchor="middle" fill="#6b6a65">and press Allow / OK</text>
+  </g>
+  <path d="M642 292h40m-9-7l9 7-9 7" stroke="#e8503a" stroke-width="2.5" fill="none"/>
+  <g>
+    <text x="696" y="44" font-weight="700" font-size="16">Marks card</text>
+    <rect x="696" y="60" width="264" height="330" rx="8" fill="#fff" stroke="#d6d5cf"/>
+    <rect x="712" y="76" width="232" height="32" rx="5" fill="#fff" stroke="#b9b8b1"/><text x="726" y="97">Bubble Chain</text><path d="M922 88l6 7 6-7z" fill="#52514e"/>
+    <text x="712" y="130" font-size="12" fill="#6b6a65">Steps</text>
+    <rect x="712" y="137" width="232" height="26" rx="13" fill="#3f9c6d"/><text x="728" y="155" fill="#fff">SUM(Visitors), …</text>
+    <text x="712" y="190" font-size="12" fill="#6b6a65">Facts (optional)</text>
+    <rect x="712" y="197" width="232" height="26" rx="13" fill="#3f9c6d"/><text x="728" y="215" fill="#fff">AGG(Coupon)</text>
+  </g>
+  <g fill="#e8503a" stroke="#fff" stroke-width="2"><circle cx="294" cy="84" r="12"/><circle cx="294" cy="293" r="12"/><circle cx="610" cy="276" r="12"/><circle cx="944" cy="150" r="12"/><circle cx="944" cy="210" r="12"/></g>
+  <g fill="#fff" font-weight="700" font-size="13" text-anchor="middle"><text x="294" y="89">1</text><text x="294" y="298">2</text><text x="610" y="281">3</text><text x="944" y="155">4</text><text x="944" y="215">5</text></g>
+</svg>
