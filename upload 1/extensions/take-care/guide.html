@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Take Care</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Take Care</h1>
+    <p class="lead">Many requests wait for an answer, and a count shows every one of them as "1". Take Care picks out the valuable customers among them and says how many days each one has left. A click opens the list. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="A red card says that four valuable customers are waiting. Under it, the list that it opens, in two groups." />
+    <nav class="toc"><a href="#read">1. Read the card</a><a href="#data">2. The sheet</a><a href="#add">3. The dashboard</a><a href="#rule">4. The rule</a><a href="#code">Style code</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="read">1. Read the card</h2>
+    <p>Say that 12 buyers asked a shop for credit and wait for an answer. One of them spends $32,000 a month and has less than a day left. Another one never bought anything. In the count of 12 they look the same. The card says: 4 of the 12 are valuable, and 1 of those has less than a day.</p>
+    <ul>
+      <li><b>Each dot is a waiting customer.</b> Filled: enough on one strong sign. Ring: no strong sign, but several others. Small: not on the list.</li>
+      <li><b>Click the card</b> to see who they are. In each group, the one that ends first is on top.</li>
+      <li><b>Click a customer</b> for one sentence with all the facts, ready to copy into a message.</li>
+    </ul>
+    <img class="w760" src="guide-images/list.png" width="760" alt="One customer is open: a sentence with the facts, and the button Copy the sentence." />
+    <p>The first time, the window explains itself in three short pages. Later they are behind <b>How do we choose?</b></p>
+    <img class="w760" src="guide-images/steps.png" width="760" alt="Three pages: one customer and the days left, the rule with two customers side by side, and what the list does not know." />
+
+    <h2 id="data">2. One sheet</h2>
+    <p>First, <a href="../../manifests/TakeCare.trex" download>download TakeCare.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <p>Make a new sheet named <code>Take Care Data</code>, with <b>one row for every request that waits for an answer</b> and nothing else. Put on <b>Detail</b>:</p>
+    <div class="tbl"><table>
+      <tr><th>What</th><th>In the sample</th><th>Needed?</th></tr>
+      <tr><td>The customer</td><td><code>Buyer</code></td><td>Yes</td></tr>
+      <tr><td>When the request ends without an answer, as an <b>exact date</b></td><td><code>Answer By</code></td><td>Yes</td></tr>
+      <tr><td>The signs, one number each</td><td><code>Usual Spend</code>, <code>Orders A Month</code>, <code>Years With Us</code>, <code>Paid On Time</code></td><td>At least one</td></tr>
+      <tr><td>The amount asked for</td><td><code>Credit Asked</code></td><td>No</td></tr>
+      <tr><td>One more number for the details</td><td><code>Spend Last Month</code></td><td>No</td></tr>
+      <tr><td>True when something needs a second look</td><td><code>Sudden Spend</code></td><td>No</td></tr>
+      <tr><td>When the data was refreshed, as an <b>exact date</b></td><td><code>Refreshed</code></td><td>No</td></tr>
+    </table></div>
+    <p><b>Exact date:</b> right-click the date on Detail and choose <b>Exact Date</b>. If a customer can have two requests, put the number of the request on Detail too.</p>
+    <p>The signs often need a query of their own. A small data source just for this sheet keeps the rest of the dashboard fast. Refresh it together with the others, so that the counts agree.</p>
+
+    <h2 id="add">3. The dashboard</h2>
+    <ol class="n">
+      <li>Put the sheet <code>Take Care Data</code> on the dashboard, floating, as small as it gets (20 × 20), without a title. Do not hide it: Tableau does not calculate a hidden sheet.</li>
+      <li>Drag <b>Extension</b> to the place of the card → <b>Access Local Extensions</b> → <code>TakeCare.trex</code>. A width of 450 and a height of 150 work well; the text follows the size.</li>
+      <li>You see a message that a field is missing. That is right: right-click the card → <b>Format Extension</b> → <b>Data</b> → <b>Paste style code</b>, and paste <a href="#code">your own code</a>.</li>
+    </ol>
+
+    <h2 id="rule">4. The rule</h2>
+    <p>Under <b>Format Extension → Rule</b> you set from which number each sign is on. Tick <b>Enough on its own</b> for a strong sign. The others count together: choose how many of them are needed. The card changes while you type, and the window always says in words what is set here.</p>
+    <img src="guide-images/format.png" width="560" alt="Format window, tab Rule: a number for each sign, and how many are needed." />
+    <p>Agree on the numbers with the people who decide. Leave out what must not decide, such as age, gender or nationality. And read the list as <b>"look here first"</b>, not as "say yes".</p>
+
+    <h2 id="code">Style code</h2>
+    <p>The fields, the rule and the words travel as one style code, so they stay in your workbook. Start from this one: put your own names in, copy it, and paste it in <b>Format Extension → Data → Paste style code</b>. Everything else in it is described in <a href="https://github.com/Buffzee/tableau-extensions/blob/main/extensions/take-care/sample.js">sample.js</a>.</p>
+    <div id="codes"></div>
+
+    <h2 id="good">Good to know</h2>
+    <ul>
+      <li><b>The days left follow the clock,</b> not the last refresh. A request that ended since then leaves the list, and the window says so.</li>
+      <li><b>An answer given after the refresh</b> is not known yet. The window shows the time of the data.</li>
+      <li><b>The time is the time in the data.</b> It is compared with the clock of the computer, so write it in the time zone of your readers.</li>
+      <li><b>Speed:</b> it reads one small sheet when the dashboard opens. The window opens with what is already there.</li>
+      <li><b>Nobody valuable?</b> The card turns light green and says how many requests it checked.</li>
+      <li><b>PDF and image exports</b> leave a dashboard extension blank. That is a known limit of Tableau.</li>
+    </ul>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address. It does not ask for full data access.</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/take-care/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>"The list needs a fix"</td><td>Click the card. The window says what is missing.</td></tr>
+      <tr><td>"A field is missing on the data sheet"</td><td>Put that field on Detail. If your field has another name, change it in the style code.</td></tr>
+      <tr><td>"The data sheet is not on this dashboard"</td><td>Put the sheet on the same dashboard, or type its name under Format Extension → Data.</td></tr>
+      <tr><td>"No valuable customer is waiting", but you know one</td><td>Open the card and choose <b>All waiting</b>. If the customer is there, look at the numbers in the tab Rule. If not, check the filters of the data sheet, and that it is not hidden.</td></tr>
+      <tr><td>The days left are wrong by some hours, or all of them end at 00:00</td><td>The date on Detail is not an <b>Exact Date</b>, or it is in another time zone.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+  <script src="./sample.js?v=1.0.0"></script>
+  <script src="./style-codes.js?v=1.0.0"></script>
+  <script src="../../shared/copy-text.js?v=1.0.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.0"></script>
+</body>
+</html>

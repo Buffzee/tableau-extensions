@@ -1,0 +1,80 @@
+/* The window of Take Care: three short pages the first time (one customer, the rule, what the list is for), then the list.
+ * The cases arrive with the window, so nothing is read here. Every text of the data and of the guide is shown as text, never as HTML. */
+/* global tableau, TakeCare, ExtFonts, copyText */
+'use strict';
+
+(async function () {
+  const $ = (id) => document.getElementById(id); let P = {}; try { P = JSON.parse(await tableau.extensions.initializeDialogAsync() || '{}'); } catch (e) { P = { problem: 'request|' }; }
+  const cfg = TakeCare.read(tableau); const guide = TakeCare.guideOf(cfg); const { memory, people } = TakeCare; const langs = cfg.langs === 'both' ? ['en', 'ar'] : [cfg.langs]; const LIFE = Math.max(1, Math.round(+guide.life) || 7);
+  let lang = langs.includes(memory.get('lang')) ? memory.get('lang') : langs.includes(cfg.firstLang) ? cfg.firstLang : langs[0]; let W = TakeCare.words(lang === 'ar');
+  const M = TakeCare.sort(P.cases || [], guide); const S = { step: 3, all: false, open: -1 };
+  const lit = (c) => c.on.filter(Boolean).length; const A = [...M.list].sort((a, b) => lit(b) - lit(a))[0]; const B = [...M.rest].sort((a, b) => lit(a) - lit(b) || (a.v[0] ?? 0) - (b.v[0] ?? 0))[0]; const canExplain = cfg.steps && A && B;
+  if (canExplain && memory.get('seen') !== '1') S.step = 0;
+
+  // ---------------------------------------------------------------- words and numbers
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); const ar = () => lang === 'ar'; const L = (e, a) => (ar() ? a : e); const T = (p) => W.pick(p); const E = (p) => esc(T(p));
+  const nf = (v) => (Math.abs(v) < 100 ? +v.toFixed(1) : Math.round(v)).toLocaleString('en-US'); const short = (v) => { const a = Math.abs(v); return a >= 999500 ? +(v / 1e6).toFixed(1) + 'M' : a >= 1000 ? +(v / 1000).toFixed(a < 1e4 ? 1 : 0) + 'K' : nf(v); };
+  const fill = (p, o) => TakeCare.fill(T(p), o, ar()); const money = (v) => fill(guide.unit || '{v}', { v: W.iso(nf(v)) });
+  const full = (s, v) => (s.kind === 'amount' ? money(v) : W.iso(nf(v))); const tile = (s, v) => (v === null ? '–' : fill(s.show || '{v}', { v: W.iso(s.kind === 'amount' ? short(v) : nf(v)) }));
+  const MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
+  const when = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]}${L(', ', '، ')}${W.iso(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))}`; };
+  const tone = (c) => (c.days === null ? '' : c.days < 2 ? 'hot' : c.days < 4 ? 'mid' : 'ok'); const isNew = (c) => c.v.every((v) => v === null || v === 0) && c.v.some((v) => v === null);
+  function sentence (c) {
+    const known = guide.signs.map((s, i) => ({ s, v: c.v[i] })).filter((x) => x.v !== null && (x.v > 0 || x.s.alone)); const facts = known.map(({ s, v }) => fill(s.say, { v: full(s, v) })); const text = facts.length > 1 && !ar() ? `${facts.slice(0, -1).join(', ')} and ${facts[facts.length - 1]}` : facts.join('، و');
+    return `${L('Customer', 'العميل')} ${W.iso(c.id)}${c.ask === null ? '' : ` ${T(guide.ask.name)} ${money(c.ask)}`}. ${isNew(c) || !text ? L('A new customer, with no history yet.', 'عميل جديد، وليس له تاريخ بعد.') : L(`This customer ${text}.`, `${text}.`)}${c.end === null ? '' : ` ${W.left(c)}${L(` (ends ${when(c.end)}).`, ` (ينتهي ${when(c.end)}).`)}`}`;
+  }
+
+  // ---------------------------------------------------------------- pieces
+  const track = (c) => { if (c.part === null) return ''; const gone = LIFE - Math.min(LIFE, Math.ceil(c.part)); return `<span class="track" aria-hidden="true">${Array.from({ length: LIFE }, (_, i) => `<i class="${i < gone ? 'gone' : ''}"></i>`).join('')}</span>`; };
+  const tiles = (c) => `<span class="tiles" style="--n:${guide.signs.length}">${guide.signs.map((s, i) => `<span class="tile${c.on[i] ? ' on' : ''}"><small>${E(s.name)}</small><b>${esc(tile(s, c.v[i]))}</b></span>`).join('')}</span>`;
+  const ask = (c) => (c.ask === null ? '' : `${E(guide.ask.name)} ${esc(W.iso(short(c.ask)))}`);
+  const rule = () => { const one = guide.signs.filter((s) => s.alone); const rest = guide.signs.filter((s) => !s.alone); const li = (s) => `<li>${esc(fill(s.full || s.name, { v: full(s, s.from) }))}</li>`; const need = Math.min(+guide.need || 1, rest.length);
+    return `${one.length ? `<div><h3>${L('Enough on its own', 'تكفي وحدها')}</h3><ul>${one.map(li).join('')}</ul></div>` : ''}${rest.length ? `<div><h3>${one.length ? L(`Or at least ${need} of these ${rest.length}`, `أو ${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`) : L(`At least ${need} of these ${rest.length}`, `${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`)}</h3><ul>${rest.map(li).join('')}</ul></div>` : ''}`; };
+  const nav = (n, next) => `<div class="nav">${n ? `<button type="button" class="btn" data-step="${n - 1}">${L('Back', 'السابق')}</button>` : ''}<span class="pips" role="img" aria-label="${n + 1} / 3">${[0, 1, 2].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="btn main" data-step="${n + 1}">${next}</button></div>`;
+  const mini = (c) => `<div class="mini${c.group >= 0 ? ' yes' : ''}"><div class="mh"><b>${c.group >= 0 ? L('On the list', 'في القائمة') : L('Not on the list', 'ليس في القائمة')}</b><span>${ask(c)}</span></div>${tiles(c)}</div>`;
+
+  // ---------------------------------------------------------------- the three pages
+  const STEPS = [
+    () => `<h2>${L('Start with one customer', 'لنبدأ بعميل واحد')}</h2><p>${L(`This customer is waiting for an answer from ${E(guide.decider)}.`, `هذا العميل ينتظر الرد من ${E(guide.decider)}.`)}</p><div class="mini yes"><div class="mh"><bdi>${esc(A.id)}</bdi><b>${ask(A)}</b></div>${tiles(A)}</div>
+      ${A.part === null ? '' : `<div class="long ${tone(A)}">${track(A)}<p><b>${esc(W.left(A))}.</b> ${L(`A request lives for ${W.days(LIFE)}. After that it ends by itself, and the customer never got an answer.`, `عمر الطلب ${W.days(LIFE)}. بعدها ينتهي وحده، دون أن يأخذ العميل أي رد.`)}</p></div>`}${nav(0, L('Why this customer?', 'لماذا هذا العميل؟'))}`,
+    () => `<h2>${L('Two requests, two very different customers', 'طلبان، وعميلان مختلفان جدًا')}</h2><p>${L(`In the count of ${M.live.length}, each of them is just “1”. Green shows which signs are on.`, `في العدد ${W.iso(M.live.length)}، كل منهما مجرد «1». الأخضر يبيّن العلامات المتحققة.`)}</p>${mini(A)}${mini(B)}<div class="two">${rule()}</div>${guide.how ? `<p class="s">${E(guide.how)}</p>` : ''}${nav(1, L('What is it for?', 'وما فائدتها؟'))}`,
+    () => `<h2>${L('“Look here first”, not “say yes”', '«انظر هنا أولًا»، وليس «وافق»')}</h2><div class="two"><div class="y"><h3>${L('What the list gives you', 'ما تعطيه لك القائمة')}</h3><ul><li>${L('Whom to look at first, by the days left.', 'مَن تنظر إليه أولًا، حسب الأيام الباقية.')}</li><li>${L('One sentence about each customer, ready to send.', 'جملة عن كل عميل، جاهزة للإرسال.')}</li></ul></div>
+      <div class="no"><h3>${L('What it does not know', 'ما لا تعرفه')}</h3><ul>${(guide.limits || []).map((x) => `<li>${E(x)}</li>`).join('')}<li>${L('Answers given after the last refresh of the data.', 'الردود التي صدرت بعد آخر تحديث للبيانات.')}</li></ul></div></div>${nav(2, L('Show the list', 'اعرض القائمة'))}`
+  ];
+
+  // ---------------------------------------------------------------- the list
+  const row = (c) => { const i = M.live.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}"><b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
+  function list () {
+    const n = people(M.list); const more = M.list.length > n ? L(`, with ${W.asks(M.list.length)}`, `، ولهم ${W.asks(M.list.length)}`) : ''; const parts = [0, 1].map((g) => M.list.filter((c) => c.group === g)); const soon = M.rest.filter((c) => c.days !== null && c.days < 1).length; const seg = (v, t, k) => `<button type="button" data-all="${v}" aria-pressed="${S.all === !!v}">${t} ${W.iso(k)}</button>`;
+    const notes = [!S.all && M.rest.length ? L(`${M.rest.length} more ${M.rest.length === 1 ? 'request is' : 'requests are'} waiting outside this list${soon ? `, and ${soon} of them ${soon === 1 ? 'has' : 'have'} less than a day left` : ''}.`, `خارج هذه القائمة ينتظر أيضًا ${W.asks(M.rest.length)}${soon ? `، منها ${W.iso(soon)} باقٍ لها أقل من يوم` : ''}.`) : '', M.gone ? L(`${W.asks(M.gone)} ended since the data was refreshed.`, `انتهى ${W.asks(M.gone)} منذ آخر تحديث للبيانات.`) : '', P.asof ? L(`Data of ${when(P.asof)}. A request answered after that stays here until the next refresh.`, `بيانات ${when(P.asof)}. الطلب الذي تم الرد عليه بعدها يبقى هنا حتى التحديث القادم.`) : ''].filter(Boolean);
+    return `<h2>${n ? L(`${W.who(n)} waiting${more}. Start at the top.`, `${W.who(n)} في الانتظار${more}. ابدأ من الأعلى.`) : L('No valuable customer is waiting', 'لا أحد من كبار العملاء في الانتظار')}</h2>
+      <div class="bar"><div class="seg" role="group">${seg(0, L('Valuable', 'كبار العملاء'), M.list.length)}${seg(1, L('All waiting', 'كل المنتظرين'), M.live.length)}</div>${cfg.copy && M.live.length ? `<button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button>` : ''}</div>
+      ${S.all ? M.live.map(row).join('') : parts.map((l, g) => (l.length ? `<h3 class="gh">${E((guide.groups || [])[g])} <span>${l.length}</span></h3>${l.map(row).join('')}` : '')).join('')}${notes.map((t) => `<p class="s">${esc(t)}</p>`).join('')}${(P.missing || []).length ? `<p class="warn">${L('Not on the data sheet: ', 'غير موجود في شيت البيانات: ')}<bdi>${esc(P.missing.join(', '))}</bdi></p>` : ''}`;
+  }
+  function table () { const clean = (s) => String(s).replace(/[\u2066\u2069]/g, '').replace(/[\t\n]+/g, ' ').replace(/^[=+@-]/, "'$&"); const rows = (S.all ? M.live : M.list).map((c) => [c.id, c.ask ?? '', c.end === null ? '' : when(c.end), ...c.v.map((v) => v ?? '')]); return [[guide.id, (guide.ask || {}).field || '', guide.ends, ...guide.signs.map((s) => T(s.name))], ...rows].map((r) => r.map((x) => (typeof x === 'number' ? x : clean(x))).join('\t')).join('\n'); }
+
+  // ---------------------------------------------------------------- something is missing: say what, and who can fix it
+  function problem () {
+    const [what, n] = String(P.problem).split('|'); const q = `<b dir="auto">${esc(n)}</b>`; const TEXT = {
+      sheet: ['The data sheet is not on this dashboard', 'شيت البيانات غير موجود في هذا الداشبورد', `Put the sheet ${q} on the dashboard, or choose another one in Format Extension.`, `ضع الشيت ${q} في الداشبورد، أو اختر غيره من Format Extension.`],
+      column: ['A field is missing on the data sheet', 'حقل ناقص في شيت البيانات', `Put ${q} on the data sheet, on Detail. If your fields have other names, paste your own style code in Format Extension.`, `ضع ${q} في شيت البيانات على Detail. إذا كانت أسماء الحقول عندك مختلفة، الصق الـ style code الخاص بك في Format Extension.`],
+      many: ['The data sheet has too many rows', 'شيت البيانات فيه صفوف كثيرة جدًا', `Keep only the requests that are waiting on the sheet ${q}.`, `اترك في الشيت ${q} الطلبات المنتظرة فقط.`] };
+    const t = TEXT[what] || ['Something went wrong', 'حدث خطأ', esc(P.problem), esc(P.problem)]; return `<div class="step"><h2>${L(t[0], t[1])}</h2><p>${L(t[2], t[3])}</p></div>`;
+  }
+
+  function draw () {
+    W = TakeCare.words(ar()); document.documentElement.lang = lang; document.documentElement.dir = ar() ? 'rtl' : 'ltr'; $('title').textContent = cfg.title; $('close').textContent = L('Close', 'إغلاق'); $('lang').textContent = ar() ? 'English' : 'العربية'; $('lang').hidden = langs.length < 2; $('lang').lang = ar() ? 'en' : 'ar';
+    $('how').textContent = L('How do we choose?', 'كيف نختار؟'); $('how').hidden = !canExplain || S.step < 3 || !!P.problem; if (S.step > 2 && canExplain && !P.problem) memory.set('seen', '1');
+    $('main').innerHTML = P.problem ? problem() : S.step < 3 ? `<div class="step">${STEPS[S.step]()}</div>` : list();
+  }
+  const focus = (q) => { const e = $('main').querySelector(q); if (e) e.focus({ preventScroll: true }); };
+  $('main').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.copy) { const ok = await copyText(d.copy === 'all' ? table() : $('say').textContent.replace(/[\u2066\u2069]/g, '')); if (!ok && d.copy === 'one') getSelection().selectAllChildren($('say')); b.textContent = ok ? L('Copied', 'تم النسخ') : d.copy === 'one' ? L('Selected: press Ctrl + C', 'تم التحديد: اضغط Ctrl + C') : L('Copying is not allowed here', 'النسخ غير مسموح هنا'); return; }
+    if (d.step) { S.step = +d.step; draw(); $('main').scrollTop = 0; focus('.btn.main, .hd'); } else if (d.all) { S.all = d.all === '1'; S.open = -1; draw(); focus(`[data-all="${d.all}"]`); } else if (d.row) { S.open = S.open === +d.row ? -1 : +d.row; draw(); focus(`[data-row="${d.row}"]`); }
+  });
+  $('how').addEventListener('click', () => { S.step = 0; draw(); $('main').scrollTop = 0; focus('.btn.main'); });
+  $('lang').addEventListener('click', () => { lang = ar() ? 'en' : 'ar'; memory.set('lang', lang); draw(); });
+  const shut = () => tableau.extensions.ui.closeDialog(''); $('close').addEventListener('click', shut); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
+  document.documentElement.style.setProperty('--accent', cfg.accent); ExtFonts.use(cfg.fontFamily, () => {}); draw();
+})();

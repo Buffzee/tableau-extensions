@@ -1,0 +1,16 @@
+{
+  "name": "Take Care",
+  "manifestName": "TakeCare",
+  "type": "dashboard",
+  "version": "1.0.0",
+  "description": "Picks the valuable customers out of the requests that are waiting for an answer. A card shows how many, and a click opens the list with the days left.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "fullData": false,
+  "minApiVersion": "1.9",
+  "previewPages": ["index.html", "window.html", "format.html"],
+  "summary": "Which waiting customers should not be kept waiting? A card picks out the valuable ones by a rule you can change, and a click opens the list, sorted by the days left. In English and Arabic.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "A red card says that four valuable customers are waiting, and the list behind it shows who they are"
+}
