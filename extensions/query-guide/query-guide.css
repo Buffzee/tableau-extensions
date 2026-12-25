@@ -10,3 +10,4 @@ button[hidden], span[hidden], p[hidden] { display: none; }
 #open i { flex: none; width: calc(var(--h) * .72); height: calc(var(--h) * .72); border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
 #open i svg { width: 62%; height: 62%; }
 #msg { margin: 0; font-size: 12px; color: #b42318; }
+#open.busy { cursor: progress; } #open.busy i { animation: qg-wait 1s ease-in-out infinite alternate; } @keyframes qg-wait { to { opacity: .35; } } @media (prefers-reduced-motion: reduce) { #open.busy i { animation: none; opacity: .5; } }

@@ -1,8 +1,8 @@
 /* Query Guide – Tableau Dashboard Extension
  * A small button for reviewers. A click opens a window that shows how every number on the dashboard is calculated.
- * Light by design: the button reads no data, and the guide is loaded only when somebody opens it.
+ * Light by design: the button reads no data. The guide is loaded, and the numbers of its pictures are read (live.js), only when somebody opens it.
  */
-/* global tableau, GuideSettings, ExtFonts, ExtMenu */
+/* global tableau, GuideSettings, GuideLive, ExtFonts, ExtMenu */
 'use strict';
 
 (function () {
@@ -33,9 +33,9 @@
   const page = (name) => new URL(name + window.location.search, window.location.href).href;
 
   async function openGuide () {
-    if (busy) return; busy = true; const o = { ...GuideSettings.SIZES[cfg.windowSize] || GuideSettings.SIZES.large };
+    if (busy) return; busy = true; $('open').classList.add('busy'); let live = {}; try { live = await GuideLive.read(tableau.extensions.dashboardContent.dashboard, cfg.guide); } catch (e) { console.error(e); } $('open').classList.remove('busy'); const o = { ...GuideSettings.SIZES[cfg.windowSize] || GuideSettings.SIZES.large };
     if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
-    try { await tableau.extensions.ui.displayDialogAsync(page('viewer.html'), '', o); } catch (e) { if (!closed(e)) say('The guide could not open. ' + (e.message || e)); }
+    try { await tableau.extensions.ui.displayDialogAsync(page('viewer.html'), JSON.stringify({ live }), o); } catch (e) { if (!closed(e)) say('The guide could not open. ' + (e.message || e)); }
     busy = false;
   }
   async function openFormat () {

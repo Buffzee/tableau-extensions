@@ -4,9 +4,9 @@
 /* global tableau, GuideSettings, GuideSample, GuidePictures, ExtFonts */
 (async function () {
   'use strict';
-  try { await tableau.extensions.initializeDialogAsync(); } catch (e) { document.body.textContent = 'Could not open the guide: ' + (e.message || e); return; }
+  let live = {}; try { const sent = await tableau.extensions.initializeDialogAsync(); try { live = JSON.parse(sent).live || {}; } catch (e) { /* no numbers */ } } catch (e) { document.body.textContent = 'Could not open the guide: ' + (e.message || e); return; }
   const { esc, draw: picture, kind } = GuidePictures; const { memory } = GuideSettings; const $ = (id) => document.getElementById(id); const all = (q) => [...document.querySelectorAll(q)];
-  const cfg = GuideSettings.read(tableau); ExtFonts.use(cfg.fontFamily); const G = (cfg.guide.cards || []).length ? cfg.guide : GuideSample; const CARDS = G.cards; const PERIODS = G.periods || {};
+  const cfg = GuideSettings.read(tableau); ExtFonts.use(cfg.fontFamily); const G = (cfg.guide.cards || []).length ? cfg.guide : GuideSample; /* no written number stays beside a live one */ const look = ({ kind, title, sub, color }) => ({ kind, title, sub, color }); const CARDS = G.cards.map((c) => (live[c.id] ? { ...c, picture: { ...look(c.picture), ...live[c.id] } } : c)); const isLive = (c) => !!live[c.id]; const PERIODS = G.periods || {};
   const KEY = 'checked:' + (G.id || G.title); const done = new Set(memory.get(KEY) || []); let cur = -1; let v = 0; let easy = true; let day = ''; let word = ''; let period = G.period || Object.keys(PERIODS)[0];
 
   // ---- the query
@@ -42,7 +42,7 @@
   const row = (x) => (Array.isArray(x) ? `<div class="row n${x.length}">${x.map(tile).join('')}</div>` : tile(x));
   function home () {
     cur = -1; document.body.className = 'home';
-    $('page').innerHTML = `<div class="map">${G.layout.map((band) => `<div class="band" style="grid-template-columns:${band.map((l) => `minmax(0,${+l.width || 1}fr)`).join(' ')}">${band.map((l) => `<div class="col">${l.items.map(row).join('')}</div>`).join('')}</div>`).join('')}</div><p class="cap">${esc(G.caption || '')}</p>
+    $('page').innerHTML = `<div class="map">${G.layout.map((band) => `<div class="band" style="grid-template-columns:${band.map((l) => `minmax(0,${+l.width || 1}fr)`).join(' ')}">${band.map((l) => `<div class="col">${l.items.map(row).join('')}</div>`).join('')}</div>`).join('')}</div><p class="cap">${esc((CARDS.some(isLive) ? G.liveCaption : '') || G.caption || '')}</p>
       ${G.record ? `<section class="proof"><h2>${esc(G.record.title)}</h2><ul>${li(G.record.lines)}</ul>${(G.record.open || []).length ? `<ul class="todo">${li(G.record.open)}</ul>` : ''}</section>` : ''}
       ${(G.checks || []).length ? `<section><h2>Check the whole screen</h2>${G.checks.map((x, i) => `<details><summary>${esc(x.title)}</summary><div class="in"><p>${esc(x.text)}</p>${BUTTONS(`data-n="${i}" data-check`)}</div><pre>${paint(x.sql)}</pre></details>`).join('')}</section>` : ''}`;
     bar(); search(); scrollTo(0, 0);
@@ -69,7 +69,7 @@
     $('page').innerHTML = `<nav aria-label="Cards">${CARDS.map((x) => `${x.group !== g ? `<b>${esc(g = x.group)}</b>` : ''}<button type="button" data-id="${esc(x.id)}" class="${done.has(x.id) ? 'done' : ''}"${x === c ? ' aria-current="true"' : ''}>${esc(x.title)}</button>`).join('')}</nav>
       <article><div class="head"><div><h2>${esc(c.title)}</h2><p>${esc(c.what)}</p></div><button type="button" class="btn tick" data-go="tick" aria-pressed="${done.has(c.id)}"></button></div>
       ${c.proof ? `<p class="match">${esc(c.proof)}</p>` : ''}
-      <div class="split2"><div><div class="pic"><div class="c k-${kind(c)}">${picture(c)}</div></div><p class="cap">${esc(G.pictureNote || '')}</p><h3>How it is calculated</h3><ol>${li(c.how)}</ol></div>
+      <div class="split2"><div><div class="pic"><div class="c k-${kind(c)}">${picture(c)}</div></div><p class="cap">${esc((isLive(c) ? G.liveNote : '') || G.pictureNote || '')}</p><h3>How it is calculated</h3><ol>${li(c.how)}</ol></div>
       <div class="sql">${c.queries.some((q) => q.simple) ? '<div class="ways" role="group" aria-label="Kind of query"><button type="button" data-way="1">Simple query</button><button type="button" data-way="">Full query</button></div>' : ''}<div class="ctl">${many && !c.select ? `<div class="tabs" role="group" aria-label="Part of the card">${c.queries.map((q, n) => `<button type="button" data-tab="${n}">${esc(q.name)}</button>`).join('')}</div>` : ''}${c.select ? `<label>${esc(c.select)}<select id="pick">${c.queries.map((q, n) => `<option value="${n}">${esc(q.name)}</option>`).join('')}</select></label>` : ''}${c.period ? `<label>${esc(G.periodName || 'Period')}<select id="period">${Object.keys(PERIODS).map((p) => `<option${p === period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}${G.day ? `<label>${esc(G.day.label)}<input id="day" type="date" min="${esc(G.day.min || '')}" value="${day}"></label>` : ''}${BUTTONS('data-go')}<p id="old" hidden>${esc((G.day || {}).note || '')}</p></div>
       <p class="runs" id="runs"></p><pre id="base" hidden></pre><pre class="own" id="own"></pre></div></div>
       ${c.rules ? `<section><h3>${esc(c.rulesTitle || 'What each one means')}</h3><dl class="rules">${c.rules.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}${r[2] ? `<br><code>${esc(r[2])}</code>` : ''}</dd>`).join('')}</dl></section>` : ''}

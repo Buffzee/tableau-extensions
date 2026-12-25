@@ -24,11 +24,12 @@ A **dashboard** extension.
 ## How it works
 
 - **The guide is not in this folder.** `sample.js` is about a made-up shop. A real guide arrives as a style code and is saved in the workbook. `sample.js` also describes what a guide is made of.
-- **Pictures** are drawn from a few numbers (`pictures.js`): a KPI, a split bar, notes, a table, bars, a donut, lines. They are pictures, so they do not follow the data.
+- **Pictures** are drawn from a few numbers (`pictures.js`): a KPI, a split bar, notes, a table, bars, a donut, lines. The numbers can be written in the guide, or come live from the dashboard.
+- **Live numbers** (`live.js`): a card of the guide can name the sheet that has its number. When somebody opens the guide, the small summary tables of those sheets are read once, all together, for 6 seconds at most. A sheet or field that is not found, or could be read in two ways, gives a picture without a number, never a guess.
 - **Two queries for a number:** a simple one (one `SELECT`, to paste and run) and the full one, with the steps the dashboard takes. Both run by themselves, and **Copy query** copies exactly what is shown. A date field can replace `CURRENT_DATE`, and `{PERIOD}` follows a list of periods.
 - **Every text of a guide is shown as text**, never as HTML.
 - **Ticks:** "Mark as checked" is kept in that reviewer's browser only.
-- **Permission:** none for full data. It reads no data at all and runs no query.
+- **Permission:** none for full data. It reads only the summary data of the sheets a guide names, on a click, and runs no query.
 - **Who sees it:** everybody who can open the dashboard can open the guide, with its table and field names.
 - **Limit of Tableau:** dashboard extensions are blank in PDF and image exports.
 
@@ -38,6 +39,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.2.0**: Live numbers in the pictures, read from the sheets of the dashboard when the guide opens. A picture without numbers shows its shape only.
 - **1.1.2**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.1.1**: Copying works where the browser refuses its clipboard or does not answer. The query stays selected, and **Save as file** gives it as a `.sql` file.
 - **1.1.0**: A simple query next to the full one. The full query is always shown whole.
