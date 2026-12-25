@@ -108,9 +108,9 @@
       if (el.type === 'checkbox') el.checked = !!cfg[el.name]; else el.value = cfg[el.name];
     }
   }
-  let rawShown = false; // the ⬇ fields of the cards are on show
+  let rawShown = ''; // the ⬇ and Why? fields of the cards that are on show
   function refresh () {
-    if (rawShown !== !!cfg.rawBtn) { rawShown = !!cfg.rawBtn; drawCards(); }
+    if (rawShown !== `${!!cfg.rawBtn}${!!cfg.whyBtn}`) { rawShown = `${!!cfg.rawBtn}${!!cfg.whyBtn}`; drawCards(); }
     $('bgColorField').hidden = cfg.background !== 'custom';
     $('infoColorField').hidden = cfg.infoTint === 'card';
     const now = CardStyle.current(cfg);
@@ -189,6 +189,7 @@
         <div class="row"><label class="fx-field wide">Line under the number <small>(optional: {Orders} takes a measure, {[Sales] / [Orders]} works one out)</small><input type="text" data-f="sub" dir="auto" value="${esc(c.sub)}" placeholder="e.g. {[Sales] / [Orders]} per order"></label></div>
         <div class="row"><label class="fx-field wide">Info text <small>(optional: shows ⓘ next to the name, this text on hover)</small><textarea data-f="info" rows="2" dir="auto" placeholder="What the number means, in a sentence or two">${esc(c.info)}</textarea></label></div>
         ${cfg.rawBtn ? `<div class="row"><label class="fx-field">Download set <small>(⬇, as in the filter calculation)</small><input type="text" data-f="rawSet" dir="auto" maxlength="60" value="${esc(c.rawSet)}" placeholder="${esc(name)}"></label><label class="fx-check"><input type="checkbox" data-f="rawOff" ${c.rawOff ? 'checked' : ''}> No ⬇ on this card</label></div>` : ''}
+        ${cfg.whyBtn ? `<div class="row"><label class="fx-field">Name for Why? <small>(as in the Why? extension)</small><input type="text" data-f="whyCard" dir="auto" maxlength="60" value="${esc(c.whyCard)}" placeholder="${esc(name)}"></label><label class="fx-check"><input type="checkbox" data-f="whyOff" ${c.whyOff ? 'checked' : ''}> No Why? on this card</label></div>` : ''}
         ${isCalc ? `<div class="row"><label class="fx-field wide">Formula<input type="text" class="formula" data-f="formula" value="${esc(c.formula)}" placeholder="[Loan Amount] / [Loans]"></label></div>
           <div class="fstat ${st.ok ? 'ok' : 'err'}">${esc(st.text)}</div>${chips}` : (/^(CNTD|COUNTD)\(/i.test(card.m.key) ? '<p class="fx-hint warn">Distinct counts can\'t be added across days (the same customer counts every day). Use "Latest value", or an MTD calculation in Tableau.</p>' : '')}
         <div class="row">

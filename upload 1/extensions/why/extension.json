@@ -1,0 +1,16 @@
+{
+  "name": "Why?",
+  "manifestName": "Why",
+  "type": "dashboard",
+  "version": "1.0.0",
+  "description": "Explains why a number changed. A click on Why? opens a window that shows, step by step, which groups made the number go up or down.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "fullData": false,
+  "minApiVersion": "1.9",
+  "previewPages": ["index.html", "window.html", "format.html"],
+  "summary": "A number went up or down: press Why? and see in four short steps which groups made the change, with the data of today and the filters of the dashboard. In English and Arabic.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "A window that explains why orders went down: one group made most of the drop"
+}

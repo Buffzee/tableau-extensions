@@ -1,0 +1,174 @@
+/* The window of Why?: four short steps that explain a change with its own numbers, then a page to look further.
+ * The whole answer arrives with the window, so nothing is read here. Every text of the data and of the guide is shown as text, never as HTML. */
+/* global tableau, WhySettings, WhyNumbers, ExtFonts, copyText */
+'use strict';
+
+(async function () {
+  const $ = (id) => document.getElementById(id); let P = {}; try { P = JSON.parse(await tableau.extensions.initializeDialogAsync() || '{}'); } catch (e) { P = { problem: 'request|' }; }
+  const cfg = WhySettings.read(tableau); const guide = WhySettings.guideOf(cfg); const { same, memory } = WhySettings;
+  const langs = cfg.langs === 'both' ? ['en', 'ar'] : [cfg.langs]; let lang = langs.includes(memory.get('lang')) ? memory.get('lang') : langs.includes(cfg.firstLang) ? cfg.firstLang : langs[0];
+  const N = P.problem ? null : WhyNumbers(P, guide); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { c: null, step: 0, path: [], split: 0, even: false, extra: new Set() }; let run = 0;
+
+  // ---------------------------------------------------------------- words and numbers
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ar = () => lang === 'ar'; const L = (e, a) => (ar() ? a : e); const T = (p) => (Array.isArray(p) ? p[ar() ? 1 : 0] || p[0] : p || ''); const E = (p) => esc(T(p));
+  const iso = (s) => (ar() ? '\u2066' + s + '\u2069' : s); const eq = (s) => `<span class="eq">${s}</span>`; let fine = false; // fine = small numbers get one decimal
+  const nf = (v) => (fine && Math.abs(v - Math.round(v)) > 0.001 ? +v.toFixed(1) : Math.round(v)).toLocaleString('en-US'); const pct = (v, d = 1) => iso(v.toFixed(d) + '%');
+  const sg = (v) => iso((v <= -0.05 ? '−' : v >= 0.05 ? '+' : '') + nf(Math.abs(v))); const sp = (v) => iso((v < 0 ? '−' : '+') + Math.abs(v).toFixed(1) + '%');
+  const change = (t) => (t.a ? sp(t.d / t.a * 100) : L('new', 'جديد'));
+  const tone = (d, c = S.c) => (Math.abs(d) < 1e-9 || c.better === 'none' ? '' : (d > 0) === (c.better !== 'down') ? 'up' : 'dn');
+  const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
+  const ymd = (s) => s.split('-').map(Number); const mon = (m) => (ar() ? MONTHS.ar[m - 1] : MONTHS.en[m - 1]);
+  function short (k) {
+    const { from, to } = P.periods[k]; const [y, m, d] = ymd(from); const [y2, m2, d2] = ymd(to); const M = (x) => (ar() ? mon(x) : mon(x).slice(0, 3)); const yr = ymd(P.periods[0].from)[0] !== ymd(P.periods[1].to)[0] && !(y === y2 && P.periods.every((p) => ymd(p.from)[0] === ymd(p.to)[0] && ymd(p.from)[1] !== ymd(P.periods[1 - k].from)[1])) ? ` ${y2}` : '';
+    if (from === to) return `${d} ${M(m)}${yr}`; return m === m2 && y === y2 ? `${iso(`${d}–${d2}`)} ${M(m)}${yr}` : `${d} ${M(m)}${y !== y2 ? ' ' + y : ''} ${L('to', 'إلى')} ${d2} ${M(m2)}${yr}`;
+  }
+  // "December" when each period is (part of) its own month, otherwise its dates
+  function name (k) {
+    const [p, q] = P.periods.map(({ from, to }) => { const [y, m] = ymd(from); const [y2, m2] = ymd(to); return y === y2 && m === m2 ? { y, m } : null; }); if (!p || !q || (p.y === q.y && p.m === q.m) || P.periods[k].from === P.periods[k].to) return short(k);
+    const x = k ? q : p; return mon(x.m) + (p.m === q.m ? ` ${x.y}` : '');
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1); const per = () => (P.daily ? L(' a day', ' يوميًا') : ''); const title = (c) => c.title || c.name;
+  const by = (i) => T(N.defs[i].by || N.defs[i].name || N.defs[i].field); const splitName = (i) => T(N.defs[i].name || N.defs[i].field);
+  const group = (i, v) => { const g = N.defs[i].groups || {}; const raw = N.splits[i].vals[v]; const k = Object.keys(g).find((x) => same(x, raw)); return (k && g[k]) || {}; };
+  const gname = (i, v) => T(group(i, v).name) || N.splits[i].vals[v] || L('Unknown', 'غير معروف'); const label = (path) => path.map(([i, v]) => gname(i, v)).join(L(', ', '، '));
+  const many = (l, n) => (l.length > n + 1 ? { top: l.slice(0, n), rest: l.slice(n) } : { top: l, rest: [] }); const others = (n) => L(`${n} other groups`, `${n} مجموعات أخرى`);
+  const add = (l) => l.reduce((s, r) => ({ a: s.a + r.a, b: s.b + r.b, d: s.d + r.d, even: s.even + r.even }), { a: 0, b: 0, d: 0, even: 0 });
+
+  const daysAr = (n) => (n > 2 && n < 11 ? `${n} أيام` : n === 1 ? 'يومًا واحدًا' : n === 2 ? 'يومين' : `${n} يومًا`); const casesAr = (n) => (n > 2 && n < 11 ? `${nf(n)} حالات` : n === 1 ? 'حالة واحدة' : n === 2 ? 'حالتان' : `${nf(n)} حالة`);
+  // who made the change, in words; more than 100% (others moved the other way) reads better as "the whole drop"
+  function made (who, share, down) {
+    const s = Math.round(share); const w = down ? L('drop', 'الانخفاض') : L('rise', 'الزيادة'); return s > 100 ? L(`The whole ${w} came from ${who}`, down ? `الانخفاض كله جاء من «${who}»` : `الزيادة كلها جاءت من «${who}»`) : L(`${who} made ${s}% of the ${w}`, `«${who}» وراء ${iso(s + '%')} من ${w}`);
+  }
+
+  // ---------------------------------------------------------------- frame
+  function frame () {
+    document.documentElement.lang = lang; document.documentElement.dir = ar() ? 'rtl' : 'ltr'; $('close').textContent = L('Close', 'إغلاق'); $('lang').textContent = ar() ? 'English' : 'العربية'; $('lang').hidden = langs.length < 2; $('lang').lang = ar() ? 'en' : 'ar';
+    $('all').hidden = !S.c || !N || N.cards.length < 2; $('all').textContent = L('Other numbers', 'أرقام أخرى'); $('title').textContent = S.c ? L(`Why did ${T(title(S.c))} change?`, `لماذا تغيّر «${T(title(S.c))}»؟`) : L('Why did it change?', 'لماذا تغيّر الرقم؟');
+  }
+  function draw (fly) { frame(); if (P.problem) return problem(); if (!S.c) return choose(); if (S.c.rate) return rate(); fine = N.total(S.c).a < 100; if (S.step < 4) return steps(); return explore(fly); }
+  const top = () => { $('main').scrollTop = 0; };
+  const pips = (n, at) => `<span class="pips" role="img" aria-label="${at + 1} / ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i === at ? 'on' : ''}"></i>`).join('')}</span>`;
+  const nav = (n, at, last) => `<div class="nav"><button type="button" class="btn" data-step="${at - 1}" ${at ? '' : 'style="visibility:hidden"'}>${L('Back', 'السابق')}</button>${pips(n, at)}<button type="button" class="btn main" data-step="${at + 1}">${at === n - 1 ? last : L('Next', 'التالي')}</button></div>`;
+  const bar = (cls, w, i) => `<i class="pill ${cls}" style="width:${Math.max(0, w)}%;animation-delay:${i * 0.2}s"></i>`;
+
+  // ---------------------------------------------------------------- something is missing: say what, and who can fix it
+  function problem () {
+    const [what, n] = String(P.problem).split('|'); const q = `<b dir="auto">${esc(n)}</b>`;
+    const TEXT = {
+      empty: ['There is nothing to explain for these filters', 'لا يوجد ما نشرحه مع هذه الفلاتر', 'The two periods have no rows with the filters of the dashboard. Change the filters and press Why? again.', 'لا توجد صفوف في الفترتين مع فلاتر الداشبورد الحالية. غيّر الفلاتر واضغط Why? مرة أخرى.'],
+      late: ['The data needs more time', 'البيانات تحتاج وقتًا أطول', 'Tableau is still busy with the last change. Close this window and press Why? again.', 'ما زال Tableau يعمل على آخر تغيير. أغلق هذه النافذة واضغط Why? مرة أخرى.'],
+      short: ['There is no earlier month to compare with', 'لا يوجد شهر سابق نقارن به', 'The data has less than a week of last month, so a comparison would say nothing.', 'في البيانات أقل من أسبوع من الشهر الماضي، فالمقارنة لن تعني شيئًا.'],
+      many: ['The data sheet has too many rows', 'شيت البيانات فيه صفوف كثيرة جدًا', `Take the fields with many values off the sheet ${q}: a few hundred rows are enough.`, `أزل الحقول ذات القيم الكثيرة من الشيت ${q}: بضع مئات من الصفوف تكفي.`],
+      sheet: ['The data sheet is not on this dashboard', 'شيت البيانات غير موجود في هذا الداشبورد', `Put the sheet ${q} on the dashboard, or choose another one in Format Extension.`, `ضع الشيت ${q} في الداشبورد، أو اختر غيره من Format Extension.`],
+      nodate: ['No sheet with dates', 'لا يوجد شيت فيه تواريخ', `Choose a sheet with a date for every day in Format Extension → Data. ${n ? q : ''}`, `اختر شيت فيه تاريخ لكل يوم من Format Extension ثم Data. ${n ? q : ''}`],
+      column: ['A field is missing on the data sheet', 'حقل ناقص في شيت البيانات', `Put ${q} on the data sheet, on Detail.`, `ضع ${q} في شيت البيانات على Detail.`],
+      param: ['The parameter is missing', 'الـ Parameter غير موجود', `The workbook has no parameter named ${q}. Create it as text (String, All).`, `لا يوجد في الـ Workbook باراميتر باسم ${q}. أنشئه كنص (String, All).`]
+    };
+    const t = TEXT[what] || ['Something went wrong', 'حدث خطأ', esc(P.problem), esc(P.problem)]; $('main').innerHTML = `<div class="step"><h2>${L(t[0], t[1])}</h2><p>${L(t[2], t[3])}</p></div>`;
+  }
+
+  // ---------------------------------------------------------------- which number?
+  function choose () {
+    const miss = P.card && !N.cards.some((c) => same(c.name, P.card));
+    $('main').innerHTML = `<div class="step wide"><h2>${miss ? L(`“${esc(P.card)}” has no explanation yet`, `«${esc(P.card)}» ليس له شرح بعد`) : L('Which number do you want to understand?', 'أي رقم تريد أن تفهمه؟')}</h2>
+      <p>${L(`${cap(short(1))} against ${short(0)}${P.daily ? ', as daily averages' : ''}, with the filters of the dashboard.`, `${short(1)} مقابل ${short(0)}${P.daily ? '، بمتوسط اليوم الواحد' : ''}، بفلاتر الداشبورد الحالية.`)}</p>
+      <div class="cards">${N.cards.map((c) => { let big; let d; let t; if (c.rate) { const r = N.rate(c); if (!r.n0 || !r.n1) return ''; const x = r.t0 / r.n0 * 100; const y = r.t1 / r.n1 * 100; d = y - x; big = pct(y); t = L(`${pct(x)} before`, `كانت ${pct(x)}`); } else { const x = N.total(c); if (!x.a && !x.b) return ''; fine = x.a < 100; d = x.d; big = nf(x.b); t = change(x); }
+        return `<button type="button" class="card" data-card="${c.key}"><span>${E(title(c))}</span><b class="n">${big}${c.rate ? '' : `<small>${per()}</small>`}</b><span class="${tone(d, c)}">${d < 0 ? '▼' : d > 0 ? '▲' : '■'} ${t}</span><i>${L('Why?', 'لماذا؟')}</i></button>`; }).join('')}</div></div>`;
+  }
+
+  // ---------------------------------------------------------------- four steps
+  // the number on the card, against the same number put together from the rows
+  function matches (now, isRate) {
+    if (P.shown === null || P.shown === undefined || !same(S.c.name, P.card)) return ''; const card = isRate && P.shown > 0 && P.shown <= 1 && now > 1 ? P.shown * 100 : P.shown; if (Math.abs(card - now) <= Math.max(isRate ? 0.06 : 0.5, Math.abs(card) * 0.0005)) return `<span class="tag">${L('Same number as on the card', 'نفس الرقم الموجود على الكارت')}</span>`;
+    const f = (v) => (isRate ? pct(v) : nf(v)); return `<span class="tag warn">${L(`The card shows ${f(card)}, these rows give ${f(now)}. Check the filters of the data sheet.`, `الكارت يعرض ${f(card)}، وهذه الصفوف تعطي ${f(now)}. راجع فلاتر شيت البيانات.`)}</span>`;
+  }
+  const ASK = { down: [['Did something change in the product or the process?', 'هل تغيّر شيء في المنتج أو في خطوات العمل؟'], ['Was the first period unusual, for example a launch or an offer?', 'هل كانت الفترة الأولى غير عادية، مثل إطلاق أو عرض؟']], up: [['Did a campaign, an offer or a change start in that time?', 'هل بدأت حملة أو عرض أو تغيير في ذلك الوقت؟'], ['Did the same people come back more than once?', 'هل عاد الأشخاص أنفسهم أكثر من مرة؟']] };
+  const last = (says, down) => `<h2>${L('So what does it tell us?', 'فماذا نفهم من ذلك؟')}</h2><div class="two"><div class="yes"><h3>${L('What the numbers say', 'ما تقوله الأرقام')}</h3><p>${says}</p></div>
+    <div class="no"><h3>${L('What they do not say', 'ما لا تقوله الأرقام')}</h3><p>${L('Whether this is good or bad, and the reason behind it. The numbers show where to look.', 'هل هذا جيد أم سيئ، وما السبب وراءه. الأرقام تدلّك أين تبحث.')}</p></div>
+    <div class="ask"><h3>${L('Questions to ask the team', 'أسئلة تطرحها على الفريق')}</h3><ul>${((S.c.ask || {})[down ? 'down' : 'up'] || ASK[down ? 'down' : 'up']).map((x) => `<li>${E(x)}</li>`).join('')}</ul></div></div>`;
+  function steps () {
+    const c = S.c; const noun = E(c.noun || title(c)); const t = N.total(c); const D = Math.abs(t.d); const dn = t.d < 0; const mx = Math.max(t.a, t.b) || 1; const eqDays = P.periods[0].days === P.periods[1].days; let html;
+    const row = (k, v, cls) => `<div><span><b>${esc(cap(name(k)))}</b>${P.daily ? eq(`${nf(N.raw(c, k))} ÷ ${P.periods[k].days} = ${nf(v)}`) : eq(nf(v))}</span>${bar(cls, v / mx * 100, k)}</div>`;
+    const first = `<h2>${P.daily ? L('First: what are we comparing?', 'أولًا: ماذا نقارن؟') : L('First: two periods, side by side', 'أولًا: فترتان جنبًا إلى جنب')}</h2>
+      <p>${P.daily ? L(`The data has ${P.periods[0].days} days of ${name(0)} and ${P.periods[1].days} days of ${name(1)}. To be fair, we compare an average day.`, `في البيانات من ${name(0)}: ${daysAr(P.periods[0].days)}، ومن ${name(1)}: ${daysAr(P.periods[1].days)}. وحتى تكون المقارنة عادلة، نقارن متوسط اليوم الواحد.`) : eqDays ? L(`${cap(short(0))} and ${short(1)}: ${P.periods[0].days === 1 ? 'one day each' : `${P.periods[0].days} days each`}, so we can compare the totals directly.`, `${short(0)} و${short(1)}: عدد الأيام متساوٍ (${P.periods[0].days})، فنقارن الإجمالي مباشرة.`) : L(`${cap(short(0))} against ${short(1)}.`, `${short(0)} مقابل ${short(1)}.`)}</p>
+      <div class="calc">${row(0, t.a, 'old')}${row(1, t.b, '')}</div>
+      <p>${D < (fine ? 0.05 : 0.5) ? L('There is no change to explain.', 'لا يوجد تغيّر نشرحه.') : `${P.daily ? L(`An average day in ${name(1)} had <b>${nf(D)} ${dn ? 'fewer' : 'more'}</b> ${noun}.`, `متوسط اليوم في ${name(1)} ${dn ? 'أقل' : 'أكثر'} بـ <b>${nf(D)}</b> ${noun}.`) : L(`The second period had <b>${nf(D)} ${dn ? 'fewer' : 'more'}</b> ${noun}.`, `الفترة الثانية ${dn ? 'أقل' : 'أكثر'} بـ <b>${nf(D)}</b> ${noun}.`)} ${t.a ? eq(`${nf(D)} ÷ ${nf(t.a)} = ${(D / t.a * 100).toFixed(1)}%`) : ''}`}</p>${matches(N.raw(c, 1))}`;
+    const split = N.best(c); if (S.step && (split === undefined || !t.d || !t.a)) S.step = 0;
+    if (!S.step) { $('main').innerHTML = `<div class="step">${first}${split === undefined || D < (fine ? 0.05 : 0.5) || !t.a ? '' : nav(4, 0)}</div>`; return; }
+    const p = N.parts(c, split); const { top: big, rest } = many([...p.rows].sort((x, y) => Math.abs(y.d) - Math.abs(x.d)), 4); const w = dn ? L('drop', 'الانخفاض') : L('rise', 'الزيادة'); const lead = p.rows[0]; const share = (r) => r.d / t.d * 100; const against = p.rows.filter((r) => r.d * t.d < 0 && Math.abs(share(r)) >= 1);
+    if (S.step === 1) html = `<h2>${L(`Then: which ones went ${dn ? 'down' : 'up'}?`, `ثم: أي مجموعة ${dn ? 'انخفضت' : 'زادت'}؟`)}</h2><p>${L(`We split the ${noun} by ${esc(by(split))} and compare each group with itself.`, `نقسم الأرقام حسب ${esc(by(split))}، ونقارن كل مجموعة بنفسها في الفترتين.`)}</p>
+      <div class="grps${big.length > 2 ? ' many' : ''}">${big.map((r, i) => `<div class="grp"><div class="hd"><b dir="auto">${esc(gname(split, r.i))}</b><b class="n ${tone(r.d)}">${sg(r.d)}</b></div>${group(split, r.i).about ? `<span class="s">${E(group(split, r.i).about)}</span>` : ''}<div class="calc"><div><span>${short(0)}<b class="n">${nf(r.a)}</b></span>${bar('old', r.a / mx * 100, i)}</div><div><span>${short(1)}<b class="n">${nf(r.b)}</b></span>${bar('', r.b / mx * 100, i + 0.5)}</div></div></div>`).join('')}</div>${rest.length ? `<p class="s">${others(rest.length)}: <b class="n">${sg(add(rest).d)}</b></p>` : ''}`;
+    if (S.step === 2) html = `<h2>${L(`How much of the ${w} is each one?`, `كم نصيب كل مجموعة من ${w}؟`)}</h2><p>${L(`The whole ${w} is ${nf(D)}${per()}. We divide each group’s part by it.`, `${w} الكلي ${nf(D)}${per()}. نقسم نصيب كل مجموعة على هذا الرقم.`)}</p>
+      <div class="split ${tone(t.d)}">${p.rows.filter((r) => r.d * t.d > 0).map((r, i) => `<i style="flex:${Math.max(share(r), 0.5)};animation-delay:${i * 0.25}s">${share(r) > 14 ? Math.round(share(r)) + '%' : ''}</i>`).join('')}</div>
+      <div class="calc">${big.map((r) => `<div><span><b dir="auto">${esc(gname(split, r.i))}</b>${eq(`${r.d * t.d < 0 ? '−' : ''}${nf(Math.abs(r.d))} ÷ ${nf(D)} = ${r.d * t.d < 0 ? '−' : ''}${Math.round(Math.abs(share(r)))}%`)}</span></div>`).join('')}</div>${rest.length ? `<p class="s">${others(rest.length)}: ${iso(Math.round(share(add(rest))) + '%')}</p>` : ''}
+      ${against.length ? `<p class="s">${L(`A minus means that the group moved the other way, so the others add up to more than 100%.`, 'علامة الناقص تعني أن المجموعة تحركت في الاتجاه المعاكس، لذلك مجموع الباقي أكثر من 100%.')}</p>` : ''}`;
+    if (S.step === 3) { const two = p.rows.length === 2 ? p.rows[1] : null; html = last(`<b>${made(esc(gname(split, lead.i)), share(lead), dn)}</b>: ${L(`from ${nf(lead.a)} to ${nf(lead.b)}${per()}.`, `من ${nf(lead.a)} إلى ${nf(lead.b)}${per()}.`)}${two && two.a ? ' ' + L(`${esc(gname(split, two.i))} changed by ${change(two)}.`, `أما «${esc(gname(split, two.i))}» فتغيّر بنسبة ${change(two)}.`) : ''}${N.uneven(c, split) < 0.06 ? ' ' + L('But every group changed at about the same rate, so no single group explains it.', 'لكن كل المجموعات تغيّرت بنسبة متقاربة، فلا توجد مجموعة واحدة تفسّر التغيّر.') : ''}`, dn); }
+    $('main').innerHTML = `<div class="step">${html}${nav(4, S.step, L('Look further', 'ابحث أكثر'))}</div>`;
+  }
+
+  // ---------------------------------------------------------------- look further
+  function sentence () {
+    const c = S.c; const t = N.total(c); const r = N.parts(c, S.split, S.path).rows[0]; const dn = t.d < 0; const g = label([...S.path, [S.split, r.i]]); const n = T(title(c));
+    return L(`${n}: ${nf(t.b)}${per()} in ${name(1)}, against ${nf(t.a)} in ${name(0)} (${change(t)}). ${made(g, r.d / t.d * 100, dn)} (${sg(r.d)}${per()}).`, `${n}: ${nf(t.b)}${per()} في ${name(1)}، مقابل ${nf(t.a)} في ${name(0)} (${change(t)}). ${made(g, r.d / t.d * 100, dn)} (${sg(r.d)}${per()}).`);
+  }
+  function explore (fly) {
+    const c = S.c; const t = N.total(c); const splits = N.free(c, S.path); if (!splits.includes(S.split)) S.split = splits[0]; const p = N.parts(c, S.split, S.path); const down = t.d < 0; const col = { dn: ['var(--dn)', '#f6c5c3'], up: ['var(--up)', '#bfe5cd'], '': ['var(--ink)', '#d5dae3'] }[tone(t.d)]; const mx = Math.max(t.a, t.b); const w = (v) => v / mx * 100; const sh = (v) => { const x = Math.round(v / t.d * 100); return iso(`${x < 0 ? '−' : ''}${Math.abs(x)}%`); };
+    const { top: big, rest } = many(p.rows, 8); const list = rest.length ? [...big, { ...add(rest), i: -1 }] : big; const ev = S.even ? (r) => r.even : () => 0; const lo = Math.min(0, ...list.map((r) => Math.min(r.d, ev(r)))); const hi = Math.max(0, ...list.map((r) => Math.max(r.d, ev(r)))); const px = (v) => (down ? hi - v : v - lo) / (hi - lo || 1) * 97 + 1; const head = label([...S.path, [S.split, p.rows[0].i]]);
+    $('main').innerHTML = `<h2>${made(esc(head), p.rows[0].d / t.d * 100, down)}</h2>
+      <div class="ba" style="--gc:${col[0]};--gl:${col[1]}"><div><span>${short(0)}</span><span class="track"><i style="width:${w(t.a)}%" class="n">${nf(t.a)}</i>${down ? '' : `<i class="gap" id="gap" style="width:${w(t.d)}%"></i>`}</span></div><div><span>${short(1)}</span><span class="track"><i style="width:${w(t.b)}%" class="n">${nf(t.b)}</i>${down ? `<i class="gap" id="gap" style="width:${w(-t.d)}%"></i>` : ''}</span></div><span class="diff n">${sg(t.d)}${per()} (${change(t)})</span></div>
+      <button type="button" class="link" data-step="0">${L('How is this worked out?', 'كيف حُسب هذا؟')}</button>
+      ${S.path.length ? `<div class="crumbs"><button type="button" data-back="0">${E(title(c))}</button>${S.path.map(([i, v], n) => `<span>›</span>${n === S.path.length - 1 ? `<b dir="auto">${esc(gname(i, v))}</b>` : `<button type="button" data-back="${n + 1}">${esc(gname(i, v))}</button>`}`).join('')}</div>` : ''}
+      <div class="bar2"><div class="seg" role="group" aria-label="${L('Split by', 'قسّم حسب')}">${splits.map((i) => `<button type="button" data-split="${i}" aria-pressed="${S.split === i}">${esc(splitName(i))}</button>`).join('')}</div><button type="button" class="btn main" id="auto" data-auto="${S.path.length ? 'reset' : 'go'}">${S.path.length ? L('Start over', 'ابدأ من جديد') : L('Find it for me', 'ابحث نيابة عني')}</button></div>
+      ${S.path.length ? '' : `<p class="s">${L('Choose how to split the change, or let it search: it keeps splitting the biggest part.', 'اختر طريقة التقسيم، أو دعه يبحث: يأخذ أكبر جزء ويقسمه مرة بعد مرة.')}</p>`}
+      <div class="rows">${list.map((r) => { const can = r.i >= 0 && r.d && N.free(c, [...S.path, [S.split, r.i]]).length; const x0 = px(0); const x1 = px(r.d); const tag = can ? 'button' : 'div'; return `<${tag} class="r" ${can ? `type="button" data-go="${r.i}"` : ''}><span class="nm"><span dir="auto">${esc(r.i < 0 ? others(rest.length) : gname(S.split, r.i))}</span><small class="n">${L(`from ${nf(r.a)} to ${nf(r.b)}`, `من ${nf(r.a)} إلى ${nf(r.b)}`)}</small></span><span class="plot"><i class="${tone(r.d)}" style="inset-inline-start:${Math.min(x0, x1)}%;width:${Math.max(Math.abs(x1 - x0), 0.5)}%"></i>${S.even ? `<u style="inset-inline-start:${px(r.even)}%"></u>` : ''}</span><span class="val n"><b>${sg(r.d)}</b> <span class="s">${sh(r.d)}</span></span><span class="go">${can ? '›' : ''}</span></${tag}>`; }).join('')}</div>
+      ${p.a ? `<div class="seg even"><button type="button" data-even aria-pressed="${S.even}">${L('Is it only because the group is big?', 'هل السبب أن المجموعة كبيرة فقط؟')}</button></div>` : ''}
+      ${S.even && p.a ? `<p class="key">${L(`If every group had changed by the same ${sp(p.d / p.a * 100)}, each bar would end at its dark line. A bar that passes its line changed more than its size explains.`, `لو تغيّرت كل المجموعات بالنسبة نفسها ${sp(p.d / p.a * 100)} لانتهى كل شريط عند خطه الداكن. الشريط الذي يتجاوز خطه تغيّر أكثر مما يفسّره حجمه.`)}</p>` : ''}
+      <div class="say"><p id="text"></p><button type="button" class="btn" id="copy">${L('Copy this sentence', 'انسخ هذه الجملة')}</button><p class="s">${L('This shows where the change is. It does not say if it is good or bad, or why it happened.', 'هذا يوضح أين حدث التغيّر. لا يقول هل هو جيد أم سيئ، ولا لماذا حدث.')}</p></div>`;
+    $('text').textContent = sentence(); if (!fly || still) return;
+    const g = $('gap').getBoundingClientRect(); const sum = list.reduce((s, r) => s + Math.abs(r.d), 0) || 1; let off = 0; // the gap breaks up into the groups
+    document.querySelectorAll('.r .plot i').forEach((el, n) => { const r = el.getBoundingClientRect(); const gw = g.width * Math.abs(list[n].d) / sum; if (!r.width) return; el.animate([{ transform: `translate(${g.left + off - r.left}px,${g.top - r.top}px) scale(${gw / r.width},${g.height / r.height})` }, { transform: 'none' }], { duration: 650, delay: 140 + n * 90, easing: 'cubic-bezier(.25,.9,.3,1)', fill: 'backwards' }); off += gw; });
+  }
+  async function search () {
+    const me = ++run; const nap = (ms) => new Promise((r) => { setTimeout(r, still ? 0 : ms); }); S.path = []; S.even = false; const all = N.total(S.c).d;
+    for (;;) {
+      S.split = N.best(S.c, S.path); draw(true); $('auto').textContent = L('Stop', 'توقف'); $('auto').dataset.auto = 'stop'; await nap(1700); if (me !== run) return;
+      const r = N.parts(S.c, S.split, S.path).rows[0]; const next = [...S.path, [S.split, r.i]]; document.querySelector('.r').classList.add('hot'); await nap(900); if (me !== run) return; if (r.d / all < 0.25 || !N.telling(S.c, next).length) break; S.path = next;
+    }
+    run++; draw(false); document.querySelector('.r').classList.add('hot'); $('text').closest('.say').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  // ---------------------------------------------------------------- a rate: which cases are behind it
+  function rate () {
+    fine = false; const c = S.c; const r = N.rate(c); const noun = E(c.noun || title(c)); const done = E(c.done || ['yes', 'نعم']); const x = r.t0 / r.n0; const y = r.t1 / r.n1; const d = (y - x) * 100; const dn = d < 0; const pt = Math.abs(d).toFixed(1); const need = Math.ceil(x * r.n1 - 1e-9) - r.t1; let html;
+    if (!r.n0 || !r.n1) { $('main').innerHTML = `<div class="step"><h2>${L('There is nothing to compare', 'لا يوجد ما نقارنه')}</h2><p>${L('One of the two periods has no cases with these filters.', 'إحدى الفترتين ليس فيها حالات مع هذه الفلاتر.')}</p></div>`; return; }
+    const line = (k, t, n, cls) => `<div><span><b>${esc(cap(name(k)))}</b>${eq(`${nf(t)} ÷ ${nf(n)} = ${(t / n * 100).toFixed(1)}%`)}</span>${bar(cls, t / n / Math.max(x, y, 1e-9) * 100, k)}</div>`; const dots = r.n1 <= 400 && need > 0;
+    if (S.step === 0) html = `<h2>${L('First: how is this rate worked out?', 'أولًا: كيف تُحسب هذه النسبة؟')}</h2><p>${L(`Of all ${noun}, how many were ${done}? A rate needs no daily average.`, `من كل ${noun}، كم حالة نتيجتها «${done}»؟ النسبة لا تحتاج إلى متوسط يومي.`)}</p><div class="calc">${line(0, r.t0, r.n0, 'old')}${line(1, r.t1, r.n1, '')}</div><p>${Math.abs(d) < 0.05 ? L('The rate did not change.', 'النسبة لم تتغيّر.') : L(`The rate went ${dn ? 'down' : 'up'} by <b>${pt} points</b>.`, `النسبة ${dn ? 'انخفضت' : 'زادت'} بمقدار <b>${pt}</b> نقطة.`)}</p>${matches(y * 100, true)}`;
+    if (S.step === 1) { const back = need > 0 && S.extra.size >= need; const v = r.t1 + S.extra.size;
+      html = `<h2>${need > 0 ? L(`${need === 1 ? 'One more case' : `${nf(need)} more cases`} would have kept the rate`, `${casesAr(need)} إضافية كانت ستحافظ على النسبة`) : L(`${nf(Math.max(0, r.t1 - Math.round(x * r.n1)))} cases make the difference`, `الفرق كله ${casesAr(Math.max(0, r.t1 - Math.round(x * r.n1)))}`)}</h2><p>${L(`With the rate of ${name(0)}, about ${nf(x * r.n1)} of the ${nf(r.n1)} cases in ${name(1)} would be ${done}. It was ${nf(r.t1)}.`, `لو بقيت نسبة ${name(0)} كما هي، لكان نحو ${nf(x * r.n1)} من ${nf(r.n1)} حالة في ${name(1)} «${done}». العدد الفعلي ${nf(r.t1)}.`)}</p>
+      ${dots ? `<p class="s">${L('One dot is one case. Tap grey dots and watch the rate.', 'كل نقطة حالة. اضغط على النقاط الرمادية وراقب النسبة.')}</p><div id="dots">${Array.from({ length: r.n1 }, (_, i) => (i < r.t1 ? '<i></i>' : `<button type="button" tabindex="-1" data-dot="${i}" class="${S.extra.has(i) ? 'on' : ''}" aria-label="${L('One case', 'حالة')}"></button>`)).join('')}</div><div class="seg"><button type="button" class="btn" data-more="-1">${L('One less', 'أنقص واحدة')}</button><button type="button" class="btn" data-more="1">${L('One more', 'أضف واحدة')}</button></div><div class="say"><p><b class="big n ${S.extra.size ? (back ? 'up' : 'dn') : ''}">${pct(v / r.n1 * 100)}</b> ${eq(`${nf(v)} ÷ ${nf(r.n1)}`)}<br>${back ? L(`With ${S.extra.size} more, the rate is back at ${name(0)}’s ${pct(x * 100)}.`, `بعد إضافة ${S.extra.size} عادت النسبة إلى مستوى ${name(0)}: ${pct(x * 100)}.`) : L(`${cap(name(0))} was ${pct(x * 100)}.`, `نسبة ${name(0)} كانت ${pct(x * 100)}.`)}</p></div>` : ''}`; }
+    if (S.step === 2) { const l = N.free(c); if (!l.length) html = `<h2>${L('Which cases?', 'أي حالات؟')}</h2><p>${L('With these filters there is only one group.', 'مع هذه الفلاتر توجد مجموعة واحدة فقط.')}</p>`; else { if (!l.includes(S.split)) S.split = l[0]; const { top: big, rest } = many(N.rates(c, S.split), 8); const cell = (a, b) => (b ? `<b class="n">${pct(a / b * 100)}</b>${eq(`${nf(a)} ÷ ${nf(b)}`)}` : `<b>–</b><span class="s">${L('no cases', 'لا توجد حالات')}</span>`);
+      html = `<h2>${L('Is it the same in every group?', 'هل هي نفسها في كل مجموعة؟')}</h2><p>${L('The rate of each group, before and now. Look at the number of cases too: a group with few cases jumps easily.', 'نسبة كل مجموعة قبل وبعد. انظر إلى عدد الحالات أيضًا: المجموعة الصغيرة نسبتها تقفز بسهولة.')}</p><div class="seg">${l.map((i) => `<button type="button" data-split="${i}" aria-pressed="${S.split === i}">${esc(splitName(i))}</button>`).join('')}</div>
+      <table class="tb"><thead><tr><th></th><th>${short(0)}</th><th>${short(1)}</th></tr></thead><tbody>${big.map((g) => `<tr><th dir="auto">${esc(gname(S.split, g.i))}</th><td>${cell(g.t0, g.n0)}</td><td>${cell(g.t1, g.n1)}</td></tr>`).join('')}</tbody></table>${rest.length ? `<p class="s">${others(rest.length)}</p>` : ''}`; } }
+    if (S.step === 3) { const chance = N.chance(r); html = last(`${L(`The rate went from ${pct(x * 100)} to ${pct(y * 100)}, a difference of ${nf(Math.abs(need > 0 ? need : r.t1 - Math.round(x * r.n1)))} cases out of ${nf(r.n1)}.`, `النسبة انتقلت من ${pct(x * 100)} إلى ${pct(y * 100)}، أي ${casesAr(Math.abs(need > 0 ? need : r.t1 - Math.round(x * r.n1)))} من ${nf(r.n1)}.`)} ${chance ? L('With this many cases, a difference of this size can also come from chance, so it is not a trend yet.', 'مع هذا العدد من الحالات، فرق بهذا الحجم قد يحدث بالصدفة، فهو ليس اتجاهًا بعد.') : L('That is more than chance alone would explain.', 'هذا الفرق أكبر مما تفسّره الصدفة وحدها.')}`, dn); }
+    const only = N.cards.length < 2; $('main').innerHTML = `<div class="step">${html}${Math.abs(d) < 0.05 && !S.step ? '' : S.step === 3 && only ? nav(4, 3, L('From the start', 'من البداية')) : nav(4, S.step, L('Another number', 'رقم آخر'))}</div>`;
+  }
+
+  // ---------------------------------------------------------------- clicks
+  function openCard (c) { run++; Object.assign(S, { c, step: 0, path: [], split: 0, even: false, extra: new Set() }); if (c && !c.rate) S.split = N.best(c); draw(); top(); }
+  $('main').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (b.id === 'copy') { const ok = await copyText($('text').textContent.replace(/[\u2066\u2069]/g, '')); b.textContent = ok ? L('Copied', 'تم النسخ') : L('Select the text to copy it', 'حدد النص لنسخه'); setTimeout(() => { if (b.isConnected) b.textContent = L('Copy this sentence', 'انسخ هذه الجملة'); }, 1800); return; }
+    if (d.card) return openCard(N.cards.find((c) => c.key === +d.card)); if (d.auto === 'go') return search(); run++;
+    if (d.auto) { if (d.auto === 'reset') { S.path = []; S.split = N.best(S.c); } return draw(d.auto === 'reset'); }
+    if (d.step) { S.step = +d.step; if (S.c.rate && S.step > 3) return openCard(N.cards.length < 2 ? S.c : null); if (S.step === 4) { S.path = []; S.split = N.best(S.c); } draw(true); return top(); }
+    if (d.dot || d.more) { const r = N.rate(S.c); if (d.dot) { const i = +d.dot; if (S.extra.has(i)) S.extra.delete(i); else S.extra.add(i); } else if (d.more === '1') { for (let i = r.t1; i < r.n1; i++) if (!S.extra.has(i)) { S.extra.add(i); break; } } else S.extra.delete([...S.extra].pop()); const y = $('main').scrollTop; draw(); $('main').scrollTop = y; if (d.more) document.querySelector(`[data-more="${d.more}"]`).focus(); return; }
+    if ('even' in d) { S.even = !S.even; const y = $('main').scrollTop; draw(); $('main').scrollTop = y; return; }
+    if (d.split) S.split = +d.split; else if (d.back) S.path = S.path.slice(0, +d.back); else if (d.go) { S.path = [...S.path, [S.split, +d.go]]; S.split = N.best(S.c, S.path); } else return; draw(true);
+  });
+  $('all').onclick = () => openCard(null); $('close').onclick = () => tableau.extensions.ui.closeDialog(''); $('lang').onclick = () => { run++; lang = ar() ? 'en' : 'ar'; memory.set('lang', lang); draw(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tableau.extensions.ui.closeDialog(''); });
+  document.documentElement.style.setProperty('--ink', cfg.color); document.documentElement.style.setProperty('--accent', cfg.accent); ExtFonts.use(cfg.fontFamily);
+  const asked = N && P.card ? N.cards.find((c) => same(c.name, P.card)) : null; openCard(asked || (N && N.cards.length === 1 && !P.card ? N.cards[0] : null));
+})();

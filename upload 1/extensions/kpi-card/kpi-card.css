@@ -1,0 +1,206 @@
+/* KPI Card – Tableau Viz Extension */
+:root {
+  --surface: transparent;
+  --card-bg: #ffffff;
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #898781;
+  --line: rgba(11, 11, 11, 0.09);
+  --track: #ecebe6;
+  --good: #0ca30c; --good-text: #006300;
+  --bad: #d03b3b; --bad-text: #b02a2a;
+  --label-size: 12px;
+  --detail-size: 11px;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+  background: var(--surface); color: var(--ink-1);
+  font-family: var(--font, -apple-system, "Segoe UI", Roboto, Arial, sans-serif); font-size: 12px;
+}
+.kc-root { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 6px; gap: 6px; }
+
+.kc-header { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
+.kc-header[hidden] { display: none; }
+.kc-header.is-room { min-height: 25px; }
+.kc-title { flex: 1; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-switch { display: inline-flex; margin-left: auto; padding: 2px; border-radius: 8px; background: var(--track); }
+.kc-switch[hidden] { display: none; }
+.kc-switch button { font: inherit; font-size: 11px; border: 0; background: none; color: var(--ink-2); padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.kc-switch button.on { background: #fff; color: var(--ink-1); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+.kc-cards { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; }
+.kc-card {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 8px;
+  --edge: var(--line); border: 1px solid var(--edge); border-radius: var(--card-radius, 10px); box-shadow: var(--card-shadow, none);
+  /* the colored bar lies under the border and follows the round corners in one piece (a thicker border on one side would thin out there) */
+  background: linear-gradient(var(--accent), var(--accent)) border-box var(--bar, 0 0 / 0 0) no-repeat, linear-gradient(var(--fill, var(--card-bg)), var(--fill, var(--card-bg))) border-box;
+}
+.kc-card.bar-top { --bar: 0 0 / 100% 3px; border-top-color: transparent; }
+.kc-card.bar-bottom { --bar: 0 100% / 100% 3px; border-bottom-color: transparent; }
+.kc-card.bar-left { --bar: 0 0 / 4px 100%; border-left-color: transparent; padding-left: 18px; }
+.kc-card.edge-color { --edge: color-mix(in srgb, var(--accent) 55%, transparent); }
+.kc-card.edge-light { --edge: rgba(255, 255, 255, .85); }
+.kc-card.edge-none { border-color: transparent; }
+.kc-card.tint { --fill: color-mix(in srgb, var(--accent) 9%, #fff); }
+.kc-root.has-shadow { padding: 8px 10px 14px; } .kc-root.has-shadow .kc-cards { gap: 14px; }
+.kc-card.plain { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 6px 10px; }
+.kc-card.center { align-items: center; text-align: center; }
+.kc-card.center .kc-label { align-items: center; }
+
+.kc-label { display: flex; flex-direction: column; min-width: 0; }
+.kc-head, .kc-value, .kc-delta, .kc-sec, .kc-prog { flex: none; } /* a full card: the chart and the number get smaller, no line is squashed */
+.kc-name { font-size: var(--label-size); font-weight: var(--label-weight, 600); color: var(--label-color, var(--ink-2)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kc-range { font-size: calc(var(--detail-size) - 1px); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kc-value { font-size: 32px; line-height: 1.08; font-weight: var(--value-weight, 700); color: var(--value-color, var(--ink-1)); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 2px; }
+.kc-delta { font-size: var(--detail-size); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kc-delta:has(.ext-why) { display: flex; align-items: center; gap: .6em; } .kc-delta:has(.ext-why) > :not(.ext-why) { overflow: hidden; text-overflow: ellipsis; } .kc-delta:has(.ext-why) > b { flex: none; } .kc-card.center .kc-delta:has(.ext-why) { justify-content: center; }
+.kc-delta.good .ext-why { color: var(--good-text); } .kc-delta.bad .ext-why { color: var(--bad-text); }
+.kc-delta b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.kc-delta span { color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); }
+.kc-delta.good b { color: var(--good-text); }
+.kc-delta.bad b { color: var(--bad-text); }
+.kc-delta.flat b { color: var(--ink-3); }
+.kc-sec { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: var(--detail-size); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); max-width: 100%; }
+.kc-card.center .kc-sec { justify-content: center; }
+.kc-sec span { white-space: nowrap; }
+.kc-sec b { color: var(--label-color, var(--ink-2)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.kc-prog { display: flex; align-items: center; gap: 8px; font-size: var(--detail-size); color: var(--ink-3); width: 100%; margin-top: 2px; }
+.kc-prog span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kc-bar { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--track); min-width: 40px; }
+.kc-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+.kc-bar i.good { background: var(--good); }
+.kc-bar i.bad { background: var(--bad); }
+.kc-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-1); border-radius: 1px; }
+
+.kc-spark { flex: 1 1 auto; min-height: 24px; max-height: var(--spark-max, none); width: 100%; margin-top: auto; padding-top: 0; }
+.kc-spark svg { display: block; overflow: visible; cursor: crosshair; }
+.kc-error { color: var(--bad-text); font-size: var(--detail-size); line-height: 1.4; margin-top: 6px; }
+
+.kc-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--ink-2); padding: 20px; line-height: 1.5; }
+.kc-empty[hidden] { display: none; }
+.kc-empty b { color: var(--ink-1); }
+
+.kc-tooltip {
+  position: fixed; z-index: 20; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.10); padding: 8px 10px; min-width: 200px; max-width: 340px; font-size: 11px; color: var(--ink-1);
+}
+.kc-tooltip[hidden] { display: none; }
+.kc-tt-head { font-weight: 600; margin-bottom: 5px; }
+.kc-tt-row { display: flex; justify-content: space-between; gap: 14px; padding: 1.5px 0; color: var(--ink-2); }
+.kc-tt-row b { color: var(--ink-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kc-tt-row b.big { font-size: 12px; }
+.kc-tt-row i { color: var(--ink-3); font-style: normal; font-size: 10px; }
+.kc-tt-sub { border-top: 1px solid var(--track); margin-top: 5px; padding-top: 4px; color: var(--ink-3); font-size: 10px; word-break: break-word; }
+
+/* header row: name + chart legend */
+.kc-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.kc-head .kc-label { flex: 1 1 auto; }
+.kc-card.center .kc-head { justify-content: center; }
+.kc-card.center .kc-head .kc-label { flex: 0 1 auto; }
+.kc-legend { display: flex; gap: 8px; flex: none; font-size: calc(var(--detail-size) - 1px); color: var(--ink-3); white-space: nowrap; padding-top: 2px; }
+.kc-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.kc-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+/* full chart: bars per date + running total */
+.kc-chart { flex: 1 1 auto; min-height: 40px; width: 100%; margin-top: 6px; }
+.kc-chart svg { display: block; overflow: visible; }
+.kc-axis text { fill: var(--ink-3); font-family: inherit; }
+.kc-guide { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+
+/* status icon: shape = direction, color = green / yellow / red */
+.kc-value { display: flex; align-items: center; gap: 0.22em; }
+.kc-card.center .kc-value { justify-content: center; }
+.kc-ico { flex: none; display: inline-grid; place-items: center; width: 0.82em; height: 0.82em; border-radius: 50%; }
+.kc-ico svg { width: 0.5em; height: 0.5em; }
+.kc-ico.s-good { color: #0b8a0b; background: #e3f4e3; }
+.kc-ico.s-warn { color: #a06a00; background: #fbf0d6; }
+.kc-ico.s-bad { color: #c62f2f; background: #fbe6e6; }
+.kc-ico.s-neutral { color: var(--ink-3); background: #efeeea; }
+.kc-ico.solid.s-good { color: #fff; background: #0ca30c; }
+.kc-ico.solid.s-warn { color: #fff; background: #e5a000; }
+.kc-ico.solid.s-bad { color: #fff; background: #d03b3b; }
+.kc-ico.solid.s-neutral { color: #fff; background: #a5a49e; }
+.kc-value.s-good span { color: #006300; }
+.kc-value.s-warn span { color: #8a5d00; }
+.kc-value.s-bad span { color: #b02a2a; }
+
+/* selection for dashboard actions */
+.kc-chart rect.kc-b { transition: opacity .15s; }
+.kc-chart rect.kc-b.off { opacity: .28 !important; }
+.kc-sel { stroke: var(--ink-1); stroke-width: 1; stroke-dasharray: 2 2; pointer-events: none; opacity: .5; }
+.kc-spark svg, .kc-chart svg { cursor: pointer; }
+
+.kc-range.sel { color: var(--ink-1); font-weight: 600; }
+
+/* slow update (e.g. Tableau Server applying a dashboard filter): keep the chart, faded, with a small badge */
+body.is-updating #cards, body.is-updating #header { opacity: .5; transition: opacity .2s; }
+.ext-updating { position: fixed; top: 6px; right: 8px; z-index: 30; display: none; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(11,11,11,.12); box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 11px; color: #52514e; }
+body.is-updating .ext-updating { display: inline-flex; }
+.ext-updating i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #d9d8d2; border-top-color: #2a78d6; animation: ext-spin .8s linear infinite; }
+@keyframes ext-spin { to { transform: rotate(360deg); } }
+
+/* first load: a small placeholder instead of an empty box */
+body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; display: grid; place-items: center; font: 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #898781; background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.035) 50%, transparent 100%) 0 0 / 200% 100%; animation: ext-shimmer 1.4s linear infinite; pointer-events: none; }
+@keyframes ext-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* selected bar keeps its color, the rest turn grey */
+.kc-chart rect.kc-b.off { opacity: .35 !important; filter: grayscale(1); }
+
+/* info text: ⓘ next to the card name */
+.kc-namerow { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.kc-namerow .kc-name { flex: 0 1 auto; min-width: 0; }
+.kc-info { flex: none; display: inline-grid; place-items: center; width: calc(var(--label-size) + 2px); height: calc(var(--label-size) + 2px); border-radius: 50%; color: var(--info-color, #6b6a66); cursor: help; position: relative; }
+.kc-info::before { content: ""; position: absolute; inset: -4px; } /* easier to hit */
+.kc-info svg { width: 100%; height: 100%; display: block; }
+.kc-info:hover, .kc-info:focus-visible { filter: brightness(.7); }
+.info-tinted .kc-info { color: var(--accent); }
+.info-filled .kc-info circle:first-child { fill: currentColor; }
+.info-filled .kc-info circle:nth-child(2) { fill: #fff; }
+.info-filled .kc-info path { stroke: #fff; }
+.kc-info:focus { outline: none; }
+.kc-info:focus-visible { box-shadow: 0 0 0 2px rgba(42, 120, 214, .45); }
+.kc-tooltip.info { min-width: 0; width: max-content; }
+.kc-tt-info { color: var(--ink-2); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* split bar: the number in pieces */
+.kc-parts { width: 100%; margin-top: auto; padding-top: 6px; flex: none; }
+.kc-pbar { display: flex; gap: 2px; height: 10px; border-radius: 3px; overflow: hidden; background: var(--track); }
+.kc-pbar i { min-width: 3px; }
+.kc-parts.fill { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 0; }
+.kc-parts.fill .kc-pbar { flex: 1 1 auto; height: auto; min-height: 10px; border-radius: 8px; }
+.kc-plist { display: flex; gap: 8px; margin-top: 5px; text-align: left; }
+.kc-plist span { flex: 1 1 0; min-width: 0; font-size: var(--detail-size); }
+.kc-plist em { display: block; font-style: normal; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-plist em i, .kc-tt-row u { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+.kc-plist b { display: block; color: var(--label-color, var(--ink-2)); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kc-plist.under { gap: 0; }
+.kc-plist.under span { flex: none; }
+.kc-plist span.end { text-align: right; }
+.kc-card.tight .kc-parts { padding-top: 2px; }
+.kc-card.tight .kc-plist { margin-top: 3px; }
+.kc-card.tight .kc-plist span { display: flex; gap: 4px; }
+.kc-card.tight .kc-plist em { min-width: 0; }
+.kc-head > .ext-raw { margin: -3px -6px -4px auto; }
+.kc-legend + .ext-raw { margin-left: -4px; }
+.kc-card.center .kc-head > .ext-raw { position: absolute; top: 9px; right: 8px; margin: 0; }
+.kc-card.center .kc-head:has(.ext-raw) { padding: 0 20px; }
+
+/* a line under the number, the trend beside it, and the parts at the bottom */
+.kc-sub { flex: none; font-size: calc(var(--detail-size) * 1.12); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc-sub b { color: var(--label-color, var(--ink-2)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kc-value.tinted > span { color: color-mix(in srgb, var(--accent) 90%, #000); }
+.kc-mid { flex: 1 1 auto; min-height: min-content; width: 100%; display: flex; gap: 20px; text-align: left; }
+.kc-nums { flex: 1 1 0; min-width: 0; min-height: min-content; display: flex; flex-direction: column; gap: 4px; }
+.kc-side { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; margin-top: -16px; }
+.kc-peak, .kc-span { flex: none; font-size: var(--detail-size); line-height: 1.35; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.kc-peak { text-align: right; font-weight: 600; color: var(--label-color, var(--ink-2)); }
+.kc-side .kc-spark { flex: 1 1 0; min-height: 20px; margin: 3px 0; }
+.kc-side .kc-chart { flex: 1 1 0; min-height: 0; margin-top: 16px; }
+.kc-parts strong { display: block; margin-bottom: 5px; font-size: var(--detail-size); font-weight: 700; color: var(--label-color, var(--ink-2)); }
+.kc-parts.share .kc-plist span { display: flex; align-items: baseline; gap: 4px; } .kc-parts.share .kc-plist em { min-width: 0; color: var(--label-color, var(--ink-2)); }
+.kc-spark ~ .kc-parts, .kc-chart ~ .kc-parts { margin-top: 0; }
+/* the card color as a small bar in front of the name */
+.kc-card.bar-mark .kc-namerow::before { content: ''; flex: none; align-self: center; width: 5px; height: 1.25em; border-radius: 3px; background: var(--accent); margin-right: 7px; font-size: var(--label-size, 12px); }

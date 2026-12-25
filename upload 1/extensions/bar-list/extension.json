@@ -1,0 +1,59 @@
+{
+  "name": "Bar List Plus",
+  "manifestName": "BarListPlus",
+  "version": "1.9.4",
+  "description": "Bars or a donut for a dimension, with a color, order and note per member. Ranked bars for a dimension: value and % of total, Top N + Others, several KPIs with switch buttons (incl. calculated ones), drill-down from Category to Sub-Category (up to 4 levels), optional breakdown and target, thin to thick and square to round bars.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "category",
+      "name": "Category",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 4,
+      "icon": "letter-y",
+      "tooltip": "The dimension: one bar per value (e.g. Order Status). Add more (Category, then Sub-Category …) to drill down: + or a double-click opens a bar."
+    },
+    {
+      "id": "measures",
+      "name": "Measures",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 10,
+      "icon": "metric",
+      "tooltip": "One or more KPIs (e.g. COUNT(Customers), SUM(Sales)). With several, viewers switch between them with buttons. Calculated KPIs: Format Extension."
+    },
+    {
+      "id": "breakdown",
+      "name": "Breakdown",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "color",
+      "tooltip": "Optional. A second dimension that splits every bar into colored segments."
+    },
+    {
+      "id": "target",
+      "name": "Target",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "tooltip": "Optional. A target per bar: shown as a marker, and bars can fill up to it."
+    }
+  ],
+  "summary": "Bars or a donut for one dimension, with value and share of the total. Every member keeps the color you pick for it, in the order you choose, and can carry its own note.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Orders by status as bars and as a donut, with the same color for each status"
+}
