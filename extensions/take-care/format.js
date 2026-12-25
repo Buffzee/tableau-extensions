@@ -27,5 +27,8 @@
       $('which').textContent = (cfg.guide.signs || []).length ? `Reads ${[cfg.guide.id, (cfg.guide.ask || {}).field, cfg.guide.ends, ...cfg.guide.signs.map((s) => s.field)].filter(Boolean).join(', ')}.` : 'These are the buyers of a made-up shop. Paste a style code to bring in your own fields.';
     }
   });
+  // the other way to bring in a code, for a window that does not let you paste
+  $('openCode').addEventListener('click', () => $('codeFile').click());
+  $('codeFile').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const text = await f.text(); e.target.value = ''; $('pasteCode').click(); $('presetCode').value = text; $('useCode').click(); });
   number($('need'), (g, v) => { g.need = Math.round(v); }, 1); number($('life'), (g, v) => { g.life = Math.round(v); }, 1);
 })();

@@ -44,16 +44,20 @@
       msg(ok ? 'Copied. On the other sheet: Presets → Paste style code.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
     }
     // a code may hold only some settings: the others stay as they are
+    // The code may come with other text around it (a whole setup file), or broken into lines
+    function readCode (text) {
+      const at = text.lastIndexOf(o.prefix + ':'); if (at < 0) return { none: true }; const rest = text.slice(at + o.prefix.length + 1).trim(); const joined = rest.replace(/\s+/g, '');
+      for (const t of [rest.split(/\s/)[0], joined.match(/^[A-Za-z0-9+/]*=*/)[0]]) { try { const v = JSON.parse(decodeURIComponent(escape(atob(t)))); if (isObj(v)) return { v }; } catch (e) { /* the next one */ } }
+      return { size: joined.length + o.prefix.length + 1 };
+    }
+    let applied = ''; // what is in the box and already in use
     function useCode () {
-      try {
-        const m = $('presetCode').value.replace(/\s+/g, '').match(/^([A-Z]+\d+):([A-Za-z0-9+/=]+)$/); if (!m || m[1] !== o.prefix) throw new Error();
-        const st = JSON.parse(decodeURIComponent(escape(atob(m[2])))); if (!isObj(st)) throw new Error();
-        Object.keys(st).forEach((k) => {
-          if (!(k in fd.defaults) || typeof st[k] !== typeof fd.defaults[k] || Array.isArray(st[k]) !== Array.isArray(fd.defaults[k])) return;
-          if ((o.byName || []).includes(k)) Object.keys(st[k]).forEach((n) => { if (!isObj(st[k][n])) return; const old = keyOf(fd.cfg[k], n); if (old) delete fd.cfg[k][old]; fd.cfg[k][n] = st[k][n]; }); else fd.cfg[k] = st[k];
-        });
-        fd.fill(); fd.schedule(); msg('Applied.', true);
-      } catch (e) { msg(`This is not a ${o.name} style code. It starts with ${o.prefix}:`, false); }
+      const text = $('presetCode').value; const { v: st, none, size } = readCode(text); if (!st) { msg(none ? `This is not a ${o.name} style code. It starts with ${o.prefix}:` : `Only a part of the code arrived (${size.toLocaleString('en-US')} characters). Copy all of it, from ${o.prefix}: to the end.`, false); return false; }
+      Object.keys(st).forEach((k) => {
+        if (!(k in fd.defaults) || typeof st[k] !== typeof fd.defaults[k] || Array.isArray(st[k]) !== Array.isArray(fd.defaults[k])) return;
+        if ((o.byName || []).includes(k)) Object.keys(st[k]).forEach((n) => { if (!isObj(st[k][n])) return; const old = keyOf(fd.cfg[k], n); if (old) delete fd.cfg[k][old]; fd.cfg[k][n] = st[k][n]; }); else fd.cfg[k] = st[k];
+      });
+      applied = text; fd.fill(); fd.schedule(); msg('Applied.', true); return true;
     }
     async function init () {
       const payload = await tableau.extensions.initializeDialogAsync(); try { const p = JSON.parse(payload || '{}'); fd.ctx = p.ctx || {}; fd.defaults = p.defaults || {}; } catch (e) { /* empty */ }
@@ -68,7 +72,9 @@
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.tab) { document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.fx-tab').forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; }); } else if (b.dataset.preset) { Object.assign(fd.cfg, clone(o.looks[+b.dataset.preset].set)); fd.fill(); fd.schedule(); } else if (b.id === 'copyCode') copyCode(); else if (b.id === 'useCode') useCode(); else if (b.id === 'pasteCode') { const t = $('presetCode'); t.hidden = false; t.value = ''; t.focus(); $('codeRow').hidden = false; msg('', true); }
       });
-      $('ok').addEventListener('click', async () => { await save(); tableau.extensions.ui.closeDialog('ok'); });
+      // a pasted code works at once; what is still in the box when OK is pressed is not lost either
+      const box = $('presetCode'); if (box) box.addEventListener('input', () => { if (!$('codeRow').hidden && box.value.length > 40) useCode(); });
+      $('ok').addEventListener('click', async () => { if (box && !$('codeRow').hidden && box.value.trim() && box.value !== applied && !useCode()) { const pane = box.closest('.fx-tab'); const tab = pane && document.querySelector(`#tabs [data-tab="${pane.dataset.pane}"]`); if (tab) tab.click(); box.focus(); return; } await save(); tableau.extensions.ui.closeDialog('ok'); });
       $('cancel').addEventListener('click', async () => {
         clearTimeout(timer); if (original === null) tableau.extensions.settings.erase('config'); else tableau.extensions.settings.set('config', original);
         try { await tableau.extensions.settings.saveAsync(); } catch (e) { /* ignore */ } tableau.extensions.ui.closeDialog('cancel');

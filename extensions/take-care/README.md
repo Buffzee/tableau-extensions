@@ -42,4 +42,5 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.0.1**: A pasted style code works at once, also with other text around it. A code can be opened from a file. The card says when its style code is still missing.
 - **1.0.0**: First version.

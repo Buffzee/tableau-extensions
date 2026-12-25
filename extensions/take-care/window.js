@@ -55,9 +55,11 @@
 
   // ---------------------------------------------------------------- something is missing: say what, and who can fix it
   function problem () {
+    if (guide === window.TAKE_CARE_SAMPLE && String(P.problem).startsWith('column|')) return `<div class="step"><h2>${L('One step is left: your style code', 'باقية خطوة واحدة: الـ style code')}</h2><p>${L('The card works, but it does not know the names of your fields yet. Right-click the card, choose <b>Format Extension → Data → Paste style code</b>, paste it and press <b>OK</b>.', 'البطاقة تعمل، لكنها لا تعرف أسماء حقولك بعد. اضغط عليها بزر الفأرة الأيمن، ثم <b dir="ltr">Format Extension → Data → Paste style code</b>، والصق الكود واضغط <b>OK</b>.')}</p></div>`;
     const [what, n] = String(P.problem).split('|'); const q = `<b dir="auto">${esc(n)}</b>`; const TEXT = {
       sheet: ['The data sheet is not on this dashboard', 'شيت البيانات غير موجود في هذا الداشبورد', `Put the sheet ${q} on the dashboard, or choose another one in Format Extension.`, `ضع الشيت ${q} في الداشبورد، أو اختر غيره من Format Extension.`],
       column: ['A field is missing on the data sheet', 'حقل ناقص في شيت البيانات', `Put ${q} on the data sheet, on Detail. If your fields have other names, paste your own style code in Format Extension.`, `ضع ${q} في شيت البيانات على Detail. إذا كانت أسماء الحقول عندك مختلفة، الصق الـ style code الخاص بك في Format Extension.`],
+      late: ['The data did not arrive', 'لم تصل البيانات', 'Tableau did not answer within 30 seconds. Close this window and click the card again.', 'لم يرد Tableau خلال 30 ثانية. أغلق هذه النافذة واضغط على البطاقة مرة أخرى.'],
       many: ['The data sheet has too many rows', 'شيت البيانات فيه صفوف كثيرة جدًا', `Keep only the requests that are waiting on the sheet ${q}.`, `اترك في الشيت ${q} الطلبات المنتظرة فقط.`] };
     const t = TEXT[what] || ['Something went wrong', 'حدث خطأ', esc(P.problem), esc(P.problem)]; return `<div class="step"><h2>${L(t[0], t[1])}</h2><p>${L(t[2], t[3])}</p></div>`;
   }

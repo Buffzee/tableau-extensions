@@ -6,12 +6,12 @@
 'use strict';
 
 (function () {
-  const $ = (id) => document.getElementById(id); let cfg = null; let load = null; let open = false; let run = 0;
+  const $ = (id) => document.getElementById(id); let cfg = null; let load = null; let open = false;
   const dash = () => tableau.extensions.dashboardContent.dashboard; const page = (name) => new URL(name + window.location.search, window.location.href).href;
   const code = (e) => (tableau.ErrorCodes && e && e.errorCode) || ''; const quiet = (e) => !!code(e) && [tableau.ErrorCodes.DialogClosedByUser, tableau.ErrorCodes.DialogAlreadyOpen].includes(code(e));
 
   async function init () {
-    try { await tableau.extensions.initializeAsync({ configure: openFormat }); } catch (e) { cfg = { ...TakeCare.DEFAULTS }; load = { problem: String((e && e.message) || e) }; draw(); return; }
+    try { await tableau.extensions.initializeAsync({ configure: openFormat }); } catch (e) { cfg = { ...TakeCare.DEFAULTS }; load = { problem: String((e && e.message) || e), stamp: stamp(cfg) }; draw(); return; }
     let sheet = ''; const again = () => { const c = TakeCare.read(tableau); const g = JSON.stringify(c.guide); if (c.dataSheet + g !== sheet) { sheet = c.dataSheet + g; refresh(); } else draw(); };
     try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* n/a */ }
     $('card').addEventListener('click', show);
@@ -23,17 +23,21 @@
     try { const w = TakeCareReader.sheetOf(dash(), cfg.dataSheet); if (heard === w.name) return; if (off) off(); off = null; heard = w.name; let t = 0; off = w.addEventListener(tableau.TableauEventType.SummaryDataChanged, () => { clearTimeout(t); t = setTimeout(refresh, 200); }); } catch (e) { heard = ''; }
   }
   const once = (l) => { const ids = new Set(); return l.filter((c) => !ids.has(c.id) && ids.add(c.id)); }; // a dot is a customer, not a request
-  async function refresh () {
-    const me = ++run; cfg = TakeCare.read(tableau); draw(); listen(); let got;
-    try { got = await TakeCareReader.read(dash(), cfg, TakeCare.guideOf(cfg)); } catch (e) { got = { problem: String((e && e.message) || e) }; }
-    if (me === run) { load = got; draw(); } // a newer change is already on its way
+  // One reading at a time; a change that comes meanwhile is read right after. What was read with older settings is never shown.
+  const stamp = (c) => c.dataSheet + JSON.stringify(c.guide); const fresh = () => !!load && load.stamp === stamp(cfg); let reading = null; let next = false;
+  const late = () => new Promise((resolve, reject) => { setTimeout(() => reject(new Error('late|')), 30000); });
+  function refresh () { next = true; if (!reading) reading = (async () => { while (next) { next = false; await readOnce(); } })().finally(() => { reading = null; }); return reading; }
+  async function readOnce () {
+    cfg = TakeCare.read(tableau); draw(); listen(); let got; const s = stamp(cfg);
+    try { got = await Promise.race([TakeCareReader.read(dash(), cfg, TakeCare.guideOf(cfg)), late()]); } catch (e) { got = { problem: String((e && e.message) || e) }; }
+    load = { ...got, stamp: s }; draw();
   }
 
   function draw () {
     cfg = TakeCare.read(tableau); const b = $('card'); const ar = cfg.firstLang === 'ar' && cfg.langs !== 'en' || cfg.langs === 'ar'; const L = (e, a) => (ar ? a : e); const W = TakeCare.words(ar); const guide = TakeCare.guideOf(cfg);
     document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr'; b.style.setProperty('--accent', cfg.accent); b.title = cfg.hint; b.hidden = false; $('title').textContent = cfg.title; $('see').hidden = !cfg.button; $('see').textContent = L('See who', 'مَن هم؟');
     ExtFonts.use(cfg.fontFamily, fit); $('dots').hidden = true; let head; let line = '';
-    if (!load) { b.className = 'calm'; head = L('Looking at the waiting requests…', 'نراجع الطلبات المنتظرة…'); $('see').hidden = true; } else if (load.problem) { b.className = 'off'; head = L('The list needs a fix', 'القائمة تحتاج إلى ضبط'); line = L('Click to see what is missing', 'اضغط لترى ما الناقص'); $('see').hidden = true; } else {
+    if (!fresh()) { b.className = 'calm'; head = L('Looking at the waiting requests…', 'نراجع الطلبات المنتظرة…'); $('see').hidden = true; } else if (load.problem) { b.className = 'off'; const none = guide === window.TAKE_CARE_SAMPLE && load.problem.startsWith('column|'); head = none ? L('Paste your style code', 'الصق الـ style code') : L('The list needs a fix', 'القائمة تحتاج إلى ضبط'); line = none ? L('Right-click → Format Extension → Data', 'زر أيمن ← Format Extension ← Data') : L('Click to see what is missing', 'اضغط لترى ما الناقص'); $('see').hidden = true; } else {
       const m = TakeCare.sort(load.cases, guide); const n = TakeCare.people(m.list); b.className = n ? cfg.look : 'calm'; const x = TakeCare.people(m.list.filter((c) => c.group === 0)); const y = n - x;
       head = n ? L(`${W.who(n)} waiting`, `${W.who(n)} في الانتظار`) : L('No valuable customer is waiting', 'لا أحد من كبار العملاء في الانتظار');
       const first = m.live.find((c) => c.group >= 0); const now = TakeCare.people(m.list.filter((c) => c.days !== null && c.days < 1));
@@ -51,7 +55,7 @@
   }
 
   async function show () {
-    if (open || !load) return; open = true; const o = { ...TakeCare.SIZES[cfg.windowSize] || TakeCare.SIZES.large }; if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
+    if (open) return; open = true; cfg = TakeCare.read(tableau); if (!fresh() || String(load.problem).startsWith('late|')) await refresh(); const o = { ...TakeCare.SIZES[cfg.windowSize] || TakeCare.SIZES.large }; if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
     try { await tableau.extensions.ui.displayDialogAsync(page('window.html'), JSON.stringify(load), o); } catch (e) { if (!quiet(e)) console.error(e); } open = false;
   }
   async function openFormat () {
