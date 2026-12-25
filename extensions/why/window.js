@@ -82,12 +82,12 @@
   // what the team wrote about this number, apart from everything that is calculated; an old note goes by itself
   function reason (down, quiet) {
     const k = Object.keys(cfg.notes || {}).find((n) => same(n, S.c.name)); const n = (k && cfg.notes[k]) || {}; const t = String((ar() ? n.ar || n.en : n.en || n.ar) || '').trim(); const asks = (S.c.ask || {})[down ? 'down' : 'up'] || ASK[down ? 'down' : 'up'];
-    if (t && !(n.until && P.periods[1].to > n.until)) return `<div class="note"><b>${L('Note from the team', 'ملاحظة من الفريق')}</b><p dir="auto">${esc(t)}</p><span class="s">${L('Written by the team, not calculated from the data.', 'كتبها الفريق، وليست محسوبة من البيانات.')}</span></div>`;
+    if (t && !(n.until && P.periods[1].to > n.until)) return `<div class="note"><b>${L('Note from the team', 'ملاحظة من الفريق')}</b> <span class="s">${L('Written by the team, not calculated from the data.', 'كتبها الفريق، وليست محسوبة من البيانات.')}</span><p dir="auto">${esc(t)}</p></div>`;
     return quiet ? '' : `<div class="note open"><b>${L('And why did that happen?', 'ولماذا حدث هذا؟')}</b><p>${L('These numbers do not know it. A good question for the team:', 'هذه الأرقام لا تعرفه. سؤال جيد للفريق:')} ${E(asks[0])}</p></div>`;
   }
   const gfull = (i, v) => (group(i, v).name ? gname(i, v) : `${splitName(i)} ${gname(i, v)}`);
   // two columns, before and now; every tile on the page has the same scale
-  const tile = (head, a, b, mx, cls, say, f = nf, subs, about) => `<div class="tile"><b dir="auto">${esc(head)}</b>${about ? `<span class="s">${E(about)}</span>` : ''}<div class="cols">${[a, b].map((v, k) => `<div><span class="n">${f(v)}</span><i class="${k ? cls || 'same' : 'old'}" style="height:${Math.max(2, v / mx * 120)}px;animation-delay:${k * 0.35}s"></i><small>${short(k)}</small>${subs ? `<small class="n">${subs[k]}</small>` : ''}</div>`).join('')}</div><p class="${cls}">${say}</p></div>`;
+  const tile = (head, a, b, mx, cls, say, f = nf, subs, about) => `<div class="tile"><b dir="auto">${esc(head)}</b>${about ? `<span class="s">${E(about)}</span>` : ''}<div class="cols">${[a, b].map((v, k) => `<div><span class="n">${f(v)}</span><i class="${k ? cls || 'same' : 'old'}" style="height:${Math.max(2, v / mx * 100)}px;animation-delay:${k * 0.35}s"></i><small>${short(k)}</small>${subs ? `<small class="n">${subs[k]}</small>` : ''}</div>`).join('')}</div><p class="${cls}">${say}</p></div>`;
   const more = (extra) => `<div class="more">${extra}<button type="button" class="btn" data-step="0">${L('Show how it is worked out', 'أرني طريقة الحساب')}</button>`;
   function answer () {
     const c = S.c; const t = N.total(c); const dn = t.d < 0; const D = Math.abs(t.d); const split = N.best(c); const noun = E(c.noun || title(c)); const day = P.daily ? L(' a day', ' في اليوم') : ''; const w = dn ? L('drop', 'الانخفاض') : L('rise', 'الزيادة');
