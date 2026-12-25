@@ -19,7 +19,7 @@ A **dashboard** extension.
 
 | Tab | What you set |
 |---|---|
-| Data | The data sheet, the style code with your fields and words, size and languages of the window, the explaining pages, the copy buttons |
+| Data | The data sheet, the style code with your fields and words, size and languages of the window, the explaining pages, the copy and Excel buttons |
 | Rule | The number from which each sign is on, whether it is enough on its own, how many of the others are needed, how long a request lives |
 | Card | Title, info text on hover, the line with the two groups, the dots, the label, style, color, font, text size |
 
@@ -28,6 +28,8 @@ A **dashboard** extension.
 - **The rule:** a customer is on the list when one sign that is enough on its own is on, or when enough of the other signs are on. The two groups stay apart, on the card and in the list, because they are valuable for different reasons.
 - **The order:** in each group, the request that ends first is on top.
 - **The days left follow the clock,** not the last refresh. A request that ended since the refresh leaves the list, and the window says so.
+- **Facts about the customer,** such as a city or the first order, can be shown in the details. They are part of the exported list, never of the rule.
+- **The list goes further** with **Copy this list** or **Download Excel**.
 - **A new customer without history** has empty signs. That is not the same as zero, and the sentence says so.
 - **It means "look here first", not "say yes".** The third page of the window says what the list does not know.
 - **Leave out what must not decide,** such as age, gender or nationality.
@@ -42,5 +44,6 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.0**: Facts about the customer in the details and in the exported list. The list can be saved as an Excel file.
 - **1.0.1**: A pasted style code works at once, also with other text around it. A code can be opened from a file. The card says when its style code is still missing.
 - **1.0.0**: First version.

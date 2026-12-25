@@ -1,6 +1,6 @@
 /* The window of Take Care: three short pages the first time (one customer, the rule, what the list is for), then the list.
  * The cases arrive with the window, so nothing is read here. Every text of the data and of the guide is shown as text, never as HTML. */
-/* global tableau, TakeCare, ExtFonts, copyText */
+/* global tableau, TakeCare, ExtFonts, copyText, TableFile */
 'use strict';
 
 (async function () {
@@ -18,6 +18,7 @@
   const full = (s, v) => (s.kind === 'amount' ? money(v) : W.iso(nf(v))); const tile = (s, v) => (v === null ? '–' : fill(s.show || '{v}', { v: W.iso(s.kind === 'amount' ? short(v) : nf(v)) }));
   const MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
   const when = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]}${L(', ', '، ')}${W.iso(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))}`; };
+  const day = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]} ${W.iso(d.getFullYear())}`; }; const p2 = (n) => String(n).padStart(2, '0');
   const tone = (c) => (c.days === null ? '' : c.days < 2 ? 'hot' : c.days < 4 ? 'mid' : 'ok'); const isNew = (c) => c.v.every((v) => v === null || v === 0) && c.v.some((v) => v === null);
   function sentence (c) {
     const known = guide.signs.map((s, i) => ({ s, v: c.v[i] })).filter((x) => x.v !== null && (x.v > 0 || x.s.alone)); const facts = known.map(({ s, v }) => fill(s.say, { v: full(s, v) })); const text = facts.length > 1 && !ar() ? `${facts.slice(0, -1).join(', ')} and ${facts[facts.length - 1]}` : facts.join('، و');
@@ -27,6 +28,8 @@
   // ---------------------------------------------------------------- pieces
   const track = (c) => { if (c.part === null) return ''; const gone = LIFE - Math.min(LIFE, Math.ceil(c.part)); return `<span class="track" aria-hidden="true">${Array.from({ length: LIFE }, (_, i) => `<i class="${i < gone ? 'gone' : ''}"></i>`).join('')}</span>`; };
   const tiles = (c) => `<span class="tiles" style="--n:${guide.signs.length}">${guide.signs.map((s, i) => `<span class="tile${c.on[i] ? ' on' : ''}"><small>${E(s.name)}</small><b>${esc(tile(s, c.v[i]))}</b></span>`).join('')}</span>`;
+  const factText = (f, x) => (x.day ? day(x.day) : typeof x.n === 'number' ? fill(f.show || '{v}', { v: W.iso(nf(x.n)) }) : x.s || '–');
+  const facts = (c) => { const l = (guide.facts || []).map((f, i) => ({ f, x: (c.facts || [])[i] })).filter((o) => o.x); return l.length ? `<p class="s fh">${L('About the customer. Not part of the rule.', 'عن العميل. لا يدخل في القاعدة.')}</p><div class="tiles facts" style="--n:${Math.min(4, l.length)}">${l.map(({ f, x }) => `<span class="tile"><small>${E(f.name)}</small><b><bdi>${esc(factText(f, x))}</bdi></b></span>`).join('')}</div>` : ''; };
   const ask = (c) => (c.ask === null ? '' : `${E(guide.ask.name)} ${esc(W.iso(short(c.ask)))}`);
   const rule = () => { const one = guide.signs.filter((s) => s.alone); const rest = guide.signs.filter((s) => !s.alone); const li = (s) => `<li>${esc(fill(s.full || s.name, { v: full(s, s.from) }))}</li>`; const need = Math.min(+guide.need || 1, rest.length);
     return `${one.length ? `<div><h3>${L('Enough on its own', 'تكفي وحدها')}</h3><ul>${one.map(li).join('')}</ul></div>` : ''}${rest.length ? `<div><h3>${one.length ? L(`Or at least ${need} of these ${rest.length}`, `أو ${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`) : L(`At least ${need} of these ${rest.length}`, `${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`)}</h3><ul>${rest.map(li).join('')}</ul></div>` : ''}`; };
@@ -43,15 +46,27 @@
   ];
 
   // ---------------------------------------------------------------- the list
-  const row = (c) => { const i = M.live.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}"><b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
+  const row = (c) => { const i = M.live.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}"><b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${facts(c)}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
   function list () {
     const n = people(M.list); const more = M.list.length > n ? L(`, with ${W.asks(M.list.length)}`, `، ولهم ${W.asks(M.list.length)}`) : ''; const parts = [0, 1].map((g) => M.list.filter((c) => c.group === g)); const soon = M.rest.filter((c) => c.days !== null && c.days < 1).length; const seg = (v, t, k) => `<button type="button" data-all="${v}" aria-pressed="${S.all === !!v}">${t} ${W.iso(k)}</button>`;
     const notes = [!S.all && M.rest.length ? L(`${M.rest.length} more ${M.rest.length === 1 ? 'request is' : 'requests are'} waiting outside this list${soon ? `, and ${soon} of them ${soon === 1 ? 'has' : 'have'} less than a day left` : ''}.`, `خارج هذه القائمة ينتظر أيضًا ${W.asks(M.rest.length)}${soon ? `، منها ${W.iso(soon)} باقٍ لها أقل من يوم` : ''}.`) : '', M.gone ? L(`${W.asks(M.gone)} ended since the data was refreshed.`, `انتهى ${W.asks(M.gone)} منذ آخر تحديث للبيانات.`) : '', P.asof ? L(`Data of ${when(P.asof)}. A request answered after that stays here until the next refresh.`, `بيانات ${when(P.asof)}. الطلب الذي تم الرد عليه بعدها يبقى هنا حتى التحديث القادم.`) : ''].filter(Boolean);
     return `<h2>${n ? L(`${W.who(n)} waiting${more}. Start at the top.`, `${W.who(n)} في الانتظار${more}. ابدأ من الأعلى.`) : L('No valuable customer is waiting', 'لا أحد من كبار العملاء في الانتظار')}</h2>
-      <div class="bar"><div class="seg" role="group">${seg(0, L('Valuable', 'كبار العملاء'), M.list.length)}${seg(1, L('All waiting', 'كل المنتظرين'), M.live.length)}</div>${cfg.copy && M.live.length ? `<button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button>` : ''}</div>
+      <div class="bar"><div class="seg" role="group">${seg(0, L('Valuable', 'كبار العملاء'), M.list.length)}${seg(1, L('All waiting', 'كل المنتظرين'), M.live.length)}</div>${cfg.copy && M.live.length ? `<div class="seg"><button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button><button type="button" class="btn" id="file">${L('Download Excel', 'تنزيل Excel')}</button></div>` : ''}</div>
       ${S.all ? M.live.map(row).join('') : parts.map((l, g) => (l.length ? `<h3 class="gh">${E((guide.groups || [])[g])} <span>${l.length}</span></h3>${l.map(row).join('')}` : '')).join('')}${notes.map((t) => `<p class="s">${esc(t)}</p>`).join('')}${(P.missing || []).length ? `<p class="warn">${L('Not on the data sheet: ', 'غير موجود في شيت البيانات: ')}<bdi>${esc(P.missing.join(', '))}</bdi></p>` : ''}`;
   }
-  function table () { const clean = (s) => String(s).replace(/[\u2066\u2069]/g, '').replace(/[\t\n]+/g, ' ').replace(/^[=+@-]/, "'$&"); const rows = (S.all ? M.live : M.list).map((c) => [c.id, c.ask ?? '', c.end === null ? '' : when(c.end), ...c.v.map((v) => v ?? '')]); return [[guide.id, (guide.ask || {}).field || '', guide.ends, ...guide.signs.map((s) => T(s.name))], ...rows].map((r) => r.map((x) => (typeof x === 'number' ? x : clean(x))).join('\t')).join('\n'); }
+  // the list as columns, for the clipboard and for the Excel file: a field that is not on the sheet has no column
+  function columns () {
+    const of = (name, type, get) => ({ name, type, get }); const c0 = M.live[0] || {}; const type = (x) => ('day' in x ? 'date' : 'n' in x ? 'float' : 'string');
+    return [of(guide.id, 'string', (c) => c.id), of((guide.ask || {}).field || '', 'float', (c) => c.ask), of(guide.ends, 'date-time', (c) => c.end), ...guide.signs.map((s, i) => of(T(s.name), 'float', (c) => c.v[i])),
+      ...(guide.facts || []).map((f, i) => ((c0.facts || [])[i] ? of(T(f.name), type(c0.facts[i]), (c) => { const x = c.facts[i]; return x.day ?? x.n ?? (x.s || null); }) : null))].filter((c) => c && c.name);
+  }
+  const shown = () => (S.all ? M.live : M.list);
+  async function excel () { // the file takes a time as it reads in UTC: give it the clock of the data
+    const cols = columns(); const utc = (t) => { const d = new Date(t); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes())); }; const file = TableFile.create('xlsx', { columns: cols, sheet: 'List' });
+    await file.add(shown().map((c) => cols.map((k) => { const v = k.get(c); return v !== null && /^date/.test(k.type) ? utc(v) : v; }))); const d = new Date(); const a = document.createElement('a'); a.href = URL.createObjectURL(await file.finish());
+    a.download = `${cfg.title} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.xlsx`.replace(/[\\/:*?"<>|]+/g, '-'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  function table () { const clean = (s) => String(s).replace(/[\u2066\u2069]/g, '').replace(/[\t\n]+/g, ' ').replace(/^[=+@-]/, "'$&"); const cols = columns(); const text = (k, v) => { if (v === null || v === undefined) return ''; if (!/^date/.test(k.type)) return v; const d = new Date(v); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}${k.type === 'date' ? '' : ` ${p2(d.getHours())}:${p2(d.getMinutes())}`}`; }; const rows = shown().map((c) => cols.map((k) => text(k, k.get(c)))); return [cols.map((k) => k.name), ...rows].map((r) => r.map((x) => (typeof x === 'number' ? x : clean(x))).join('\t')).join('\n'); }
 
   // ---------------------------------------------------------------- something is missing: say what, and who can fix it
   function problem () {
@@ -72,6 +87,7 @@
   const focus = (q) => { const e = $('main').querySelector(q); if (e) e.focus({ preventScroll: true }); };
   $('main').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (b.id === 'file') { b.disabled = true; let ok = true; try { await excel(); } catch (err) { ok = false; console.error(err); } b.disabled = false; b.textContent = ok ? L('Excel file sent', 'تم إرسال الملف') : L('Not allowed here: copy the list', 'غير مسموح هنا: انسخ القائمة'); return; }
     if (d.copy) { const ok = await copyText(d.copy === 'all' ? table() : $('say').textContent.replace(/[\u2066\u2069]/g, '')); if (!ok && d.copy === 'one') getSelection().selectAllChildren($('say')); b.textContent = ok ? L('Copied', 'تم النسخ') : d.copy === 'one' ? L('Selected: press Ctrl + C', 'تم التحديد: اضغط Ctrl + C') : L('Copying is not allowed here', 'النسخ غير مسموح هنا'); return; }
     if (d.step) { S.step = +d.step; draw(); $('main').scrollTop = 0; focus('.btn.main, .hd'); } else if (d.all) { S.all = d.all === '1'; S.open = -1; draw(); focus(`[data-all="${d.all}"]`); } else if (d.row) { S.open = S.open === +d.row ? -1 : +d.row; draw(); focus(`[data-row="${d.row}"]`); }
   });

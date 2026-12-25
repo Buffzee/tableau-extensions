@@ -24,7 +24,7 @@
     refresh (cfg) { $('firstField').hidden = cfg.langs !== 'both'; },
     fill (cfg, ctx) {
       $('sheets').replaceChildren(...(ctx.sheets || []).map((v) => Object.assign(document.createElement('option'), { value: v }))); signs();
-      $('which').textContent = (cfg.guide.signs || []).length ? `Reads ${[cfg.guide.id, (cfg.guide.ask || {}).field, cfg.guide.ends, ...cfg.guide.signs.map((s) => s.field)].filter(Boolean).join(', ')}.` : 'These are the buyers of a made-up shop. Paste a style code to bring in your own fields.';
+      $('which').textContent = (cfg.guide.signs || []).length ? `Reads ${[cfg.guide.id, (cfg.guide.ask || {}).field, cfg.guide.ends, ...cfg.guide.signs.map((s) => s.field), ...(cfg.guide.facts || []).map((f) => f.field)].filter(Boolean).join(', ')}.` : 'These are the buyers of a made-up shop. Paste a style code to bring in your own fields.';
     }
   });
   // the other way to bring in a code, for a window that does not let you paste

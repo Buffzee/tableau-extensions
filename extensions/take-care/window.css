@@ -30,5 +30,6 @@ main { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24
 .row { margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; } .row.big { border-color: color-mix(in srgb, var(--accent) 35%, #fff); background: color-mix(in srgb, var(--accent) 2.5%, #fff); }
 .hd { display: grid; grid-template-columns: 170px minmax(0, 1fr) 168px; gap: 14px; align-items: center; width: 100%; padding: 11px 14px; border: 0; border-radius: 14px; background: none; text-align: start; } .hd:hover { background: #1f2a4408; }
 .who bdi { display: block; font-weight: 700; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .who small, .lf small { display: block; font-size: 14px; color: var(--soft); line-height: 1.5; } .lf b { display: block; color: var(--tx); line-height: 1.4; }
+.fh { margin: 14px 0 6px; } .facts { max-width: 720px; margin-bottom: 14px; } .facts b { color: var(--ink); overflow-wrap: anywhere; }
 .more { padding: 2px 14px 16px; } .more p { max-width: 84ch; margin-bottom: 10px; }
 @media (max-width: 760px) { h2 { font-size: 23px; } main { padding: 16px 16px 30px; } header { flex-wrap: wrap; } header strong { flex-basis: 100%; } .two { grid-template-columns: 1fr; } .hd { grid-template-columns: minmax(0, 1fr) 160px; } .hd .tiles { grid-column: 1 / -1; grid-row: 2; } .tiles { grid-template-columns: 1fr 1fr; } }

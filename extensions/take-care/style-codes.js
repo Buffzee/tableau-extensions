@@ -5,8 +5,8 @@
     prefix: 'TC1', name: 'Take Care',
     codes: [{
       title: 'Buyers who asked for credit', image: 'guide-images/hero.png', alt: 'The card with four valuable customers, and the list behind it.',
-      fields: [['Detail', 'Buyer, Answer By, Refreshed, Sudden Spend'], ['Detail', 'SUM(Credit Asked), SUM(Usual Spend), SUM(Orders A Month), SUM(Years With Us), SUM(Paid On Time), SUM(Spend Last Month)']],
-      names: [['Buyer', 'the customer'], ['Credit Asked', 'the amount asked for'], ['Answer By', 'the day and time when the request ends'], ['Refreshed', 'when the data was refreshed'], ['Usual Spend', 'sign, enough on its own'], ['Orders A Month', 'sign'], ['Years With Us', 'sign'], ['Paid On Time', 'sign'], ['Spend Last Month', 'a line in the details'], ['Sudden Spend', 'a caution when it is true']],
+      fields: [['Detail', 'Buyer, Answer By, Refreshed, Sudden Spend, City, First Order'], ['Detail', 'SUM(Credit Asked), SUM(Usual Spend), SUM(Orders A Month), SUM(Years With Us), SUM(Paid On Time), SUM(Spend Last Month), SUM(Shops)']],
+      names: [['Buyer', 'the customer'], ['Credit Asked', 'the amount asked for'], ['Answer By', 'the day and time when the request ends'], ['Refreshed', 'when the data was refreshed'], ['Usual Spend', 'sign, enough on its own'], ['Orders A Month', 'sign'], ['Years With Us', 'sign'], ['Paid On Time', 'sign'], ['Spend Last Month', 'a line in the details'], ['Sudden Spend', 'a caution when it is true'], ['City', 'about the customer, optional'], ['First Order', 'about the customer, optional'], ['Shops', 'about the customer, optional']],
       words: [{ at: ['title'], where: 'Card → Title' }, ...signs, { at: ['guide', 'decider', 0], where: 'Who gives the answer' }, { at: ['guide', 'unit', 0], where: 'How an amount is written ({v} = the number)' }],
       set: { dataSheet: 'Take Care Data', title: 'Take care', look: 'solid', accent: '#c93a26', langs: 'both', firstLang: 'en', guide }
     }]

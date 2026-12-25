@@ -23,6 +23,8 @@
  * how      optional: one more sentence under the rule
  * more     optional, { field, say }: a line in the details; {p} is its share of the amount asked for
  * flag     optional, { field, say }: a caution in the details when that field is true
+ * facts    optional, [{ field, name, show }]: more about the customer, in the details and in the exported list. Texts, numbers or days.
+ *          Never part of the rule, and the window says so. show is for a number, as in signs
  * limits   what the list does not know, one line each
  */
 window.TAKE_CARE_SAMPLE = {
@@ -37,5 +39,6 @@ window.TAKE_CARE_SAMPLE = {
   how: ['The usual spend is the middle value of the last 12 months, so one big order last week does not count.', 'الإنفاق المعتاد هو القيمة الوسطى لآخر 12 شهرًا، فطلب كبير واحد الأسبوع الماضي لا يُحسب.'],
   more: { field: 'Spend Last Month', say: ['Spend last month: {v}, which is {p} of the amount asked for.', 'الإنفاق في الشهر الماضي: {v}، أي {p} من المبلغ المطلوب.'] },
   flag: { field: 'Sudden Spend', say: ['Most of this spend came shortly before the request.', 'معظم هذا الإنفاق جاء قبل الطلب بوقت قصير.'] },
+  facts: [{ field: 'City', name: ['City', 'المدينة'] }, { field: 'First Order', name: ['First order', 'أول طلب'] }, { field: 'Shops', name: ['Shops', 'الفروع'], show: ['{v|shop|shops}', '{v|فرع واحد|فرعان|فروع|فرعًا}'] }],
   limits: [['Whether an invoice is in dispute. The decision stays with the credit team.', 'هل توجد فاتورة محل خلاف. القرار يبقى عند فريق الائتمان.']]
 };
