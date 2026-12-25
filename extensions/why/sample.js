@@ -6,7 +6,8 @@
  * splits   the fields that can explain a change. They stand on the data sheet, next to the numbers.
  *   field    the name of the field on that sheet
  *   name     what the reader sees on the button; by = the same inside a sentence: "we split the orders by …"
- *   groups   optional, by value: { name, about }: another name for a value, and one sentence that says what it is
+ *   groups   optional, by value: { name, about, less, more }: another name for a value, one sentence that says what it is, and the
+ *            headline when there are fewer or more of them: "Fewer repeat orders"
  *   needs    optional, { field: value }: offer this split only inside that group
  * cards    the numbers that can be explained
  *   name     exactly the name of the card (that is how the Why? button on a KPI Card finds it)
@@ -21,7 +22,7 @@
 window.WHY_SAMPLE = {
   splits: [
     { field: 'Order Type', name: ['Order type', 'نوع الطلب'], by: ['type', 'النوع'], groups: {
-      Repeat: { name: ['Repeat orders', 'طلبات متكررة'], about: ['The customer has ordered before.', 'العميل اشترى من قبل.'] },
+      Repeat: { name: ['Repeat orders', 'طلبات متكررة'], about: ['The customer has ordered before.', 'العميل اشترى من قبل.'], less: ['Fewer repeat orders', 'الطلبات المتكررة أقل'], more: ['More repeat orders', 'الطلبات المتكررة أكثر'] },
       First: { name: ['First orders', 'أول طلب'], about: ['The first order of a new customer.', 'أول طلب لعميل جديد.'] } } },
     { field: 'Order Size', name: ['Order size', 'حجم الطلب'], by: ['size', 'الحجم'], groups: {
       Small: { name: ['Small', 'صغير'] }, Medium: { name: ['Medium', 'متوسط'] }, Large: { name: ['Large', 'كبير'] } } },

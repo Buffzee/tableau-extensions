@@ -53,7 +53,7 @@
 
   async function answer (text) {
     if (busy) return; busy = true; ready = null; draw(); let load;
-    try { load = await WhyReader.read(dash(), cfg, WhySettings.guideOf(cfg), text); } catch (e) { load = { problem: String((e && e.message) || e) }; }
+    try { const g = WhySettings.guideOf(cfg); load = await WhyReader.read(dash(), cfg, g, text); const n = await daySheet(); if (n) load.days = await WhyReader.days(dash(), n, g, load); } catch (e) { load = { problem: String((e && e.message) || e) }; }
     busy = false; draw(); rest(); show(load);
   }
   async function show (load) {
@@ -71,10 +71,11 @@
     } catch (e) { problem = String((e && e.message) || e); }
     busy = false; if (problem) { draw(); show({ problem }); } else answer(text);
   }
+  let found = ''; const daySheet = async () => { if (!cfg.datesSheet && !found) { try { await firstDates(); } catch (e) { /* no days, no line */ } } return cfg.datesSheet || found; };
   // the days that are in the data: from the sheet that was chosen, or the first one on the dashboard with a date
   async function firstDates () {
     if (cfg.datesSheet) return WhyReader.dates(dash(), cfg.datesSheet);
-    for (const w of dash().worksheets) { if (WhySettings.same(w.name, cfg.dataSheet)) continue; try { return await WhyReader.dates(dash(), w.name); } catch (e) { /* the next one */ } }
+    for (const w of dash().worksheets) { if (WhySettings.same(w.name, cfg.dataSheet)) continue; try { const d = await WhyReader.dates(dash(), w.name); found = w.name; return d; } catch (e) { /* the next one */ } }
     throw new Error('nodate|');
   }
   async function openFormat () {

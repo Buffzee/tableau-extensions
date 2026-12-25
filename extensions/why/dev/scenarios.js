@@ -17,11 +17,12 @@
     return { columns: [col('Why Key', 'string'), col('Why Period', 'string'), col('Order Type', 'string'), col('Order Size', 'string'), col('Region', 'string'), col('Gift Wrap', 'string'), col('SUM(Orders)', 'float'), col('AGG(Refunds Approved)', 'int'), col('SUM(Refunds Decided)', 'int')],
       rows: [...sum].map(([k, m]) => [dv(key), ...JSON.parse(k).map(dv), { value: String(m[0]), nativeValue: null, formattedValue: String(m[0]) }, dv(m[1]), dv(m[2])]) }; // a decimal that arrives as text
   };
-  const daily = (list) => ({ columns: [col('DAY(Order Date)', 'date'), col('SUM(Orders)', 'int')], rows: [...new Set(list.map((f) => f.day))].map((x) => [{ value: x + ' 00:00:00', nativeValue: new Date(x), formattedValue: x }, dv(list.filter((f) => f.day === x).reduce((s, f) => s + f.x, 0))]) });
+  const daily = (list) => { const sum = new Map(); list.forEach((f) => { const k = f.day + '|' + f.t; sum.set(k, (sum.get(k) || 0) + f.x); }); return { columns: [col('DAY(Order Date)', 'date'), col('Order Type', 'string'), col('SUM(Orders)', 'int')], rows: [...sum].map(([k, x]) => { const [d, t] = k.split('|'); return [{ value: d + ' 00:00:00', nativeValue: new Date(d), formattedValue: d }, dv(t), dv(x)]; }) }; };
   const make = (list, config = {}, value = '') => () => ({ params: [{ name: 'Why Request', value }], config, dashboard: { sheets: ['Daily Orders', 'Why Data'], filters: [], data: { 'Daily Orders': daily(list), 'Why Data': sheet(list) } } });
   const all = facts(); window.__whyFacts = facts;
   MockTableau.scenario('a shop', make(all));
   MockTableau.scenario('starts in Arabic', make(all, { firstLang: 'ar' }));
+  MockTableau.scenario('with a note from the team', make(all, { notes: { Orders: { en: 'The voucher for returning customers ended on 30 November.', ar: 'انتهى كوبون العملاء الحاليين يوم 30 نوفمبر.' } } }));
   MockTableau.scenario('filtered to one region', make(facts((f) => f.r === 'North')));
   MockTableau.scenario('nothing for these filters', () => { const s = make(all)(); s.dashboard.data['Why Data'] = sheet([]); return s; });
   MockTableau.scenario('no parameter', () => ({ ...make(all)(), params: [] }));

@@ -72,5 +72,14 @@
     } finally { if (off) off(); }
     throw last || new Error(old ? 'late|' : 'empty|');
   }
-  window.WhyReader = { request, text, dates, month, read, pack };
+  // the same numbers day by day, from the sheet with the days: whatever it has of the fields and numbers of the guide. The window checks them against the answer.
+  async function days (dashboard, name, guide, load) {
+    try {
+      const { columns, rows } = await rowsOf(dashboard, name); const find = (n) => columns.find((c) => same(bare(c.fieldName), n)); const c = columns.find((x) => /^date/.test(String(x.dataType || '').toLowerCase())); if (!c) return null;
+      const meas = load.meas.filter(find); const splits = guide.splits.map((s) => s.field).filter(find); if (!meas.length) return null; const from = load.periods[0].from; const to = load.periods[1].to; const sum = new Map();
+      rows.forEach((r) => { const d = day(r[c.index]); if (!d || d < from || d > to) return; const k = JSON.stringify([d, ...splits.map((f) => word(r[find(f).index]))]); const m = sum.get(k) || meas.map(() => 0); meas.forEach((n, i) => { m[i] += num(r[find(n).index]); }); sum.set(k, m); });
+      return { splits, meas, rows: [...sum].map(([k, m]) => [...JSON.parse(k), ...m]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) };
+    } catch (e) { return null; } // the answer does not need it
+  }
+  window.WhyReader = { request, text, dates, month, read, pack, days };
 })();

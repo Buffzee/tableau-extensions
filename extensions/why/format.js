@@ -4,8 +4,9 @@
 
 (function () {
   const tile = (bg, ring, dot) => `linear-gradient(${dot},${dot}) 7px 50%/12px 12px no-repeat ${bg};box-shadow:inset 0 0 0 1.5px ${ring};border-radius:99px`;
-  FormatDialog.start({
-    prefix: 'WH1', name: 'Why?', nums: ['textSize'],
+  const $ = (id) => document.getElementById(id); const FIELDS = { noteEn: 'en', noteAr: 'ar', noteUntil: 'until' };
+  const fd = FormatDialog.start({
+    prefix: 'WH1', name: 'Why?', nums: ['textSize'], byName: ['notes'],
     looks: [
       { name: 'Outline', text: 'White, with a line', pv: tile('#fff', '#1f2a44', '#e8503a'), set: { look: 'outline', color: '#1f2a44', accent: '#e8503a' } },
       { name: 'Navy', text: 'Stands out', pv: tile('#1f2a44', '#1f2a44', '#e8503a'), set: { look: 'solid', color: '#1f2a44', accent: '#e8503a' } },
@@ -14,8 +15,12 @@
     ],
     refresh (cfg) { document.getElementById('firstField').hidden = cfg.langs !== 'both'; },
     fill (cfg, ctx) {
+      const pick = $('noteCard'); const old = pick.value; const list = ((cfg.guide.cards || []).length ? cfg.guide : window.WHY_SAMPLE).cards; pick.replaceChildren(...list.map((c) => Object.assign(document.createElement('option'), { value: c.name, textContent: c.name }))); if (list.some((c) => c.name === old)) pick.value = old; showNote(cfg);
       const { cards, splits } = cfg.guide; const options = (id, list) => document.getElementById(id).replaceChildren(...(list || []).map((v) => Object.assign(document.createElement('option'), { value: v }))); options('sheets', ctx.sheets); options('params', ctx.params);
       document.getElementById('which').textContent = (cards || []).length ? `Explains ${cards.map((c) => c.name).join(', ')}. Splits them by ${(splits || []).map((s) => s.field).join(', ')}.` : 'These are the numbers of a made-up shop. Paste a style code to bring in your own.';
     }
   });
+  function showNote (cfg) { const n = FormatDialog.get(cfg.notes, $('noteCard').value); Object.entries(FIELDS).forEach(([id, k]) => { $(id).value = n[k] || ''; }); }
+  $('noteCard').addEventListener('change', (e) => { e.stopPropagation(); showNote(fd.cfg); });
+  Object.entries(FIELDS).forEach(([id, k]) => $(id).addEventListener('input', () => { FormatDialog.put(fd.cfg.notes, $('noteCard').value, { [k]: $(id).value.trim() }); fd.schedule(); }));
 })();

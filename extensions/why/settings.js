@@ -3,6 +3,7 @@
   'use strict';
   const DEFAULTS = {
     guide: {}, // empty = the sample shop (sample.js): the numbers it explains, and the groups it splits them by
+    notes: {}, // by card: { en, ar, until }: what the team knows about the change, shown apart from the numbers
     dataSheet: 'Why Data', datesSheet: '', param: 'Why Request',
     langs: 'both', firstLang: 'en', // both | en | ar
     label: 'Why did it change?', hint: 'Which groups made a number go up or down', iconOnly: false,

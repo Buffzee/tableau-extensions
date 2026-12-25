@@ -43,6 +43,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.0**: The window opens with one plain sentence and a before and after picture; day by day as a line, when the sheet with the days has the field; the calculation is one click further; a note from the team per number, with an end date.
 - **1.0.2**: The page that asks which number shows the total of the card first, and the daily average below it.
 - **1.0.1**: The window opens with the short answer, and says in plain words why days are compared.
 - **1.0.0**: First version.
