@@ -43,5 +43,6 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.0.2**: The page that asks which number shows the total of the card first, and the daily average below it.
 - **1.0.1**: The window opens with the short answer, and says in plain words why days are compared.
 - **1.0.0**: First version.
