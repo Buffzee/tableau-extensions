@@ -4,12 +4,13 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.9.0" />
+  <meta name="ext-version" content="1.10.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Month Compare Plus (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.9.0" />
+  <link rel="stylesheet" href="./format.css?v=1.10.1" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./format.js?v=1.9.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.10.1"></script>
+  <script src="./format.js?v=1.10.1" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -144,6 +145,16 @@
             <label class="fx-field">Background <select name="background"><option value="transparent">Transparent</option><option value="white">White</option><option value="custom">Custom color</option></select></label>
             <label class="fx-color" id="bgColorField">Color <input type="color" name="bgColor" /></label>
           </div>
+        </section>
+        <section>
+          <h2>Use this setup on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg" role="status">The code holds the lines, colors, buttons and the look. The name, the title and the info text stay with their sheet.</p>
         </section>
       </div>
     </main>

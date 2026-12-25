@@ -16,6 +16,8 @@
   const STYLE_KEYS = ['infoColor', 'infoFill', 'subtitleSize', 'subtitleColor', 'thickness', 'barSize', 'corners', 'track', 'colorMode', 'barColor', 'barColor2', 'gradientSpan',
     'labelContent', 'labelPos', 'labelAlign', 'longNames', 'fontFamily', 'labelSize', 'valueSize', 'valueWeight', 'labelColor', 'valueColor',
     'titleSize', 'titleAlign', 'showTitle', 'nullLast', 'background', 'bgColor', 'subShade', 'donutHole', 'showLegend', 'donutLegend', 'donutLine', 'donutCenter', 'memberColors'];
+  // a code from the guide or written by hand may also hold these; Copy style code leaves them out
+  const PASTE_KEYS = [...STYLE_KEYS, 'chart', 'sort', 'memberOrder', 'breakOrder', 'memberNotes', 'title', 'info', 'switcher'];
   // Team presets: built into the extension, the same for everyone (send a style code to add one)
   const TEAM_PRESETS = [
     { name: 'Amber, thin', style: { thickness: 'thin', corners: 'pill', track: 'none', colorMode: 'single', barColor: '#f2b01e', labelContent: 'both', labelPos: 'auto', nullLast: false } },
@@ -24,12 +26,12 @@
   const LS_PRESETS = 'barlist.presets.v1'; const LS_DEFAULT = 'barlist.defaultStyle.v1';
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const pick = (o) => Object.fromEntries(STYLE_KEYS.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+  const pick = (o, keys = STYLE_KEYS) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
   const encode = (style) => 'BL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(style))));
   function decode (code) {
-    const m = String(code || '').trim().match(/^BL1:([A-Za-z0-9+/=]+)$/);
+    const m = String(code || '').replace(/\s+/g, '').match(/^BL1:([A-Za-z0-9+/=]+)$/);
     if (!m) throw new Error('This is not a Bar List style code (it starts with BL1:).');
-    return pick(JSON.parse(decodeURIComponent(escape(atob(m[1])))));
+    return pick(JSON.parse(decodeURIComponent(escape(atob(m[1])))), PASTE_KEYS);
   }
   function allPresets () { return [...TEAM_PRESETS.map((x) => ({ ...x, team: true })), ...lsGet(LS_PRESETS, [])]; }
   function presetMsg (text, ok) { const el = $('presetMsg'); el.textContent = text; el.className = 'fx-hint ' + (ok ? 'ok' : 'err'); }
@@ -43,7 +45,7 @@
   function syncDefaultBox () { const x = current(); $('presetDefault').checked = !!x && JSON.stringify(lsGet(LS_DEFAULT, null)) === JSON.stringify(x.style); $('presetDelete').disabled = !x || x.team; }
   function applyStyle (style, label) {
     // member colors are added to the ones already here, by name
-    Object.assign(cfg, style, { memberColors: { ...cfg.memberColors, ...(style.memberColors || {}) } });
+    Object.assign(cfg, style, { memberColors: { ...cfg.memberColors, ...(style.memberColors || {}) } }, style.memberNotes ? { memberNotes: { ...cfg.memberNotes, ...style.memberNotes } } : {});
     fillSimple(); drawMembers(); refresh(); scheduleSave();
     presetMsg(`Applied ${label}.`, true);
   }
@@ -74,9 +76,8 @@
     $('presetCopy').addEventListener('click', async () => {
       const code = encode(pick(cfg)); const ta = $('presetCode');
       ta.hidden = false; ta.value = code; ta.select(); $('presetCodeRow').hidden = true;
-      let ok = false;
-      try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard */ } }
-      presetMsg(ok ? 'Style code copied. Paste it into another Bar List (Presets → Paste style code), or send it to add it as a team preset.' : 'Select the code above and copy it (Cmd/Ctrl + C).', true);
+      const ok = await copyText(code);
+      presetMsg(ok ? 'Style code copied. Paste it into another Bar List (Presets → Paste style code), or send it to add it as a team preset.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
     });
     $('presetPaste').addEventListener('click', () => { const ta = $('presetCode'); ta.hidden = false; ta.value = ''; ta.focus(); $('presetCodeRow').hidden = false; presetMsg('', true); });
     $('presetUseCode').addEventListener('click', () => {

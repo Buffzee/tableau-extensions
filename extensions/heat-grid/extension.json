@@ -1,7 +1,7 @@
 {
   "name": "Heat Grid",
   "manifestName": "HeatGrid",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Two fields as a grid of cells that get darker with the number, such as weekday by hour, with a curve for the columns and bars for the rows.",
   "entry": "index.html",
   "icon": "icon.png",

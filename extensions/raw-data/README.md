@@ -61,5 +61,6 @@ Written for this repository. It uses the menu and the Tableau library from [tabl
 
 ## Version history
 
+- **1.1.1**: Decimal columns of some databases (Postgres `numeric`) can arrive as text and then came out as empty cells: now they are numbers in the file.
 - **1.1.0**: **Columns that prove the number**. For each card you list the columns a reader needs to check it. They come first in the file, and the About sheet says how the number is made. Setups made before keep working.
 - **1.0.0**: first version.

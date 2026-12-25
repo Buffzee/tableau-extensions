@@ -1,7 +1,7 @@
 {
   "name": "Rich Table",
   "manifestName": "RichTable",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "A table that explains itself: badges, colored labels, steps joined by arrows, share rings and bars beside the numbers. Also a light list for large data, with a search that Tableau answers.",
   "entry": "index.html",
   "icon": "icon.png",

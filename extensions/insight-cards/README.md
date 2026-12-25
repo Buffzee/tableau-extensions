@@ -52,6 +52,8 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.1.3**: Copying the text and *Copy style code* work in windows that block the browser's clipboard.
+- **1.1.2**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.1.1**: 1.50000 now reads 1.5: a number without a format of its own no longer shows every decimal of the database. A number format set in Tableau with up to two decimals is kept.
 - **1.1.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.0.0**: First version.

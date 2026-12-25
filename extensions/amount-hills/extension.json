@@ -1,7 +1,7 @@
 {
   "name": "Amount Hills",
   "manifestName": "AmountHills",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Shows which amounts are asked for, as hills along a line of amounts stacked by group; every amount tells its share and how many stay below it.",
   "entry": "index.html",
   "icon": "icon.png",

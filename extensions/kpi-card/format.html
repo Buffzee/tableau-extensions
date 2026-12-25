@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.16.1" />
+  <meta name="ext-version" content="1.17.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format KPI Card</title>
-  <link rel="stylesheet" href="./format.css?v=1.16.1" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.16.1"></script>
-  <script src="./kpi-formula.js?v=1.16.1"></script>
-  <script src="./card-style.js?v=1.16.1"></script>
-  <script src="./format.js?v=1.16.1" defer></script>
+  <link rel="stylesheet" href="./format.css?v=1.17.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.17.0"></script>
+  <script src="../../shared/copy-text.js?v=1.17.0"></script>
+  <script src="./kpi-formula.js?v=1.17.0"></script>
+  <script src="./card-style.js?v=1.17.0"></script>
+  <script src="./format.js?v=1.17.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -214,6 +215,14 @@
           <div data-raw>
             <label class="fx-field">Parameter <input type="text" name="rawParam" maxlength="60" /></label>
             <p class="fx-hint">Needs a sheet with <b>Raw Data Export</b> on the same dashboard; its guide lists the parameter and the filter calculation. Each card asks for the set with its own name; choose another one, or no button, under <b>Cards</b>.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Why? button</h2>
+          <label class="fx-check"><input type="checkbox" name="whyBtn" /> Show Why? beside every change <small>(which groups made the number go up or down)</small></label>
+          <div data-why>
+            <label class="fx-field">Parameter <input type="text" name="whyParam" maxlength="60" /></label>
+            <p class="fx-hint">Needs the <b>Why?</b> extension on the same dashboard; its guide lists the parameter and the calculations. Each card asks with its own name; choose another one, or no button, under <b>Cards</b>.</p>
           </div>
         </section>
         <section>

@@ -1,7 +1,7 @@
 {
   "name": "Gauge Row",
   "manifestName": "GaugeRow",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "A row of gauges with the same three zones, one per group, for a number with a good and a bad side.",
   "entry": "index.html",
   "icon": "icon.png",

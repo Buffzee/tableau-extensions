@@ -36,3 +36,19 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 .ext h2 { margin: 0 0 4px; }
 pre { margin: 12px 0; padding: 12px 14px; overflow-x: auto; border: 1px solid #e6e5df; border-radius: 10px; background: #faf9f7; line-height: 1.5; }
 pre code { padding: 0; border: 0; background: none; }
+/* style codes on a guide page */
+.sc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 14px; margin: 18px 0; }
+.sc h3 { margin: 0; font-size: 17px; }
+.sc > img { max-height: 260px; width: auto; margin: 10px 0; border-radius: 8px; }
+.sc-fields { font-size: 14px; color: var(--ink2); overflow-wrap: anywhere; }
+.sc > textarea { display: block; width: 100%; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #faf9f7; color: var(--ink2); resize: vertical; overflow-wrap: anywhere; }
+.sc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; }
+.sc-say { font-size: 14px; color: #14804a; }
+.sc details { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+.sc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.sc details p { font-size: 14px; color: var(--ink2); }
+.sc td { width: 50%; overflow-wrap: anywhere; }
+.sc td b { font-weight: 600; } .sc td small { display: block; color: var(--ink3); }
+.sc td input, .sc td textarea { display: block; width: 100%; font: inherit; padding: 7px 10px; border: 1px solid #c9c8c0; border-radius: 7px; background: #fff; color: inherit; resize: vertical; }
+.sc-back { font: inherit; font-size: 14px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 4px 0; }
+:is(.btn, .sc-back, .sc summary, .sc input, .sc textarea):focus-visible { outline: 3px solid #9cc4f2; outline-offset: 2px; }

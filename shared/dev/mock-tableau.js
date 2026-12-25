@@ -82,6 +82,8 @@
   let served = []; // original row numbers of the last data read
   const selOrig = () => { try { return JSON.parse(sessionStorage.getItem('mock.sel') || '[]'); } catch (e) { return []; } };
   let readerOpen = false;
+  // &decimals=text : numbers with decimals arrive as Tableau sends a Postgres numeric: text in value, nothing in nativeValue
+  const asSent = (rows) => (params.get('decimals') !== 'text' ? rows : rows.map((r) => r.map((d) => (d && typeof d.nativeValue === 'number' ? M.dv(d.nativeValue.toFixed(5), null, d.formattedValue) : d))));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   window.__mockFire = (n = 1) => { for (let i = 0; i < n; i++) dataListeners.forEach((fn) => fn({})); };
   window.__mockSetParam = (name, value, fireData = true) => {
@@ -117,19 +119,19 @@
       return {
         pageCount,
         totalRowCount: d.data.length,
-        getPageAsync: async (p) => { await wait(+params.get('pageLatency') || 20); return { columns, data: d.data.slice(p * size, (p + 1) * size) }; },
+        getPageAsync: async (p) => { await wait(+params.get('pageLatency') || 20); return { columns, data: asSent(d.data.slice(p * size, (p + 1) * size)) }; },
         releaseAsync: async () => { readerOpen = false; }
       };
     },
     // the rows behind the sheet: a scenario may add underlying: [{ id, caption, columns: ['Order ID', ...], types: ['string', ...], data: [[dv, ...]] }],
     // filters: [{ fieldName, filterType, ... }] and underlyingError: 'text' (e.g. no permission)
     getUnderlyingTablesAsync: async () => { await wait(20); if (data().underlyingError) throw new Error(data().underlyingError); return (data().underlying || []).map((t) => ({ id: t.id, caption: t.caption })); },
-    getUnderlyingTableDataAsync: async (id, o = {}) => { await wait(20); const t = underlyingOf(id, o); return { columns: t.columns, data: t.data.slice(0, o.maxRows || 10000), totalRowCount: Math.min(t.data.length, o.maxRows || 10000) }; },
+    getUnderlyingTableDataAsync: async (id, o = {}) => { await wait(20); const t = underlyingOf(id, o); return { columns: t.columns, data: asSent(t.data.slice(0, o.maxRows || 10000)), totalRowCount: Math.min(t.data.length, o.maxRows || 10000) }; },
     getUnderlyingTableDataReaderAsync: async (id, size = 10000, o = {}) => {
       window.__mockUnderlyingReads = (window.__mockUnderlyingReads || 0) + 1; await wait(+params.get('latency') || 30);
       if (readerOpen) throw new Error('[mock] A data reader is already open. Release it before opening another.');
       readerOpen = true; const t = underlyingOf(id, o); const rows = t.data.slice(0, 1000000); // Tableau stops at 1 million rows
-      return { pageCount: Math.ceil(rows.length / size), totalRowCount: rows.length, getPageAsync: async (p) => { await wait(+params.get('pageLatency') || 20); return { columns: t.columns, data: rows.slice(p * size, (p + 1) * size) }; }, releaseAsync: async () => { readerOpen = false; } };
+      return { pageCount: Math.ceil(rows.length / size), totalRowCount: rows.length, getPageAsync: async (p) => { await wait(+params.get('pageLatency') || 20); return { columns: t.columns, data: asSent(rows.slice(p * size, (p + 1) * size)) }; }, releaseAsync: async () => { readerOpen = false; } };
     },
     getFiltersAsync: async () => data().filters || [],
     getVisualSpecificationAsync: async () => ({ activeMarksSpecificationIndex: 0, marksSpecifications: [{ encodings: data().encodings }] }),

@@ -52,7 +52,24 @@
       try { await tableau.extensions.settings.saveAsync(); } catch (e) { /* ignore */ }
       tableau.extensions.ui.closeDialog('cancel');
     });
+    $('copyCode').addEventListener('click', copyCode); $('useCode').addEventListener('click', useCode);
+    $('pasteCode').addEventListener('click', () => { const t = $('presetCode'); t.hidden = false; t.value = ''; t.focus(); $('codeRow').hidden = false; msg('', true); });
     $('reset').addEventListener('click', () => { cfg = JSON.parse(JSON.stringify(DEFAULTS)); fillSimple(); refresh(); scheduleSave(); });
+  }
+  // ---- style code: the setup as text, for another sheet
+  const OWN = ['kpiName', 'title', 'eyebrow', 'info', 'rawSet', 'dataStart']; // belong to one sheet: Copy style code leaves them out
+  function msg (t, ok) { const m = $('presetMsg'); m.textContent = t; m.className = 'fx-hint ' + (ok ? 'ok' : 'err'); }
+  async function copyCode () {
+    const style = JSON.parse(JSON.stringify(cfg)); OWN.forEach((k) => delete style[k]); const code = 'MC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(style)))); const t = $('presetCode');
+    t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; const ok = await copyText(code);
+    msg(ok ? 'Copied. On the other sheet: Look → Paste style code.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
+  }
+  // a code may hold only some settings: the others stay as they are
+  function useCode () {
+    try {
+      const m = $('presetCode').value.replace(/\s+/g, '').match(/^MC1:([A-Za-z0-9+/=]+)$/); const st = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error();
+      Object.keys(st).forEach((k) => { if (k in DEFAULTS && typeof st[k] === typeof DEFAULTS[k]) cfg[k] = st[k]; }); fillSimple(); refresh(); scheduleSave(); msg('Applied.', true);
+    } catch (e) { msg('This is not a Month Compare Plus style code. It starts with MC1:', false); }
   }
   function fillSimple () {
     for (const el of form.elements) {

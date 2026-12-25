@@ -170,3 +170,18 @@ MockTableau.scenario('summary', (M) => {
     }
   };
 });
+
+// Why? beside every change: December so far against the nine days of November (the same made-up shop as the Why? extension)
+MockTableau.scenario('why', (M) => {
+  const S = {"o":[1002,1068,1074,1011,940,922,978,1052,1077,793,734,710,734,794,829,806,751,710,721,781,825,824,770,715,712,762,817,825,788],"r":[820,875,880,829,771,756,800,862,883,591,548,530,548,592,617,601,560,530,538,582,614,613,572,533,531,566,607,614,586],"l":[120,128,128,121,114,112,117,126,128,97,88,86,88,97,99,98,88,86,88,96,99,99,93,86,86,93,99,99,97],"a":[37,0,0,0,0,0,0,39,0,0,0,0,0,0,29,0,0,0,0,0,0,29,0,0,0,0,0,0,29],"d":[110,0,0,0,0,0,0,116,0,0,0,0,0,0,92,0,0,0,0,0,0,92,0,0,0,0,0,0,90]};
+  const columns = ['DAY(Order Date)', 'SUM(Orders)', 'SUM(Repeat Orders)', 'SUM(Large Orders)', 'SUM(Refunds Approved)', 'SUM(Refunds Decided)'];
+  const data = S.o.map((v, i) => { const d = new Date(Date.UTC(2026, 10, 22 + i)); return [M.dv(M.iso(d), d, M.fmtDay(d)), ...[v, S.r[i], S.l[i], S.a[i], S.d[i]].map((x) => M.dv(x, x, M.fmtInt(x)))]; });
+  return {
+    columns, data, params: [{ name: 'Why Request', value: '' }], encodings: [{ id: 'date', field: M.field(columns[0]) }, ...columns.slice(1).map((c) => ({ id: 'measures', field: M.field(c) }))],
+    config: {
+      period: 'mtd', partial: 'avg', switcher: false, secondary: false, sparkline: 'days', whyBtn: true,
+      measures: { 'SUM(Orders)': { color: '#1f2a44' }, 'SUM(Repeat Orders)': { color: '#8e9ab5' }, 'SUM(Large Orders)': { color: '#2f9fd0' }, 'SUM(Refunds Approved)': { hidden: true }, 'SUM(Refunds Decided)': { hidden: true } },
+      calcs: [{ id: 'c1', label: 'Refund Approval Rate', formula: '[Refunds Approved] / [Refunds Decided]', format: 'percent', decimals: 1, color: '#e8503a' }]
+    }
+  };
+});

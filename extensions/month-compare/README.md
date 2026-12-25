@@ -57,6 +57,9 @@ Modified copy of [Month Compare](https://github.com/munshi4533/tableau-extension
 
 ## Version history
 
+- **1.10.1**: *Copy style code* works in windows that block the browser's clipboard.
+- **1.10.0**: **Copy style code** and **Paste style code…** (Look): the lines, colors, buttons and look of a finished sheet for another one. Its name, title and info text stay.
+- **1.9.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.9.0**: ⬇ next to the title (Look → Download button): the rows behind the lines as a file. Needs [Raw Data Export](../raw-data/).
 - **1.8.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.
 - **1.7.0**: *Font* (Look → Text): Lato, which comes with the extension, or Segoe UI, Benton Sans, Inter, Arial, Helvetica, Georgia. Lato is now the default.

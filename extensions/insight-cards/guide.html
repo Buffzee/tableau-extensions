@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.1" />
+  <meta name="ext-version" content="1.1.3" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Insight Cards</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.1" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.3" />
 </head>
 <body>
   <main>
@@ -14,7 +14,8 @@
     <h1>How to use Insight Cards</h1>
     <p class="lead">Your text calculations as cards: an icon and a color each, with the numbers that matter standing out. The pictures use a made-up shop.</p>
     <img class="w760" src="guide-images/hero.png" width="760" alt="Four insights about a shop as cards. The last one is an alert with the label Needs attention." />
-    <nav class="toc"><a href="#write">1. Write the text</a><a href="#add">2. Add it</a><a href="#icons">3. Icons and colors</a><a href="#beside">4. Beside the text</a><a href="#alert">5. Alerts</a><a href="#looks">6. Looks</a><a href="#info">7. Explain it</a><a href="#reuse">8. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#write">1. Write the text</a><a href="#code">Style code</a><a href="#add">2. Add it</a><a href="#icons">3. Icons and colors</a><a href="#beside">4. Beside the text</a><a href="#alert">5. Alerts</a><a href="#looks">6. Looks</a><a href="#info">7. Explain it</a><a href="#reuse">8. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
     <h2 id="write">1. Write a calculation per insight</h2>
     <p>Each insight is a calculated field that returns one sentence. Name them <code>Insight 1</code>, <code>Insight 2</code> and so on. For example:</p>
@@ -24,6 +25,23 @@
 + STR(ROUND(SUM([Orders]) / 1000, 1))
 + "K orders this month."</code></pre>
     <p>The numbers follow the filters of the dashboard, so the sentence is always up to date. To put a title in the calculation itself, write <code>Title | sentence</code>.</p>
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new sheet starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 1). A code brings the look, not the data.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>Names from the data</b>: groups, columns, measures</td><td>Put yours in, spelled as Tableau shows them. A setting for a name that is not in your data has no effect.</td></tr>
+      <tr><td><b>Words</b>: titles, info text, sentences</td><td>Write your own, here or later in Format Extension.</td></tr>
+    </table></div>
 
     <h2 id="add">2. Add it to a worksheet</h2>
     <p>First, <a href="../../manifests/InsightCards.trex" download>download InsightCards.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
@@ -107,6 +125,9 @@
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. Icons by <a href="https://lucide.dev">Lucide</a>. All pictures use made-up data.</footer>
   </main>
+  <script src="./style-codes.js?v=1.1.3"></script>
+  <script src="../../shared/copy-text.js?v=1.1.3"></script>
+  <script src="../../shared/site/style-code.js?v=1.1.3"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>

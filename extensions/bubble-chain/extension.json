@@ -1,7 +1,7 @@
 {
   "name": "Bubble Chain",
   "manifestName": "BubbleChain",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "What is left after every step, as bubbles that get smaller, joined by arrows with the share that went on, with small facts under them.",
   "entry": "index.html",
   "icon": "icon.png",

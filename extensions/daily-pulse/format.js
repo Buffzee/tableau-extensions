@@ -9,7 +9,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const NUM = new Set(['range', 'weekStart', 'titleSize', 'axisSize', 'legendSize']);
-  const OWN = ['title', 'kpiName', 'info', 'filters']; // belong to one sheet: never in a style code
+  const OWN = ['title', 'kpiName', 'info', 'filters']; // belong to one sheet: Copy style code leaves them out
   const LOOKS = [
     { name: 'Clean lines', text: 'Two lines, nothing else', set: { chart: 'lines', peak: false, avg7: false, values: false, weekend: 'none', area: true } },
     { name: 'Rich lines', text: 'Weekends, highest day, 7-day average', set: { chart: 'lines', peak: true, avg7: true, values: false, weekend: 'frisat', area: true } },
@@ -119,15 +119,14 @@
   async function copyCode () {
     pin(); const style = clone(cfg); OWN.forEach((k) => delete style[k]);
     const code = 'DP1:' + btoa(unescape(encodeURIComponent(JSON.stringify(style)))); const t = $('presetCode');
-    t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; let ok = false;
-    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard */ } }
-    msg(ok ? 'Copied. On the other sheet: Presets → Paste style code.' : 'Select the code above and copy it (Ctrl or Cmd + C).', true);
+    t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; const ok = await copyText(code);
+    msg(ok ? 'Copied. On the other sheet: Presets → Paste style code.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
   }
   function useCode () {
     try {
-      const m = $('presetCode').value.trim().match(/^DP1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error();
+      const m = $('presetCode').value.replace(/\s+/g, '').match(/^DP1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error();
       const style = JSON.parse(decodeURIComponent(escape(atob(m[1])))); const before = cfg.memberColors;
-      Object.keys(style).forEach((k) => { if (k in DEFAULTS && !OWN.includes(k) && typeof style[k] === typeof DEFAULTS[k]) cfg[k] = style[k]; });
+      Object.keys(style).forEach((k) => { if (k in DEFAULTS && k !== 'filters' && typeof style[k] === typeof DEFAULTS[k]) cfg[k] = style[k]; });
       cfg.memberColors = { ...before, ...cfg.memberColors }; fill(); schedule(); msg('Applied.', true);
     } catch (e) { msg('This is not a Daily Pulse style code. It starts with DP1:', false); }
   }

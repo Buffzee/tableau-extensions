@@ -40,9 +40,8 @@
     fd.schedule = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
     function msg (t, ok) { const m = $('presetMsg'); m.textContent = t; m.className = 'fx-hint ' + (ok ? 'ok' : 'err'); }
     async function copyCode () {
-      const code = o.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(fd.cfg)))); const t = $('presetCode'); t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; let ok = false;
-      try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard */ } }
-      msg(ok ? 'Copied. On the other sheet: Presets → Paste style code.' : 'Select the code above and copy it (Ctrl or Cmd + C).', true);
+      const code = o.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(fd.cfg)))); const t = $('presetCode'); t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; const ok = await copyText(code);
+      msg(ok ? 'Copied. On the other sheet: Presets → Paste style code.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
     }
     // a code may hold only some settings: the others stay as they are
     function useCode () {

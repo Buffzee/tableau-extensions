@@ -1,7 +1,7 @@
 {
   "name": "Journey Map",
   "manifestName": "JourneyMap",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Shows where people stop on the way through several steps: a metro line per group, with the share that stops at every station and the share that arrives.",
   "entry": "index.html",
   "icon": "icon.png",

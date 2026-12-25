@@ -5,6 +5,8 @@
  *   type 'relative-date'
  * The sheets of one entry share the filter, like Apply to Worksheets → Selected Worksheets in Tableau.
  *
+ * A sheet of data can be a function of the parameters: 'Sheet name': (values) => ({ columns, rows }), with params: [{ name, value }] in the scenario
+ *
  * URL options:  &w=1200&h=90 = size of the extension on the page   &latency=300 = a slow Tableau Server
  *               &zone=fixed | stuck | refuse = the extension is not floating, Tableau ignores a resize, or refuses it (tests)
  *               &unlinked=1  = Tableau does not keep linked sheets in step (tests)   &bare=1 = no list of sheets under it
@@ -17,6 +19,7 @@
     FilterDomainType: { Relevant: 'relevant', Database: 'database' },
     FilterNullOption: { NullValues: 'null-values', NonNullValues: 'non-null-values', AllValues: 'all-values' }
   });
+  const params0 = () => window.tableau.extensions.worksheetContent.worksheet.getParametersAsync();
   const calls = window.__mockCalls = []; const log = (...a) => { calls.push(a); draw(); };
   const isDate = (v) => /^\d{4}-\d\d-\d\d/.test(String(v));
   const dv = (v) => { if (v === null) return { value: '%null%', nativeValue: null, formattedValue: 'Null' }; if (isDate(v)) return { value: v.length > 10 ? v : v + ' 00:00:00', nativeValue: new Date(v.slice(0, 10) + 'T00:00:00Z'), formattedValue: v }; if (v && typeof v === 'object') return { value: v.value, nativeValue: v.value, formattedValue: v.text }; return { value: v, nativeValue: v, formattedValue: String(v) }; };
@@ -43,7 +46,7 @@
     const saved = JSON.parse(sessionStorage.getItem('mock.zone') || 'null'); if (saved) { Object.assign(size, saved); app.style.height = size.height + 'px'; }
     const me = { id: 7, name: 'Filter Bar', type: 'extension', isFloating: z !== 'fixed', isVisible: true, get position () { return { ...pos }; }, get size () { return { ...size }; } };
     Object.defineProperty(window.tableau.extensions, 'dashboardObjectId', { get: () => 7, configurable: true });
-    dash = { name: 'Mock dashboard', size: { width: 3200, height: +params.get('dh') || 1440 }, objects: [me], getDashboardObjectById: (id) => (id === 7 ? me : undefined),
+    dash = { name: 'Mock dashboard', size: { width: 3200, height: +params.get('dh') || 1440 }, objects: [me], getParametersAsync: async () => { await wait(); return params0(); }, getDashboardObjectById: (id) => (id === 7 ? me : undefined),
       moveAndResizeDashboardObjectsAsync: async (l) => {
         log('zone', { ...l[0] }); await wait(); if (z === 'refuse') throw new Error('[mock] refused'); if (z === 'stuck') return;
         Object.assign(size, { width: l[0].width, height: l[0].height }); Object.assign(pos, { x: l[0].x, y: l[0].y }); app.style.height = size.height + 'px'; sessionStorage.setItem('mock.zone', JSON.stringify(size));
@@ -52,14 +55,14 @@
       name,
       // { dashboard: { data: { 'Sheet name': { columns: [{ fieldName, dataType }], rows: [[M.dv(...), ...]] } } } }
       getSummaryDataReaderAsync: async () => {
-        await wait(); log('data', name); const d = (spec.data || {})[name] || { columns: [], rows: [] }; const columns = d.columns.map((c, index) => ({ ...c, index }));
+        await wait(); log('data', name); const src = (spec.data || {})[name] || { columns: [], rows: [] }; const d = typeof src === 'function' ? src(Object.fromEntries((await params0()).map((p) => [p.name, p.currentValue.value]))) : src; const columns = d.columns.map((c, index) => ({ ...c, index }));
         return { pageCount: d.rows.length ? 1 : 0, totalRowCount: d.rows.length, getPageAsync: async () => { await wait(); return { columns, data: d.rows }; }, releaseAsync: async () => {} };
       },
       getFiltersAsync: async () => { await wait(); log('filters', name); return store.filter((x) => x.sheet === name).map(shape); },
       applyFilterAsync: (field, values, how, o) => { log('apply', name, field, values, how, o); return change(name, field, (x) => { const ok = x.domain.filter((d) => values.includes(d === null ? '%null%' : typeof d === 'object' ? d.text : String(d))); x.applied = ok.map((d) => d); x.exclude = !!(o && o.isExcludeMode); }); },
       applyRangeFilterAsync: (field, o) => { log('range', name, field, { min: o.min instanceof Date ? o.min.toISOString() : o.min, max: o.max instanceof Date ? o.max.toISOString() : o.max, nullOption: o.nullOption }); const t = (v, d) => (v === undefined ? d : v instanceof Date ? v.toISOString().slice(0, 10) : v); return change(name, field, (x) => { x.applied = [t(o.min, x.domain[0]), t(o.max, x.domain[1])]; }); },
       clearFilterAsync: (field) => { log('clear', name, field); return change(name, field, (x) => { x.applied = null; x.exclude = false; }); },
-      addEventListener: (type, fn) => { if (type === 'filter-changed') (listeners[name] = listeners[name] || []).push(fn); return () => {}; }
+      addEventListener: (type, fn) => { if (type === 'summary-data-changed' && typeof (spec.data || {})[name] === 'function') { let on = true; params0().then((l) => l.forEach((p) => p.addEventListener('parameter-changed', () => setTimeout(() => on && fn({}), 400)))); return () => { on = false; }; } if (type === 'filter-changed') (listeners[name] = listeners[name] || []).push(fn); return () => {}; }
     })) };
     // for tests: what a sheet has now, and a change made elsewhere in Tableau
     window.__mockFilter = (name, field) => store.find((x) => x.sheet === name && x.field === field);

@@ -90,6 +90,9 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.17.0**: **Why?** beside a change (Look → Why? button): opens a window that shows which groups made the number go up or down. Needs [Why?](../why/). Per card: another name, or no button.
+- **1.16.2**: *Copy style code* works in windows that block the browser's clipboard.
+- **1.16.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.16.0**: Per card: a line under the number with other numbers in it (`{Orders}`, `{[Sales] / [Orders]}`), the chart next to the number, the highest day and the dates of the mini trend, a split bar at the bottom under any chart (with a text above it, and shares instead of numbers), the big number in the card color. *Color bar → In front of the name*. A style code (Look) copies the whole setup to another sheet. Everything is off by default.
 - **1.15.0**: ⬇ on every card (Look → Download button): the rows behind its number as a file, for the period on show. Needs [Raw Data Export](../raw-data/). Per card: another set, or no button.
 - **1.14.0**: *Card shape* (Look): eight looks, plus corners, color bar, outline and shadow. The color bar follows the round corners, and a card without it has its outline all the way round. Card names up to 32, details up to 20; the big number makes room. Color of the ⓘ, or the color of each card. *Glass* in five strengths, and *Leave room for the period buttons*.

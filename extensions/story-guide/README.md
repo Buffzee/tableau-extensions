@@ -38,5 +38,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.2**: *Copy style code* works in windows that block the browser's clipboard.
+- **1.1.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.1.0**: Numbers that follow a sheet of the dashboard, with their date in the picture. The two approvers can wear a thobe and a bisht (`chiefs: 'bisht'`).
 - **1.0.0**: First version.

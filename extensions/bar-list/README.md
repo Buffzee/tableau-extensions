@@ -52,6 +52,10 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.9.4**: Does not read its data again when somebody presses Why? on a KPI Card.
+- **1.9.3**: *Copy style code* works in windows that block the browser's clipboard.
+- **1.9.2**: A pasted style code can also set the chart type, the order, notes, title and info text. *Copy style code* still leaves them out.
+- **1.9.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.9.0**: donut: *Next to each slice* (Chart → Names and values) puts each name beside its slice, joined by a line or an arrow. Names in the list beside the donut break only between words; when the list is narrow, the value goes under the name.
 - **1.8.0**: ⬇ next to the title (Look → Download button): the rows behind the bars as a file. Needs [Raw Data Export](../raw-data/).
 - **1.7.0**: *Color of the ⓘ* and *Filled ⓘ* (next to Info text); the ⓘ is darker by default.

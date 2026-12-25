@@ -89,9 +89,8 @@
   // ---------------------------------------------------------------- style code
   function msg (t, ok) { const m = $('presetMsg'); m.textContent = t; m.className = 'fx-hint ' + (ok ? 'ok' : 'err'); }
   async function copyCode () {
-    const code = 'FB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(tidy())))); const t = $('presetCode'); t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; let ok = false;
-    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard */ } }
-    msg(ok ? 'Copied. On the other dashboard: Presets → Paste style code.' : 'Select the code above and copy it (Ctrl or Cmd + C).', true);
+    const code = 'FB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(tidy())))); const t = $('presetCode'); t.hidden = false; t.value = code; t.select(); $('codeRow').hidden = true; const ok = await copyText(code);
+    msg(ok ? 'Copied. On the other dashboard: Presets → Paste style code.' : 'This window does not allow the button to copy. The code above is selected: press Ctrl + C (⌘ C on a Mac).', true);
   }
   function useCode () {
     let st; try { const m = $('presetCode').value.replace(/\s+/g, '').match(/^FB1:([A-Za-z0-9+/=]+)$/); st = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!isObj(st)) throw new Error(); } catch (e) { msg('This is not a Filter Bar style code. It starts with FB1:', false); return; }

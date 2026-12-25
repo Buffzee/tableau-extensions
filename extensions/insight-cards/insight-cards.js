@@ -59,7 +59,7 @@
       if (ev.button !== 0 || document.querySelector('.ext-menu')) return;
       try { window.parent.focus(); } catch (e) { /* not allowed here */ }
     }, 0));
-    ExtMenu.attach(() => { hideTooltip(); return [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: openFormatDialog }, model && model.list && model.list.length && { label: 'Copy insights as text', icon: 'copy', action: copyText }]; });
+    ExtMenu.attach(() => { hideTooltip(); return [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: openFormatDialog }, model && model.list && model.list.length && { label: 'Copy insights as text', icon: 'copy', action: copyCards }]; });
     load();
   }
   function settingsChanged () { loadSettings(); if (lastData) model = buildSafe(lastData, lastEnc); render(); }
@@ -292,12 +292,9 @@
   }
   function hideTooltip () { const t = $('tooltip'); if (t) t.hidden = true; }
 
-  async function copyText () {
+  async function copyCards () {
     const text = [cfg.showTitle ? cfg.title || DEFAULTS.title : '', ...model.list.map((x) => `• ${x.title ? x.title + ': ' : ''}${x.text}`)].filter(Boolean).join('\n');
-    try { await navigator.clipboard.writeText(text); } catch (e) {
-      const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
-      try { document.execCommand('copy'); } catch (e2) { /* no clipboard here */ } a.remove();
-    }
+    await copyText(text);
   }
 
   // ================================================================ settings

@@ -55,6 +55,8 @@ html, body {
 .kc-range { font-size: calc(var(--detail-size) - 1px); color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kc-value { font-size: 32px; line-height: 1.08; font-weight: var(--value-weight, 700); color: var(--value-color, var(--ink-1)); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 2px; }
 .kc-delta { font-size: var(--detail-size); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kc-delta:has(.ext-why) { display: flex; align-items: center; gap: .6em; } .kc-delta:has(.ext-why) > :not(.ext-why) { overflow: hidden; text-overflow: ellipsis; } .kc-delta:has(.ext-why) > b { flex: none; } .kc-card.center .kc-delta:has(.ext-why) { justify-content: center; }
+.kc-delta.good .ext-why { color: var(--good-text); } .kc-delta.bad .ext-why { color: var(--bad-text); }
 .kc-delta b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .kc-delta span { color: var(--detail-color, var(--ink-3)); font-weight: var(--detail-weight, 400); }
 .kc-delta.good b { color: var(--good-text); }

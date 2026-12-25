@@ -60,6 +60,7 @@
     labelSize: 12,
     infoColor: '#6b6a66', infoTint: 'own', infoFill: false, // the ⓘ: own color | each card's color; a filled disc
     rawBtn: false, rawParam: 'Download Request', // ⬇ on every card: asks the Raw Data Export sheet for the rows behind the number
+    whyBtn: false, whyParam: 'Why Request', // Why? beside the change: asks the Why? extension which groups made it
     valueSize: 0, // 0 = fit to the card
     detailSize: 11,
     measures: {}, // field name -> card settings (see CARD)
@@ -108,7 +109,7 @@
       showEmpty('<b>Could not start the extension.</b><br>' + esc(e.message || e));
       return;
     }
-    worksheet = tableau.extensions.worksheetContent.worksheet; RawButton.setup(worksheet, () => cfg);
+    worksheet = tableau.extensions.worksheetContent.worksheet; RawButton.setup(worksheet, () => cfg); WhyButton.setup(worksheet, () => cfg);
     loadSettings(); ExtFonts.use(cfg.fontFamily);
     if (!model) document.body.classList.add('is-first-load');
     worksheet.addEventListener(tableau.TableauEventType.SummaryDataChanged, refresh);
@@ -674,7 +675,7 @@
     let dinfo = null;
     if (v !== null && b !== null) {
       dinfo = cmp.perDay ? change(v / cmp.days[0], b / cmp.days[1], c, unit) : change(v, b, c, unit);
-      delta = `<div class="kc-delta ${dinfo.tone}"><b>${dinfo.arrow} ${esc(dinfo.text)}</b> <span>${esc(cmp.caption)}</span></div>`;
+      delta = `<div class="kc-delta ${dinfo.tone}"><b>${dinfo.arrow} ${esc(dinfo.text)}</b> <span>${esc(cmp.caption)}</span>${c.whyOff || !dinfo.d ? '' : WhyButton.html(c.whyCard || name)}</div>`;
     }
     const st = statusOf(c, v, dinfo, selR ? null : targetOf(card, c, p, range, v, true), unit);
     // auto: no icon when there is neither a direction nor a status (e.g. Total has no comparison)
@@ -711,9 +712,11 @@
       return { from: l[0][0], to: l[l.length - 1][1], number: v };
     });
 
+    if (dinfo && !c.whyOff) WhyButton.wire(el, c.whyCard || name, () => ({ now: range, before: cmp.range, daily: !!cmp.days, number: v }));
+
     // hover: what's behind the number
     el.addEventListener('mousemove', (e) => {
-      if (e.target.closest('.kc-spark svg, .kc-chart svg, .kc-info, .ext-raw')) return;
+      if (e.target.closest('.kc-spark svg, .kc-chart svg, .kc-info, .ext-raw, .ext-why')) return;
       const rows = [[rangeText, fmt(v), true]];
       if (cmp && cmp.days) {
         const day = (x, n) => (x === null ? '–' : cmp.perDay ? fmtPerDay(x / n, c, unit) : fmt(x));

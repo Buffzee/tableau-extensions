@@ -6,7 +6,7 @@
  *   RawButton.setup(worksheet, () => cfg)              cfg: rawBtn (on / off), rawParam (name of the parameter)
  *   RawButton.icon(set, label, text)                   → HTML of the button ('' when it is switched off); with text = a wider button with words
  *   RawButton.wire(el, set, () => ({ from, to, number }))      from, to = first and last day as UTC milliseconds, or nothing for all dates; number = what the card shows, to compare the file with; { not: 'why' } = no request, a message
- *   RawButton.isRequest(name)                          is this the parameter of the downloads?
+ *   RawButton.isRequest(name)                          is this the parameter of the downloads, or of Why?
  */
 /* global tableau */
 (function () {
@@ -63,7 +63,7 @@
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
   if (document.head) css(); else document.addEventListener('DOMContentLoaded', css);
-  // the parameter of the downloads changes nothing on the other sheets: they need not read their data again
-  const isRequest = (name) => String(name).toLowerCase() === String(cfgOf().rawParam || 'Download Request').trim().toLowerCase();
+  // the parameters of the downloads and of Why? (shared/why-button.js) change nothing on the other sheets: they need not read their data again
+  const isRequest = (name) => [cfgOf().rawParam || 'Download Request', cfgOf().whyParam || 'Why Request'].some((n) => String(name).trim().toLowerCase() === String(n).trim().toLowerCase());
   window.RawButton = { setup: (w, c) => { sheet = w; cfgOf = c; }, icon, wire, isRequest };
 })();

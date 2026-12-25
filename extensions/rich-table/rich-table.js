@@ -184,7 +184,7 @@
   async function copyRows () {
     const m = sheet.model; const only = view.picked.size ? list.filter((r) => view.picked.has(r.i)) : list; const cols = m.cols.filter((c) => c.kind !== 'share'); const cellText = (c, r) => { const x = c.cells[r.i]; const mem = c.members && c.members.get(x.t); return x.t === '' ? '' : (mem ? mem.name : c.kind === 'steps' ? RichCells.steps(x.t).map((s) => s.t).join(' > ') : RichCells.shown(x, c.set)).replace(/[\t\r\n]+/g, ' '); };
     const text = [cols.map((c) => c.label), ...only.map((r) => cols.map((c) => cellText(c, r)))].map((r) => r.join('\t')).join('\n');
-    try { await navigator.clipboard.writeText(text); } catch (e) { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) { /* no clipboard here */ } a.remove(); }
+    await copyText(text);
   }
 
   const sheet = VizSheet.start({

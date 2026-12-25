@@ -172,12 +172,14 @@ def home_card(m):
     d = f"extensions/{m['id']}/"
     pic = f"""
       <img src="{d}{esc(m['image'])}" alt="{esc(m.get('imageAlt', ''))}" />""" if m.get('image') else ''
+    code = f"""
+        <a href="{d}guide.html#code">Style code</a>""" if (EXT_DIR / m['id'] / 'style-codes.js').exists() else ''
     return f"""    <section class="ext">
       <h2>{esc(m['name'])} <span class="ver">v{esc(m['version'])}</span></h2>
       <p>{esc(m['summary'])}</p>{pic}
       <div class="actions">
         <a class="btn" href="manifests/{esc(m['manifestName'])}.trex" download>Download .trex</a>
-        <a href="{d}guide.html">How to use, with pictures</a>
+        <a href="{d}guide.html">How to use, with pictures</a>{code}
         <a href="{d}dev/preview.html">Try it in the browser</a>
       </div>
     </section>"""
@@ -185,7 +187,8 @@ def home_card(m):
 
 def readme_row(m, base):
     d = f"extensions/{m['id']}/"
-    return f"| **[{m['name']}]({d})** | {m['summary']} | [Guide]({base}/{d}guide.html) · [Try it]({base}/{d}dev/preview.html) |"
+    code = f"[Style code]({base}/{d}guide.html#code) · " if (EXT_DIR / m['id'] / 'style-codes.js').exists() else ''
+    return f"| **[{m['name']}]({d})** | {m['summary']} | [Guide]({base}/{d}guide.html) · {code}[Try it]({base}/{d}dev/preview.html) |"
 
 
 def fill(page, content):

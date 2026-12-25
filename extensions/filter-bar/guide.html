@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.1.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use the Filter Bar</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.1" />
 </head>
 <body>
   <main>
@@ -14,7 +14,8 @@
     <h1>How to use the Filter Bar</h1>
     <p class="lead">A modern bar in place of Tableau's filter boxes. It steers the ordinary filters that are already on your sheets. The pictures use a made-up shop.</p>
     <img class="w760" src="guide-images/hero.png" width="760" alt="A bar with the filters of a shop dashboard. The four that are in use stand out in color." />
-    <nav class="toc"><a href="#link">1. Link the filters</a><a href="#add">2. Add the bar</a><a href="#choose">3. Choose the filters</a><a href="#use">4. Use it</a><a href="#looks">5. Looks</a><a href="#reuse">6. Reuse a setup</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#link">1. Link the filters</a><a href="#code">Style code</a><a href="#add">2. Add the bar</a><a href="#choose">3. Choose the filters</a><a href="#use">4. Use it</a><a href="#looks">5. Looks</a><a href="#reuse">6. Reuse a setup</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
     <h2 id="link">1. Link each filter to its sheets</h2>
     <p>This one works on a <b>dashboard</b>, not on a worksheet. It needs no new filters: it uses the ones on your sheets.</p>
@@ -26,6 +27,22 @@
       <li>On the dashboard, drag <b>Extension</b> to the place of the bar.</li>
       <li>Choose <b>Access Local Extensions</b> and pick <code>FilterBar.trex</code>.</li>
     </ol>
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new bar starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put the bar on the dashboard first (step 1), and give your sheets their filters.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a bar you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>Names from the data</b>: fields</td><td>Put yours in, spelled as Tableau shows them. A field without a filter is left out, and the window says which.</td></tr>
+    </table></div>
 
     <h2 id="add">2. Add the bar to the dashboard</h2>
     <p>First, <a href="../../manifests/FilterBar.trex" download>download FilterBar.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
@@ -104,6 +121,9 @@
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
+  <script src="./style-codes.js?v=1.1.1"></script>
+  <script src="../../shared/copy-text.js?v=1.1.1"></script>
+  <script src="../../shared/site/style-code.js?v=1.1.1"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>
