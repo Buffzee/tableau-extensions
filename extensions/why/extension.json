@@ -2,7 +2,7 @@
   "name": "Why?",
   "manifestName": "Why",
   "type": "dashboard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Explains why a number changed. A click on Why? opens a window that says if the number still moves, shows its days, and which groups made it go up or down.",
   "entry": "index.html",
   "icon": "icon.png",

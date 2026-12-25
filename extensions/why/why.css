@@ -11,6 +11,8 @@ button[hidden], span[hidden], p[hidden] { display: none; }
 #open i svg { width: 62%; height: 62%; }
 #open.busy { cursor: progress; } #open.busy i svg { display: none; } #open.busy i::after { content: ""; width: 50%; height: 50%; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; box-sizing: border-box; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
+/* hidden: readers never see it; authors see it faintly under the mouse, to find it again */
+#open.away { visibility: hidden; } #open.away.mine { visibility: visible; opacity: 0; } #app:hover #open.away.mine, #open.away.mine:focus-visible { opacity: .45; }
 #open.ready { background: var(--accent); color: #fff; box-shadow: none; animation: call 1.6s ease-out infinite; } #open.ready i { background: #fff; color: var(--accent); }
 @keyframes call { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
 @media (prefers-reduced-motion: reduce) { #open.ready { animation: none; } }

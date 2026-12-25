@@ -21,7 +21,7 @@
   }
   function draw () {
     cfg = WhySettings.read(tableau); const b = $('open'); const text = ready ? 'Your answer is ready' : busy ? 'Looking for the reason…' : cfg.label || WhySettings.DEFAULTS.label;
-    b.hidden = false; b.className = `${cfg.look}${cfg.iconOnly ? ' only' : ''}${busy ? ' busy' : ''}${ready ? ' ready' : ''}`; b.style.setProperty('--color', cfg.color); b.style.setProperty('--accent', cfg.accent);
+    b.hidden = false; b.className = `${cfg.look}${cfg.iconOnly ? ' only' : ''}${busy ? ' busy' : ''}${ready ? ' ready' : cfg.hideButton ? ` away${ExtMenu.authoring() ? ' mine' : ''}` : ''}`; b.style.setProperty('--color', cfg.color); b.style.setProperty('--accent', cfg.accent);
     b.querySelector('span').textContent = text; b.setAttribute('aria-label', text); b.setAttribute('aria-busy', busy); b.title = cfg.hint || (cfg.iconOnly ? text : '');
     ExtFonts.use(cfg.fontFamily, fit); fit();
   }

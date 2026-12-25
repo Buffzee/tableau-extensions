@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Why?</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.0" />
 </head>
 <body>
   <main>
@@ -69,6 +69,7 @@ END</pre></li>
     <p>On the sheet with the <a href="../kpi-card/guide.html">KPI Card</a>: <b>Format Extension → Look → Why? button</b>. Every card that shows a change gets a small button beside it. It says at once whether the number still moves, from the days that the sheet of the cards already has, so nothing more is read. A click opens the window for that card and the two periods that the card compares.</p>
     <img class="w760" src="guide-images/cards.png" width="760" alt="Four KPI cards. Beside each change stands a small button: Steady now, or No real change." />
     <p>The name of the card must be the same as in your style code. If it is not, type it under <b>Cards → Name for Why?</b>. For a card without an answer, tick <b>No Why? on this card</b>.</p>
+    <p><b>Only the cards?</b> Then the button in the header is one too many: tick <b>Format Extension → Button → Hide this button</b>. Do not delete the extension, because it is the one that answers the cards. If Tableau does not let an answer open by itself, the button shows for that moment and says "Your answer is ready". To find it again, move the mouse over its place while you edit the dashboard, and right-click.</p>
 
     <h2 id="code">Style code</h2>
     <p>The numbers, the groups and their texts travel as one style code, so they stay in your workbook. Start from this one: put your own names in, copy it, and paste it in <b>Format Extension → Data → Paste style code</b>. Everything else in it is described in <a href="https://github.com/Buffzee/tableau-extensions/blob/main/extensions/why/sample.js">sample.js</a>.</p>
@@ -103,9 +104,9 @@ END</pre></li>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
-  <script src="./sample.js?v=1.1.0"></script>
-  <script src="./style-codes.js?v=1.1.0"></script>
-  <script src="../../shared/copy-text.js?v=1.1.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.1.0"></script>
+  <script src="./sample.js?v=1.2.0"></script>
+  <script src="./style-codes.js?v=1.2.0"></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.2.0"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ A **dashboard** extension. It works alone, and together with the **Why?** button
 | Tab | What you set |
 |---|---|
 | Data | The data sheet, the parameter, the sheet with the days, the style code with your numbers and groups, a note from the team, size and languages of the window |
-| Button | Its text, the text on hover, only the icon, style, colors, font, text size |
+| Button | Its text, the text on hover, only the icon, hide the button, style, colors, font, text size |
 
 ## How it works
 
@@ -44,6 +44,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.2.0**: The button can be hidden, while Why? on the cards keeps working.
 - **1.1.0**: One page with a headline, two answers (against last month, and still moving or steady now) and the days as a chart; a slow slide is found too; an estimate for the month while the number is steady; a headline and a note from the team; the calculation behind Details.
 - **1.0.2**: The page that asks which number shows the total of the card first, and the daily average below it.
 - **1.0.1**: The window opens with the short answer, and says in plain words why days are compared.

@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Why?</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.0"></script>
-  <script src="../../shared/copy-text.js?v=1.1.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
-  <script src="./sample.js?v=1.1.0" defer></script>
-  <script src="./format.js?v=1.1.0" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.0"></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
+  <script src="./sample.js?v=1.2.0" defer></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -74,6 +74,8 @@
           <label class="fx-field">On the button <input type="text" name="label" maxlength="60" /></label>
           <label class="fx-field">On hover <input type="text" name="hint" maxlength="120" /></label>
           <label class="fx-check"><input type="checkbox" name="iconOnly" /> Only the icon <small>(the text on hover stays)</small></label>
+          <label class="fx-check"><input type="checkbox" name="hideButton" /> Hide this button <small>(Why? on the cards keeps working)</small></label>
+          <p class="fx-hint">Leave the extension on the dashboard: it answers the cards. A hidden button shows only when an answer cannot open by itself. To come back here, right-click its place: it shows faintly under your mouse.</p>
         </section>
         <section>
           <h2>Look</h2>

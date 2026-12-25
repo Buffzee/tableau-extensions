@@ -7,6 +7,7 @@
     dataSheet: 'Why Data', datesSheet: '', param: 'Why Request',
     langs: 'both', firstLang: 'en', // both | en | ar
     label: 'Why did it change?', hint: 'Which groups made a number go up or down', iconOnly: false,
+    hideButton: false, // the cards ask, and the button shows only when an answer cannot open by itself
     look: 'outline', // solid | outline | soft
     color: '#1f2a44', accent: '#e8503a', fontFamily: 'lato', textSize: 0, // 0 = follows the height of the button
     windowSize: 'large' // large | medium
