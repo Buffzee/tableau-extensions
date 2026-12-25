@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Gauge Row</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.2" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Gauge Row</h1>
+    <p class="lead">A gauge per group with the same three zones, for a number that has a good and a bad side. A line of your own stands under each gauge. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="Four gauges with green, amber and red zones: 12, 18.2, 8.3 and 0.8 times." />
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#add">1. Add it</a><a href="#code">Style code</a><a href="#read">2. Read it</a><a href="#zones">3. Set the zones</a><a href="#one">4. One gauge</a><a href="#words">5. Words</a><a href="#rows">6. Download</a><a href="#reuse">7. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/GaugeRow.trex" download>download GaugeRow.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the three places to click in Tableau, numbered 1 to 5." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>GaugeRow.trex</code> and allow it.</li>
+      <li>Drag the groups to <b>Group</b> (optional).</li>
+      <li>Drag the number to <b>Value</b>, e.g. a median.</li>
+      <li>Drag other measures to <b>Numbers</b> (optional).</li>
+    </ol>
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new sheet starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 1). A code brings the look, not the data.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>Names from the data</b>: groups, columns, measures</td><td>Put yours in, spelled as Tableau shows them. A setting for a name that is not in your data has no effect.</td></tr>
+      <tr><td><b>Words</b>: titles, info text, sentences</td><td>Write your own, here or later in Format Extension.</td></tr>
+    </table></div>
+
+    <h2 id="read">2. How to read it</h2>
+    <img class="w760" src="guide-images/tooltip.png" width="760" alt="The second gauge with a box: zone, place and how it compares with the other groups." />
+    <p>The needle points at the number, and its zone is the brighter one. Hover to compare a gauge with the others and to see the measures behind it.</p>
+
+    <h2 id="zones">3. Set the scale and the zones</h2>
+    <div class="split">
+      <img src="guide-images/format-gauges.png" width="520" alt="Format window, Gauges tab, with three numbered places." />
+      <ol class="n">
+      <li>Where the scale starts and ends. A number beyond the end stays at the end, and the box says so.</li>
+      <li>Where the second zone starts, and its name.</li>
+      <li>Where the third zone starts, and its name.</li>
+    </ol>
+    </div>
+    <p>The lines under the gauges take numbers from the <b>Numbers</b> shelf: <code>{1 in Share} ask for more</code> turns 25% into 1 in 4, and <code>{sum Missing}</code> adds up all gauges.</p>
+
+    <h2 id="one">4. Only one gauge</h2>
+    <img src="guide-images/one.png" width="360" alt="One gauge at 72.4 percent with red, amber and green zones." />
+    <p>Leave <b>Group</b> empty. When a high number is good, choose the look <b>High is good</b> under Presets.</p>
+
+    <h2 id="words">5. Say what it means</h2>
+    <p>Under <b>Words</b> you write what a reader needs:</p>
+    <ol class="n">
+      <li><b>Info text</b>: what the chart is and how to read it. It opens from the ⓘ.</li>
+      <li><b>The sentence</b> under the chart. It follows the data and the filters: <code>{top}</code>, <code>{topValue}</code>, <code>{low}</code>, <code>{lowValue}</code> are filled in for you, and so is any measure that has one value.</li>
+      <li>A small line above, a line under it, the legend. Everything can be switched off.</li>
+    </ol>
+    <p>Fields you drag to <b>Tooltip</b> or <b>Detail</b> show up in the box on hover, next to what the chart works out itself.</p>
+
+    <h2 id="rows">6. Download the rows behind it</h2>
+    <p>Under <b>Look</b>, tick the download button and give it a name. It works with <a href="../raw-data/guide.html">Raw Data Export</a> on the same dashboard. There you can also choose which columns prove the number: they come first in the file.</p>
+
+    <h2 id="reuse">7. The same setup on another sheet</h2>
+    <ol class="n">
+      <li>On a finished sheet: Presets → <b>Copy style code</b>.</li>
+      <li>On the other sheet: <b>Paste style code…</b>, paste it, then Apply code.</li>
+    </ol>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/gauge-row/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>A dash instead of a number</td><td>The value of that group is Null.</td></tr>
+      <tr><td>No sentence under the chart</td><td>It is hidden while one of its <code>{names}</code> has no value. Check the spelling under Words.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.0.2"></script>
+  <script src="../../shared/copy-text.js?v=1.0.2"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.2"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>
