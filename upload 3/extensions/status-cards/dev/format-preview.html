@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Status Cards (preview)</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.3" />
+  <script>window.tableau = window.parent.__mockDialogTableau;</script>
+  <script src="../../shared/copy-text.js?v=1.0.3"></script>
+  <script src="../../shared/member-colors.js?v=1.0.3"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.3"></script>
+  <script src="./format.js?v=1.0.3" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Status Cards</h1>
+      <p>Changes preview live on the sheet.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="cards" class="on">Cards</button>
+        <button type="button" data-tab="statuses">Statuses</button>
+        <button type="button" data-tab="look">Look</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="cards">
+        <p class="fx-hint" id="autoHint">Every status has a card of its own now. Press <b>Start from these</b> to change them, or add a card.</p>
+        <div id="cards"></div>
+        <div class="preset-row"><button type="button" class="fx-btn ghost add" id="fromAuto">Start from these</button><button type="button" class="fx-btn ghost add" data-add="number">+ Number</button><button type="button" class="fx-btn ghost add" data-add="panel">+ Panel</button><button type="button" class="fx-btn ghost add" data-add="ring">+ Ring and numbers</button><button type="button" class="fx-btn ghost add" data-add="list">+ List</button></div>
+      </div>
+
+      <div class="fx-tab" data-pane="statuses" hidden>
+        <section>
+          <h2>100% for the shares and rings</h2>
+          <p class="fx-hint">Choose the statuses that count. None chosen = all of them.</p>
+          <div class="chips" id="base"></div>
+        </section>
+        <section>
+          <h2>Names and colors</h2>
+          <div id="names"></div>
+        </section>
+        <section>
+          <h2>Shown on another sheet</h2>
+          <p class="fx-hint">Only for the check in a list: statuses chosen here are not reported as missing.</p>
+          <div class="chips" id="known"></div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="look" hidden>
+        <section>
+          <h2>Cards</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Largest text <select name="textSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
+            <label class="fx-field">Corners <select name="corners"><option value="square">Square</option><option value="soft">Slightly rounded</option><option value="round">Round</option></select></label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="edge" /> Color line at the top of a card</label>
+          <label class="fx-check"><input type="checkbox" name="mark" /> Small color bar in front of the name</label>
+          <label class="fx-check"><input type="checkbox" name="inkNumbers" /> Dark numbers <small>(not in the card color)</small></label>
+          <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can select a card <small>(for dashboard actions)</small></label>
+          <label class="fx-check"><input type="checkbox" name="animate" /> Short motion when the sheet opens</label>
+          <div class="fx-grid">
+            <label class="fx-field">Background <select name="background"><option value="transparent">Transparent</option><option value="white">White</option><option value="custom">Custom color</option></select></label>
+            <label class="fx-color" id="bgColorField">Background <input type="color" name="bgColor" /></label>
+          </div>
+          <label class="fx-field">Line under the cards <small>(optional)</small><input type="text" name="note" dir="auto" maxlength="240" /></label>
+        </section>
+        <section>
+          <h2>Title</h2>
+          <label class="fx-check"><input type="checkbox" name="showTitle" /> Title</label>
+          <div class="fx-grid">
+            <label class="fx-field">Title <input type="text" name="title" dir="auto" maxlength="80" /></label>
+            <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
+          </div>
+          <label class="fx-field">Info text <small>(optional: shows ⓘ, this text on hover)</small><textarea name="info" rows="2" dir="auto"></textarea></label>
+          <div class="fx-grid">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
+        </section>
+        <section>
+          <h2>Download buttons</h2>
+          <label class="fx-check"><input type="checkbox" name="rawBtn" /> A small download button on every number <small>(needs the Raw Data Export extension on the dashboard)</small></label>
+          <div class="fx-grid" id="rawFields"><label class="fx-field">Parameter <input type="text" name="rawParam" maxlength="60" /></label></div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Ready-made looks</h2>
+          <div class="looks" id="looks"></div>
+        </section>
+        <section>
+          <h2>Use this setup on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds everything: cards, texts, colors and the look. The statuses must have the same names on the other sheet.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

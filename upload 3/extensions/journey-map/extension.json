@@ -1,0 +1,58 @@
+{
+  "name": "Journey Map",
+  "manifestName": "JourneyMap",
+  "version": "1.0.2",
+  "description": "Shows where people stop on the way through several steps: a metro line per group, with the share that stops at every station and the share that arrives.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "line",
+      "name": "Line",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "grid",
+      "tooltip": "Optional. The groups, one line each."
+    },
+    {
+      "id": "step",
+      "name": "Last step",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "letter-x",
+      "tooltip": "The last step each case reached, e.g. Cart, Payment, Delivered."
+    },
+    {
+      "id": "outcome",
+      "name": "Outcome",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "tooltip": "Optional. Tells cases that are still waiting from cases that stopped."
+    },
+    {
+      "id": "count",
+      "name": "Count",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "icon": "metric",
+      "tooltip": "The number of cases."
+    }
+  ],
+  "summary": "A line per group, like a metro map: every station is a step, and a pill under it says how many went no further. The line gets thinner as people leave.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Four kinds of orders as metro lines, with the share that stops at each station"
+}

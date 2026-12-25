@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Rich Table</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.3" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Rich Table</h1>
+    <p class="lead">A table that explains itself: badges, colored labels, steps joined by arrows, rings and bars. It is also a light list for large data, with a search that Tableau answers. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="Four delivery services as a table, with a badge, the steps of each service, the share of the orders as a ring and the on-time rate as a bar." />
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#add">1. Add it</a><a href="#code">Style code</a><a href="#columns">2. Columns</a><a href="#steps">3. Steps</a><a href="#long">4. Long lists</a><a href="#colors">5. Colors</a><a href="#reuse">6. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/RichTable.trex" download>download RichTable.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the three places to click in Tableau, numbered 1 to 5." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>RichTable.trex</code> and allow it.</li>
+      <li>Drag the fields to <b>Columns</b>, from left to right. Dimensions and measures both work.</li>
+      <li>If two rows can look the same, drag their ID to <b>Detail</b>, so they stay two rows.</li>
+    </ol>
+
+    <p>The table is ready at once. How each column looks is picked from its values:</p>
+    <img class="w760" src="guide-images/first-look.png" width="760" alt="The same services before any setting was changed: badges, numbers and bars." />
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new sheet starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 1). A code brings the look, not the data.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>Names from the data</b>: groups, columns, measures</td><td>Put yours in, spelled as Tableau shows them. A setting for a name that is not in your data has no effect.</td></tr>
+      <tr><td><b>Words</b>: titles, info text, sentences</td><td>Write your own, here or later in Format Extension.</td></tr>
+    </table></div>
+
+    <h2 id="columns">2. Choose how a column looks</h2>
+    <p>Click <b>Format Extension</b> on the Marks card. Every field has a box: its name, how it looks, hide, and more behind the arrow.</p>
+    <div class="split">
+      <img src="guide-images/format-columns.png" width="560" alt="Format window, Columns tab, with a box for every field. The last one is open." />
+      <div class="tbl"><table>
+        <tr><th>Looks</th><th>Good for</th></tr>
+        <tr><td>Badge and name</td><td>The first column of a short table</td></tr>
+        <tr><td>Colored label, colored text</td><td>Groups and statuses</td></tr>
+        <tr><td>Steps with arrows</td><td>A path of several steps</td></tr>
+        <tr><td>Number, bar and number</td><td>Amounts and percentages</td></tr>
+        <tr><td>Code</td><td>Long IDs</td></tr>
+      </table></div>
+    </div>
+    <p>Numbers can turn green, amber or red past a limit you set. A count or a sum can have a column after it with its share of the total, as a ring.</p>
+
+    <h2 id="steps">3. Steps with arrows</h2>
+    <p>Write the steps in a calculated field, with <code>&gt;</code> or <code>|</code> between them. Two stars make a step stand out:</p>
+    <pre><code>CASE [Service]
+WHEN 'Service 1' THEN 'Van'
+WHEN 'Service 2' THEN 'Van > Phone call'
+WHEN 'Service 3' THEN 'Van > Phone call > Time slot > *Two people*'
+END</code></pre>
+
+    <h2 id="long">4. A long list that stays fast</h2>
+    <p>Hundreds of thousands of rows would slow any dashboard. So let Tableau send only the first 500, and search in all of them.</p>
+    <img class="w760" src="guide-images/list.png" width="760" alt="A list of orders with a search box, the note First 500 rows, and a download button." />
+    <ol class="n">
+      <li>Create a text parameter named <code>List Search</code>, with an empty value. Don't show it.</li>
+      <li>Create the calculation below and put it on Filters → True. Then right-click it → <b>Add to Context</b>.</li>
+      <li>Put the ID on Filters too: <b>Top</b> → By field → Top <b>500</b> by the field that decides the order, such as the latest date.</li>
+      <li>Set every other filter of the sheet to <b>Add to Context</b>. Without this, Tableau takes the 500 first and filters after.</li>
+      <li>In Format Extension → <b>Long lists</b>: turn on the search box and write 500 next to Top N.</li>
+    </ol>
+    <pre><code>[List Search] = ''
+OR CONTAINS(LOWER([Order ID]), LOWER([List Search]))
+OR CONTAINS(LOWER([Status]), LOWER([List Search]))</code></pre>
+    <img src="guide-images/format-long.png" width="560" alt="Format window, Long lists tab: the search box, the parameter, the number of rows and the download button." />
+    <p>Now a search goes to Tableau, and the answer is again 500 rows at most:</p>
+    <img class="w760" src="guide-images/search.png" width="760" alt="The list after searching for waiting." />
+    <p>The <b>Download list</b> button needs <a href="../raw-data/guide.html">Raw Data Export</a> on the same dashboard.</p>
+
+    <h2 id="colors">5. Colors</h2>
+    <p>Under <b>Colors</b>, pick a color, another name or the letter in the badge for each member. A color belongs to the member, so it stays when the data changes. Statuses such as Approved, Pending or Rejected get green, amber and red by themselves.</p>
+
+    <h2 id="reuse">6. The same setup on another sheet</h2>
+    <ol class="n">
+      <li>On a finished sheet: Presets → <b>Copy style code</b>.</li>
+      <li>On the other sheet: <b>Paste style code…</b>, paste it, then Apply code. Settings go to the columns with the same names.</li>
+    </ol>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/rich-table/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>Two rows became one</td><td>Tableau adds up rows whose dimensions are all the same. Put the ID on Detail.</td></tr>
+      <tr><td>The search finds nothing outside the 500 rows</td><td>The parameter, or its calculation on Filters, is missing. The name in Long lists must be the same as the name of the parameter.</td></tr>
+      <tr><td>A filter leaves fewer rows than expected</td><td>That filter is not in Context (see step 4 of the long list).</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.0.3"></script>
+  <script src="../../shared/copy-text.js?v=1.0.3"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.3"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

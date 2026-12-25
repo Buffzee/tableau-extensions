@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.10.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Month Compare Plus</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.10.1" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Month Compare Plus</h1>
+    <p class="lead">One KPI, day by day: this month against last month and the average of earlier months. The pictures use made-up shop orders.</p>
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#add">1. Add it</a><a href="#code">Style code</a><a href="#read">2. Read the chart</a><a href="#start">3. Data that starts mid-month</a><a href="#compare">4. Choose the average</a><a href="#total">5. Running total</a><a href="#ratio">6. Ratios and unique counts</a><a href="#format">7. Format</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/MonthComparePlus.trex" download>download MonthComparePlus.trex</a>. You can also <a href="dev/preview.html">try the chart in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the three places to click in Tableau, numbered 1 to 5." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>MonthComparePlus.trex</code> and allow it.</li>
+      <li>Drag your date to <b>Date</b>, at day level: <code>DAY(Order Date)</code> or the exact date.</li>
+      <li>Drag one measure to <b>KPI</b>. For another KPI, make another sheet.</li>
+    </ol>
+    <p>Don't filter the sheet to this month: the other lines need the earlier months. For the 3-month average, keep at least five months.</p>
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new sheet starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 1). A code brings the look, not the data.</li>
+      <li>Copy a code below. It holds no names, so it fits any measure.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Look</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>KPI name, title, info text</b>: not in the code</td><td>Write them in Format Extension.</td></tr>
+    </table></div>
+
+    <h2 id="read">2. Read the chart</h2>
+    <img src="guide-images/chart-parts.png" width="1100" alt="The chart with its parts numbered 1 to 5." />
+    <ol class="n">
+      <li><b>MTD</b>: this month, up to the latest date in the data.</li>
+      <li><b>Last month</b>: every day of the month before.</li>
+      <li><b>Average</b>: for each day of the month, the average of that day in earlier months.</li>
+      <li>Viewers can change the average here, unless you hide the list.</li>
+      <li>One value per day, or adding up from the 1st.</li>
+    </ol>
+    <p>Point at a day for its values and how far MTD is from each line. Click a day to filter other sheets with a dashboard action.</p>
+    <img class="w760" src="guide-images/tooltip.png" width="760" alt="Tooltip of day 13 with this month, last month, the average and the three months in it." />
+
+    <h2 id="start">3. Data that starts in the middle of a month</h2>
+    <p>This shop opened on 22 November. Last month's line starts on day 22, and there is no average yet because there are no earlier months:</p>
+    <img src="guide-images/new-shop.png" width="1100" alt="This month's line from day 1 to 20, and last month's line only from day 22 to 30." />
+    <ul>
+      <li>Days before the data starts are <b>no data</b>, not 0, and never enter the average.</li>
+      <li>A day after that without rows is a real <b>0</b>, for example a day the shop was closed.</li>
+      <li>The average fills in as months pass. Once November is one of its months, it counts from day 22 only.</li>
+      <li>A line under the chart says where the data starts.</li>
+    </ul>
+    <p>The start is the first date on the sheet. If a filter hides the first days, fill in <b>Format Extension → KPI → Data starts on</b>. For example, if one region had its first order on the 25th, days 22 to 24 are 0 for it, not missing.</p>
+
+    <h2 id="compare">4. Choose the average</h2>
+    <img class="w560" src="guide-images/compare-with.png" width="560" alt="The Compare with list: last 3, 6 or 9 months, or custom months." />
+    <p>The last 3, 6 or 9 months, or your own months. Last month is left out because it has its own line; you can put it back in Format Extension → KPI.</p>
+
+    <h2 id="total">5. Running total</h2>
+    <img src="guide-images/running-total.png" width="1100" alt="Running totals of this month, last month and the average." />
+    <p>A month the data only partly covers has no running total here, because it would miss its first days and look too low next to a full month.</p>
+
+    <h2 id="ratio">6. Ratios, percentages and unique counts</h2>
+    <div class="tbl"><table>
+      <tr><th>KPI</th><th>On KPI</th><th>On Divide by</th></tr>
+      <tr><td>Orders</td><td><code>SUM(Orders)</code></td><td></td></tr>
+      <tr><td>Average order</td><td><code>SUM(Sales)</code></td><td><code>SUM(Orders)</code></td></tr>
+      <tr><td>Return rate</td><td><code>SUM(Returned Orders)</code></td><td><code>SUM(Orders)</code></td></tr>
+      <tr><td>Customers</td><td><code>COUNTD(Customer ID)</code></td><td></td></tr>
+    </table></div>
+    <img src="guide-images/ratio.png" width="1100" alt="Return Rate as a percentage per day for this month, last month and the average." />
+    <ul>
+      <li>A ratio divides the totals of its months, like <code>SUM(a) / SUM(b)</code> in Tableau.</li>
+      <li>Percentages are compared in percentage points (pp).</li>
+      <li>Unique counts are shown per day only: the same customer on two days would count twice in a running total.</li>
+    </ul>
+
+    <h2 id="format">7. Format</h2>
+    <p>Click <b>Format Extension</b> on the Marks card, or right-click the chart.</p>
+    <div class="split">
+      <img src="guide-images/format-kpi.png" width="560" alt="Format window, KPI tab." />
+      <img src="guide-images/format-lines.png" width="560" alt="Format window, Lines tab." />
+    </div>
+    <p><b>Explain the chart:</b> write a sentence or two in Look → <b>Info text</b>. An ⓘ appears next to the title and shows it on hover. Line breaks and Arabic work.</p>
+    <img class="w760" src="guide-images/info-text.png" width="760" alt="The info text of the chart, open under the ⓘ next to its title." />
+    <p>The <b>Look</b> tab also has the title, fonts, text sizes, tooltip color and background. You can also drop up to 10 dimensions on <b>Filters</b>: each one becomes a list above the chart.</p>
+    <p id="download"><b>Download the rows behind the chart:</b> Look → <b>Download button</b> adds a small ⬇. It works together with <a href="../raw-data/guide.html">Raw Data Export</a>.</p>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/month-compare/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>Nothing, or "Drag a Date…"</td><td>Put a date on Date and a measure on KPI.</td></tr>
+      <tr><td>"Put the Date at DAY level"</td><td>Change the date from month to exact date or DAY.</td></tr>
+      <tr><td>No average line</td><td>The sheet has no data in those months. Check its date filter, or choose other months.</td></tr>
+      <tr><td>Last month starts late</td><td>That is the first date on the sheet. If the data is older, a filter is hiding it.</td></tr>
+      <tr><td>Running total is grey</td><td>The KPI is a unique count or a percentage on its own. For a rate, use Divide by.</td></tr>
+      <tr><td>The last point is light and dotted</td><td>It is today, which isn't complete yet.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Modified copy of <a href="https://github.com/munshi4533/tableau-extensions">Month Compare</a> 1.4.0 by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.10.1"></script>
+  <script src="../../shared/copy-text.js?v=1.10.1"></script>
+  <script src="../../shared/site/style-code.js?v=1.10.1"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

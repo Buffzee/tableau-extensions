@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Status Cards</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.3" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Status Cards</h1>
+    <p class="lead">The statuses of a process as cards that tell the story: the number, who decided what, the share, a summary with a ring, and a list of the rest with an explanation each. The pictures use a made-up shop.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="Returns of a shop: a panel with those waiting, cards for accepted and refused returns, and a summary with a ring." />
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#add">1. Add it</a><a href="#code">Style code</a><a href="#kinds">2. Kinds of cards</a><a href="#card">3. One card</a><a href="#base">4. The 100%</a><a href="#groups">5. Card per group</a><a href="#rest">6. The rest</a><a href="#reuse">7. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="add">1. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/StatusCards.trex" download>download StatusCards.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the three places to click in Tableau, numbered 1 to 5." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>StatusCards.trex</code> and allow it.</li>
+      <li>Drag the field with the statuses to <b>Status</b>.</li>
+      <li>Drag the number of cases to <b>Cases</b>, and other measures to <b>Numbers</b> (optional).</li>
+    </ol>
+
+    <p>Every status has a card at once. The colors are picked from the words:</p>
+    <img class="w760" src="guide-images/first-look.png" width="760" alt="Seven cards, one per status, before any setting was changed." />
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <p>A new sheet starts with the standard look. The pictures on this page have some settings on top of it. A style code carries them all.</p>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 1). A code brings the look, not the data.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+    <h3>What fits any data, and what you change</h3>
+    <div class="tbl"><table>
+      <tr><th>In the code</th><th>With your data</th></tr>
+      <tr><td><b>Look</b>: colors, sizes, font, what is shown</td><td>Works as it is.</td></tr>
+      <tr><td><b>Names from the data</b>: groups, columns, measures</td><td>Put yours in, spelled as Tableau shows them. A status that is not in your data counts as 0.</td></tr>
+      <tr><td><b>Words</b>: titles, info text, sentences</td><td>Write your own, here or later in Format Extension.</td></tr>
+    </table></div>
+
+    <h2 id="kinds">2. Four kinds of cards</h2>
+    <p>Click <b>Format Extension</b> on the Marks card. Under <b>Cards</b> you add, order and remove them:</p>
+    <div class="tbl"><table>
+      <tr><th>Card</th><th>Shows</th></tr>
+      <tr><td>Number</td><td>One or more statuses, who decided what, and their share</td></tr>
+      <tr><td>Panel</td><td>One large number, with small boxes under it</td></tr>
+      <tr><td>Summary with a ring</td><td>A part of the 100%, and other numbers beside it</td></tr>
+      <tr><td>List</td><td>Several statuses, each with a line that explains it</td></tr>
+    </table></div>
+
+    <h2 id="card">3. What one card says</h2>
+    <div class="split">
+      <img src="guide-images/format-card.png" width="560" alt="Format window, Cards tab. The card Accepted is open, with its statuses, lines and share." />
+      <ol class="n">
+        <li>Choose the statuses it counts.</li>
+        <li>Is something not in your data yet? Tick <b>The data does not have this yet</b>. The card is dashed and says n/a, so nobody reads it as zero.</li>
+        <li>Write who decided what, one per line: <code>+</code> yes, <code>x</code> no, <code>?</code> not known.</li>
+        <li>Turn on its share, as a bar or a ring.</li>
+      </ol>
+    </div>
+    <p>A text can hold a number from the <b>Numbers</b> shelf: <code>{Orders} orders</code>. For an average of all statuses together, use a calculation such as <code>{ FIXED : AVG([Days]) }</code>.</p>
+
+    <h2 id="base">4. What counts as 100%</h2>
+    <p>Under <b>Statuses</b>, choose what the shares and rings are measured against. Here, the returns that were never sent back don't count.</p>
+    <img src="guide-images/format-statuses.png" width="560" alt="Format window, Statuses tab: six of seven statuses are chosen as the 100%." />
+
+    <h2 id="groups">5. A card per group</h2>
+    <p>The field doesn't have to be a status. Here it is a service, with a ring for its share of all customers and a bar with the parts of its orders:</p>
+    <img class="w760" src="guide-images/services.png" width="760" alt="Four services, each with its customers, orders, a ring with its share and a bar for card and cash." />
+    <p>A customer can use two services, so the shares are measured against a number of their own: under <b>100% is</b>, choose a calculation such as <code>{ FIXED : COUNTD([Customer]) }</code>. The parts of the bar are measures on <b>Numbers</b>.</p>
+
+    <h2 id="rest">6. The rest, explained</h2>
+    <p>In a list, write a line per status: <code>Expired = no decision in time</code>. With <b>Check</b> on, it also says whether every status has a place. A new status in the data shows up in red:</p>
+    <div class="split"><img src="guide-images/list.png" width="370" alt="A list of three statuses and the green note: every return has a status." /><img src="guide-images/list-lost.png" width="370" alt="The same list with a red note: 7 without a place." /></div>
+
+    <h2 id="reuse">7. The same setup on another sheet</h2>
+    <ol class="n">
+      <li>On a finished sheet: Presets → <b>Copy style code</b>.</li>
+      <li>On the other sheet: <b>Paste style code…</b>, paste it, then Apply code.</li>
+    </ol>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/status-cards/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>A card shows 0 after a filter</td><td>No case with that status is left. That is the real number.</td></tr>
+      <tr><td>A share looks too large</td><td>Check what counts as 100% (section 4).</td></tr>
+      <tr><td>– in a text</td><td>The name between the braces is not on Numbers, or its value is Null.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.0.3"></script>
+  <script src="../../shared/copy-text.js?v=1.0.3"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.3"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

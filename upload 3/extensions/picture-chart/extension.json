@@ -1,0 +1,59 @@
+{
+  "name": "Picture Chart",
+  "manifestName": "PictureChart",
+  "version": "1.1.2",
+  "description": "One measure over a few groups, drawn as a picture that fits it: a hundred people, stacks of coins, steps, tiles or two sides.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": [
+    "index.html",
+    "format.html"
+  ],
+  "encodings": [
+    {
+      "id": "group",
+      "name": "Group",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "icon": "grid",
+      "tooltip": "The groups, e.g. age or reason."
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "roles": [
+        "discrete-dimension"
+      ],
+      "maxCount": 1,
+      "tooltip": "Optional. A field with two values, for the picture with two sides."
+    },
+    {
+      "id": "value",
+      "name": "Value",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 1,
+      "icon": "metric",
+      "tooltip": "The number of every group."
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "dataType": "numeric",
+      "roles": [
+        "continuous-measure"
+      ],
+      "maxCount": 10,
+      "icon": "letter-x",
+      "tooltip": "Optional. More measures for the line under each group and for the box on hover."
+    }
+  ],
+  "summary": "One number over a few groups, as a picture that fits it: a hundred people, stacks of coins, steps, tiles or two sides.",
+  "image": "guide-images/hero.png",
+  "imageAlt": "Five pictures: people, coins, steps, tiles and two sides"
+}
