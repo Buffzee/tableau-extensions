@@ -4,15 +4,15 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.17.0" />
+  <meta name="ext-version" content="1.18.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format KPI Card (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.17.0" />
+  <link rel="stylesheet" href="./format.css?v=1.18.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.17.0"></script>
-  <script src="./kpi-formula.js?v=1.17.0"></script>
-  <script src="./card-style.js?v=1.17.0"></script>
-  <script src="./format.js?v=1.17.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.18.0"></script>
+  <script src="./kpi-formula.js?v=1.18.0"></script>
+  <script src="./card-style.js?v=1.18.0"></script>
+  <script src="./format.js?v=1.18.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -222,6 +222,7 @@
         <section>
           <h2>Why? button</h2>
           <label class="fx-check"><input type="checkbox" name="whyBtn" /> Show Why? beside every change <small>(which groups made the number go up or down)</small></label>
+          <label class="fx-check"><input type="checkbox" name="whySays" /> Let it say if the number still moves <small>(Steady now, Falling. Why?, Too early to say)</small></label>
           <div data-why>
             <label class="fx-field">Parameter <input type="text" name="whyParam" maxlength="60" /></label>
             <p class="fx-hint">Needs the <b>Why?</b> extension on the same dashboard; its guide lists the parameter and the calculations. Each card asks with its own name; choose another one, or no button, under <b>Cards</b>.</p>

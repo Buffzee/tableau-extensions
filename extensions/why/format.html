@@ -45,8 +45,14 @@
         </section>
         <section>
           <h2>Note from the team</h2>
-          <p class="fx-hint">The numbers show where a change is, not the reason. When the team knows the reason, write it here: the window shows it under the answer, marked as a note.</p>
+          <p class="fx-hint">The numbers show where a change is, not the reason. When the team knows the reason, write it here: the window shows it as the words of the team.</p>
           <label class="fx-field">Number <select id="noteCard"></select></label>
+          <div class="fx-grid">
+            <label class="fx-field">Headline <small>(instead of the calculated one)</small><input type="text" id="headEn" maxlength="60" placeholder="The launch rush is over" /></label>
+            <label class="fx-field">Headline in Arabic <input type="text" id="headAr" maxlength="60" dir="rtl" /></label>
+            <label class="fx-field">Name of the start <small>(on the chart)</small><input type="text" id="startEn" maxlength="30" placeholder="Launch rush" /></label>
+            <label class="fx-field">Name in Arabic <input type="text" id="startAr" maxlength="30" dir="rtl" /></label>
+          </div>
           <label class="fx-field">Note in English <textarea id="noteEn" rows="2" maxlength="400"></textarea></label>
           <label class="fx-field">Note in Arabic <textarea id="noteAr" rows="2" maxlength="400" dir="rtl"></textarea></label>
           <label class="fx-field">Show it until <small>(the last day it explains; empty = always)</small><input type="date" id="noteUntil" /></label>

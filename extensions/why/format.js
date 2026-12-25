@@ -4,7 +4,7 @@
 
 (function () {
   const tile = (bg, ring, dot) => `linear-gradient(${dot},${dot}) 7px 50%/12px 12px no-repeat ${bg};box-shadow:inset 0 0 0 1.5px ${ring};border-radius:99px`;
-  const $ = (id) => document.getElementById(id); const FIELDS = { noteEn: 'en', noteAr: 'ar', noteUntil: 'until' };
+  const $ = (id) => document.getElementById(id); const FIELDS = { headEn: 'head.en', headAr: 'head.ar', startEn: 'start.en', startAr: 'start.ar', noteEn: 'en', noteAr: 'ar', noteUntil: 'until' }; // in the note of a number
   const fd = FormatDialog.start({
     prefix: 'WH1', name: 'Why?', nums: ['textSize'], byName: ['notes'],
     looks: [
@@ -20,7 +20,8 @@
       document.getElementById('which').textContent = (cards || []).length ? `Explains ${cards.map((c) => c.name).join(', ')}. Splits them by ${(splits || []).map((s) => s.field).join(', ')}.` : 'These are the numbers of a made-up shop. Paste a style code to bring in your own.';
     }
   });
-  function showNote (cfg) { const n = FormatDialog.get(cfg.notes, $('noteCard').value); Object.entries(FIELDS).forEach(([id, k]) => { $(id).value = n[k] || ''; }); }
+  function showNote (cfg) { const n = FormatDialog.get(cfg.notes, $('noteCard').value); Object.entries(FIELDS).forEach(([id, k]) => { const [a, b] = k.split('.'); $(id).value = (b ? (n[a] || {})[b] : n[a]) || ''; }); }
   $('noteCard').addEventListener('change', (e) => { e.stopPropagation(); showNote(fd.cfg); });
-  Object.entries(FIELDS).forEach(([id, k]) => $(id).addEventListener('input', () => { FormatDialog.put(fd.cfg.notes, $('noteCard').value, { [k]: $(id).value.trim() }); fd.schedule(); }));
+  const pair = (o) => (Object.values(o).some(Boolean) ? o : ''); // nothing in either language: gone
+  Object.entries(FIELDS).forEach(([id, k]) => $(id).addEventListener('input', () => { const [a, b] = k.split('.'); const v = $(id).value.trim(); const old = FormatDialog.get(fd.cfg.notes, $('noteCard').value)[a]; FormatDialog.put(fd.cfg.notes, $('noteCard').value, { [a]: b ? pair({ ...old, [b]: v }) : v }); fd.schedule(); }));
 })();

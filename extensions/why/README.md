@@ -1,6 +1,6 @@
 # Why? for Tableau
 
-A number went up or down: press **Why?** and see in four short steps which groups made the change, with the data of today and the filters of the dashboard. In English and Arabic.
+A number went up or down: is it still moving, and what is behind it? **Why?** answers on one page, with the data of today and the filters of the dashboard. The calculation is one click further. In English and Arabic.
 
 ![A window that explains why orders went down](guide-images/hero.png)
 
@@ -19,12 +19,13 @@ A **dashboard** extension. It works alone, and together with the **Why?** button
 
 | Tab | What you set |
 |---|---|
-| Data | The data sheet, the parameter, the sheet with the days, the style code with your numbers and groups, size and languages of the window |
+| Data | The data sheet, the parameter, the sheet with the days, the style code with your numbers and groups, a note from the team, size and languages of the window |
 | Button | Its text, the text on hover, only the icon, style, colors, font, text size |
 
 ## How it works
 
-- **The request travels through a text parameter**: `card | from | to | from before | to before | d or t | number on the card | stamp`. An extension cannot open the data of another sheet, so the card and this extension talk that way.
+- **The request travels through a text parameter**: `card | from | to | from before | to before | d or t | number on the card | stamp | the days of the card`. An extension cannot open the data of another sheet, so the card and this extension talk that way.
+- **Steady or moving:** the last 7 days against the 7 before (5%), and the first week against the last over up to 8 weeks (8%). See `shared/why-verdict.js`.
 - **The data sheet is empty until somebody asks.** Its calculations compare the date with the request. When the answer is there, the parameter is emptied and the rows go away again.
 - **What the shares mean:** every group is compared with itself; its difference, divided by the whole difference, is its share. When some groups move the other way, the others add up to more than 100%.
 - **"Is it only because the group is big?"** draws a line where each group would be if all of them had changed at the same rate.
@@ -43,7 +44,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
-- **1.1.0**: The window opens with one plain sentence and a before and after picture; day by day as a line, when the sheet with the days has the field; the calculation is one click further; a note from the team per number, with an end date.
+- **1.1.0**: One page with a headline, two answers (against last month, and still moving or steady now) and the days as a chart; a slow slide is found too; an estimate for the month while the number is steady; a headline and a note from the team; the calculation behind Details.
 - **1.0.2**: The page that asks which number shows the total of the card first, and the daily average below it.
 - **1.0.1**: The window opens with the short answer, and says in plain words why days are compared.
 - **1.0.0**: First version.

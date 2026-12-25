@@ -60,7 +60,7 @@
     labelSize: 12,
     infoColor: '#6b6a66', infoTint: 'own', infoFill: false, // the ⓘ: own color | each card's color; a filled disc
     rawBtn: false, rawParam: 'Download Request', // ⬇ on every card: asks the Raw Data Export sheet for the rows behind the number
-    whyBtn: false, whyParam: 'Why Request', // Why? beside the change: asks the Why? extension which groups made it
+    whyBtn: false, whySays: true, whyParam: 'Why Request', // Why? beside the change: asks the Why? extension which groups made it
     valueSize: 0, // 0 = fit to the card
     detailSize: 11,
     measures: {}, // field name -> card settings (see CARD)
@@ -467,6 +467,17 @@
     if (card.kind === 'measure') return rollup(card.m, range, c.rollup);
     return evalFormula(c.formula, range);
   }
+  // is the number still moving? From the days this sheet already has, so nothing more is read. days: for the window, to draw them
+  function verdictOf (card, c, range, before) {
+    if (!cfg.whyBtn || !cfg.whySays || c.whyOff || model.grain !== 'day' || !window.WhyVerdict) return {};
+    if (addsUp(card, c, range, before) === 'sum') {
+      const from = Math.max(model.dates[0], Math.min(before[0], range[1] - (WhyVerdict.BACK - 1) * DAY)); const list = []; for (let t = from; t <= range[1]; t += DAY) list.push(valueOf(card, c, [t, t]) || 0); // no rows = 0 on that day
+      return list.every(Number.isFinite) && list.length <= 100 ? { state: WhyVerdict.days(list).state, series: [from, list] } : {};
+    }
+    const parts = [before, range].map((r) => partsOf(card, c, r)); if (!parts.every((p) => p.length === 2 && p.every((x) => x.how === 'sum' && Number.isFinite(x.v)))) return {}; // a rate: cases ÷ cases
+    const [[t0, n0], [t1, n1]] = parts.map((p) => p.map((x) => x.v)); const v = valueOf(card, c, range); if (!(n0 >= t0 && n1 >= t1 && t0 >= 0 && t1 >= 0) || ![1, 100].some((k) => Math.abs(v - k * t1 / n1) < 1e-6)) return {};
+    const { state } = WhyVerdict.rate(t0, n0, t1, n1); return { state: state === 'steady' ? 'same' : state };
+  }
   function partsOf (card, c, range) { // for the tooltip of calculated KPIs
     if (card.kind !== 'calc' || formulaProblem(c.formula)) return [];
     return compiled(c.formula).refs.map((r) => { const m = findMeasure(r); return { name: mcfgOf(m).label || m.name, how: mcfgOf(m).rollup, v: rollup(m, range, mcfgOf(m).rollup), unit: m.unit }; });
@@ -672,10 +683,10 @@
     const fmt = (x) => fmtCard(x, c, unit);
 
     let delta = '';
-    let dinfo = null;
+    let dinfo = null; const verdict = cmp && v !== null && b !== null ? verdictOf(card, c, range, cmp.range) : {};
     if (v !== null && b !== null) {
       dinfo = cmp.perDay ? change(v / cmp.days[0], b / cmp.days[1], c, unit) : change(v, b, c, unit);
-      delta = `<div class="kc-delta ${dinfo.tone}"><b>${dinfo.arrow} ${esc(dinfo.text)}</b> <span>${esc(cmp.caption)}</span>${c.whyOff || !dinfo.d ? '' : WhyButton.html(c.whyCard || name)}</div>`;
+      delta = `<div class="kc-delta ${dinfo.tone}"><b>${dinfo.arrow} ${esc(dinfo.text)}</b> <span>${esc(cmp.caption)}</span>${c.whyOff || !dinfo.d ? '' : WhyButton.html(c.whyCard || name, verdict.state)}</div>`;
     }
     const st = statusOf(c, v, dinfo, selR ? null : targetOf(card, c, p, range, v, true), unit);
     // auto: no icon when there is neither a direction nor a status (e.g. Total has no comparison)
@@ -712,7 +723,7 @@
       return { from: l[0][0], to: l[l.length - 1][1], number: v };
     });
 
-    if (dinfo && !c.whyOff) WhyButton.wire(el, c.whyCard || name, () => ({ now: range, before: cmp.range, daily: !!cmp.days, number: v }));
+    if (dinfo && !c.whyOff) WhyButton.wire(el, c.whyCard || name, () => ({ now: range, before: cmp.range, daily: !!cmp.days, number: v, series: verdict.series }));
 
     // hover: what's behind the number
     el.addEventListener('mousemove', (e) => {

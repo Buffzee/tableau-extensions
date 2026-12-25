@@ -4,7 +4,7 @@
   <dashboard-extension id="io.github.buffzee.why.dev" extension-version="1.1.0">
     <default-locale>en_US</default-locale>
     <name resource-id="name"/>
-    <description>Explains why a number changed. A click on Why? opens a window that shows, step by step, which groups made the number go up or down.</description>
+    <description>Explains why a number changed. A click on Why? opens a window that says if the number still moves, shows its days, and which groups made it go up or down.</description>
     <author name="Buffzee" email="buffzee@users.noreply.github.com" organization="Buffzee" website="https://github.com/Buffzee"/>
     <min-api-version>1.9</min-api-version>
     <source-location>

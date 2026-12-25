@@ -1,5 +1,5 @@
 /* From a request to the numbers of the window.
- *   WhyReader.request(text)                        "card|from|to|from before|to before|mode|number on the card|stamp" → object, or null
+ *   WhyReader.request(text)                        "card|from|to|from before|to before|mode|number on the card|stamp|days" → object, or null (days = first day:number,number…)
  *   WhyReader.dates(dashboard, sheet)              → { min, max }: the first and last day on a sheet that has a date
  *   WhyReader.month({ min, max })                  → this month until the last day, against last month (the rules of the KPI Card)
  *   WhyReader.read(dashboard, cfg, guide, text)    → what the window gets: small groups, before and now
@@ -8,16 +8,17 @@
 /* global tableau, WhySettings */
 (function () {
   'use strict';
-  const DAY = 864e5; const MAX_ROWS = 20000; const MIN_DAYS = 7; const WAITS = [150, 250, 400, 700, 1000, 1500, 2500, 4000, 6000]; const SETTLED = 4; // empty answers after Tableau said that the sheet is ready
+  const DAY = 864e5; const MAX_ROWS = 20000; const MIN_DAYS = 7; const BACK = 56; const WAITS = [150, 250, 400, 700, 1000, 1500, 2500, 4000, 6000]; const SETTLED = 4; // empty answers after Tableau said that the sheet is ready
   const { same } = WhySettings; const nap = (ms) => new Promise((r) => { setTimeout(r, ms); }); const iso = (t) => new Date(t).toISOString().slice(0, 10); const utc = (s) => Date.parse(s + 'T00:00:00Z');
   // SUM(Orders), AGG(Orders) and Orders are the same field
   const bare = (s) => String(s || '').trim().replace(/^[A-Z]+\((.*)\)$/, '$1').trim();
   const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(utc(s));
   const daysOf = (a, b) => Math.round((utc(b) - utc(a)) / DAY) + 1;
 
+  function series (t) { const [from, list] = String(t || '').split(':'); if (!isDate(from) || !list) return null; const vals = list.split(',').map(Number); return vals.length <= 100 && vals.every(Number.isFinite) ? { from, vals } : null; }
   function request (text) {
-    const [card, from, to, from0, to0, mode, shown, stamp] = String(text || '').split('|'); if (![from, to, from0, to0].every(isDate)) return null;
-    return { text, card, now: [from, to], before: [from0, to0], daily: mode === 'd', shown: shown === '' || shown === undefined || isNaN(shown) ? null : +shown, at: stamp ? parseInt(stamp, 36) : 0 };
+    const [card, from, to, from0, to0, mode, shown, stamp, line] = String(text || '').split('|'); if (![from, to, from0, to0].every(isDate)) return null;
+    return { text, card, now: [from, to], before: [from0, to0], daily: mode === 'd', shown: shown === '' || shown === undefined || isNaN(shown) ? null : +shown, at: stamp ? parseInt(stamp, 36) : 0, series: series(line) };
   }
   const text = (o, stamp) => [String(o.card || '').replace(/[|\s]+/g, ' ').trim(), ...o.now, ...o.before, o.daily ? 'd' : 't', o.shown ?? '', stamp].join('|');
 
@@ -57,7 +58,7 @@
       const g = sc.map((c, i) => { const v = word(r[c]); if (!at[i].has(v)) { at[i].set(v, vals[i].length); vals[i].push(v); } return at[i].get(v); }); const key = [p === 'now' ? 1 : 0, ...g].join();
       const m = sum.get(key) || mc.map(() => 0); mc.forEach((c, i) => { m[i] += num(r[c]); }); sum.set(key, m);
     });
-    return { card: req.card, shown: req.shown, daily: req.daily, periods: [req.before, req.now].map(([a, b]) => ({ from: a, to: b, days: daysOf(a, b) })), splits: splits.map((s, i) => ({ field: s.field, vals: vals[i] })), meas, missing, rows: [...sum].map(([k, m]) => [...k.split(',').map(Number), ...m]) };
+    return { card: req.card, shown: req.shown, series: req.series, daily: req.daily, periods: [req.before, req.now].map(([a, b]) => ({ from: a, to: b, days: daysOf(a, b) })), splits: splits.map((s, i) => ({ field: s.field, vals: vals[i] })), meas, missing, rows: [...sum].map(([k, m]) => [...k.split(',').map(Number), ...m]) };
   }
   async function read (dashboard, cfg, guide, t) {
     const req = request(t); if (!req) throw new Error('request|'); let last = null; let old = false; let changed = false; let empty = 0; let off = null;
@@ -76,7 +77,7 @@
   async function days (dashboard, name, guide, load) {
     try {
       const { columns, rows } = await rowsOf(dashboard, name); const find = (n) => columns.find((c) => same(bare(c.fieldName), n)); const c = columns.find((x) => /^date/.test(String(x.dataType || '').toLowerCase())); if (!c) return null;
-      const meas = load.meas.filter(find); const splits = guide.splits.map((s) => s.field).filter(find); if (!meas.length) return null; const from = load.periods[0].from; const to = load.periods[1].to; const sum = new Map();
+      const meas = load.meas.filter(find); const splits = guide.splits.map((s) => s.field).filter(find); if (!meas.length) return null; const to = load.periods[1].to; const from = [load.periods[0].from, iso(utc(to) - (BACK - 1) * DAY)].sort()[0]; const sum = new Map();
       rows.forEach((r) => { const d = day(r[c.index]); if (!d || d < from || d > to) return; const k = JSON.stringify([d, ...splits.map((f) => word(r[find(f).index]))]); const m = sum.get(k) || meas.map(() => 0); meas.forEach((n, i) => { m[i] += num(r[find(n).index]); }); sum.set(k, m); });
       return { splits, meas, rows: [...sum].map(([k, m]) => [...JSON.parse(k), ...m]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) };
     } catch (e) { return null; } // the answer does not need it
