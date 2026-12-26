@@ -16,13 +16,16 @@
     newColumns: true, // columns that are not in the list yet go at the end (off: they are left out)
     table: '', // the logical table to read, when the data source has more than one
     checks: '', // a line per download: Name = column, column | how the number is made
+    maxRows: 1000000, // more rows than this: no file, but a request for a filter. A file never holds a part of the rows without saying so
+    files: false, // more rows than that: ask again for file 1 of 4 and so on (|1|4 at the end; the filter calculation splits the rows). Off = "Filter first"
+    filesShort: true, // those files hold only the columns that prove the number, when the download has such a list
     format: 'auto', // auto = Excel, and CSV above AUTO_MAX rows | xlsx | csv
     prefix: '', // in front of the file name
     about: true, // a second Excel sheet: what was asked, when, the filters
     showButton: true, ownSet: 'All Rows', buttonText: 'Export raw data',
     look: 'solid', accent: '#e8503a', corners: 'round', fontFamily: 'lato', textSize: 0 // solid | outline; 0 = follows the height
   };
-  const AUTO_MAX = 300000; const XLSX_MAX = 1048575; const PAGE = 10000; const OLD = 5 * 60000;
+  const AUTO_MAX = 300000; const XLSX_MAX = 1048575; const PAGE = 10000; const LIMIT = 1000000; /* what Tableau gives an extension */ const OLD = 5 * 60000;
   const WAITS = [0, 250, 600, 1200, 2500, 4000, 6000]; // the sheet may still answer with the previous rows for a moment; a change of its data ends a wait
   const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = { down: svg('<path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/>', 2.2), ok: svg('<path d="M20 6 9 17l-5-5"/>', 2.8), bad: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/>', 2.2), x: svg('<path d="M18 6 6 18M6 6l12 12"/>', 2.4) };
@@ -56,7 +59,7 @@
   // ================================================================ requests
   let wake = null;
   function soon () { if (wake) wake(); clearTimeout(timer); timer = setTimeout(check, 60); }
-  function parse (value) { const [set, from, to, stamp, number] = String(value || '').split('|'); return set && stamp ? { value: String(value), set, from: from || '', to: to || '', stamp, number: number ? +number : null } : null; }
+  function parse (value) { const [set, from, to, stamp, number, k, n] = String(value || '').split('|'); return set && stamp ? { value: String(value), set, from: from || '', to: to || '', stamp, number: number ? +number : null, k: +k || 0, n: +n || 0 } : null; }
   const doneKey = () => 'rawdata.done.' + sheet.name;
   const wasDone = (r) => { try { return sessionStorage.getItem(doneKey()) === r.stamp; } catch (e) { return handled === r.stamp; } }; let handled = '';
   async function check () {
@@ -70,9 +73,9 @@
     handled = r.stamp; try { sessionStorage.setItem(doneKey(), r.stamp); } catch (e) { /* storage blocked */ }
     job = { r, stop: false }; again = false;
     try { await run(job); } catch (e) { if (!job.stop) { console.error(e); show({ is: 'bad', title: 'No file: ' + r.set, text: reason(e) }); } else show({ is: 'idle' }); }
-    const p = clear(r); job = null; await p; if (again) { again = false; check(); }
+    const p = clear(r, job.stop ? '' : job.next); job = null; await p; if (again) { again = false; check(); }
   }
-  async function clear (r) { try { if (await asked() === r.value) await (await param()).changeValueAsync(''); } catch (e) { console.warn(e); } }
+  async function clear (r, next = '') { try { if (await asked() === r.value) await (await param()).changeValueAsync(next); } catch (e) { console.warn(e); } }
   function reason (e) { const t = e.message || String(e); return /permission|denied|not authori[sz]ed|full data/i.test(t) ? 'Needs "Download Full Data"' : t; }
   const halt = (j) => { if (j.stop) throw new Error('stopped'); };
 
@@ -110,13 +113,21 @@
     const { r } = j; const t0 = Date.now(); show({ is: 'busy', title: r.set, text: 'Asking Tableau for the rows…', p: 3 });
     let a = null; for (const w of WAITS) { if (w) await Promise.race([sleep(w), new Promise((ok) => { wake = ok; })]); halt(j); a = await answer(r.value); if (a && !a.other) break; }
     if (!a || a.other) { show({ is: 'done', off: true, title: `${r.set}: no rows`, text: a ? 'The sheet did not take the request.' : 'Nothing in this period and filters' }); return; }
+    const most = Math.min(LIMIT, +cfg.maxRows > 0 ? +cfg.maxRows : LIMIT); const tooMany = (n) => {
+      // all of them in 2, 4, 8 or 16 files, with room for parts that are not equal
+      const files = [2, 4, 8, 16].find((k) => n / k <= most * 0.8);
+      if (cfg.files && !r.n && files) { series = { set: r.set, total: n, number: r.number, rows: 0, files: [], n: files }; j.next = partOf(r, 1, files); show({ is: 'busy', title: r.set, text: `${count(n)} rows, in ${files} files…`, p: 2 }); return; }
+      show({ is: 'bad', title: `${count(n)} rows are too many`, text: `Filter first: ${count(most)} fit in a file` });
+    };
+    if (r.n && (!series || series.set !== r.set || series.n !== r.n || series.files.length !== r.k - 1)) { show({ is: 'idle' }); return; } // a file of a download that was stopped
+    if (a.counts.length && a.counts[0].v > most) { tooMany(a.counts[0].v); return; } // the first count is the count of the rows
     halt(j); const all = await readTables(); const t = all.find((x) => same(x.caption, cfg.table)) || all[0]; if (!t) throw new Error('This sheet has no table behind it: put a count of the rows on Counts.');
-    const proof = proofOf(r.set); const cols = choose(t.columns, proof.cols); if (!cols.length) throw new Error('No column is chosen in Format Extension.'); halt(j);
+    const proof = proofOf(r.set); let cols = choose(t.columns, proof.cols); if (r.n && cfg.filesShort && proof.cols.length) cols = cols.filter((c) => proof.cols.some((n) => same(n, c.name) || same(n, c.label))); if (!cols.length) throw new Error('No column is chosen in Format Extension.'); halt(j);
     const opt = { ignoreSelection: true, includeDataValuesOption: tableau.IncludeDataValuesOption ? tableau.IncludeDataValuesOption.OnlyNativeValues : 'only-native-values' };
     if (cols.length < t.columns.length && cols.every((c) => c.id)) opt.columnsToIncludeById = cols.map((c) => c.id); else opt.includeAllColumns = true;
-    const reader = await sheet.getUnderlyingTableDataReaderAsync(t.id, PAGE, opt); let rows = 0; const total = reader.totalRowCount; let file; let kind; const meta = { sheet: 'Data' };
+    const reader = await sheet.getUnderlyingTableDataReaderAsync(t.id, PAGE, opt); let rows = 0; const total = reader.totalRowCount; if (total > most) { await reader.releaseAsync().catch(() => {}); tooMany(total); return; } let file; let kind; const meta = { sheet: 'Data' };
     try {
-      kind = cfg.format === 'csv' || total > XLSX_MAX || (cfg.format !== 'xlsx' && total > AUTO_MAX) ? 'csv' : 'xlsx';
+      kind = r.n || cfg.format === 'csv' || total > XLSX_MAX || (cfg.format !== 'xlsx' && total > AUTO_MAX) ? 'csv' : 'xlsx'; // the files of one download are all alike
       const filters = kind === 'xlsx' && cfg.about ? await filtersNow() : [];
       file = TableFile.create(kind, { columns: cols.map((c) => ({ name: c.label, type: c.type })), sheet: meta.sheet, about: cfg.about ? () => [['Rows behind', r.set], ...(proof.how ? [['How the number is made', proof.how]] : []), ...(proof.cols.length ? [['Check it with', cols.slice(0, proof.cols.length).filter((c) => proof.cols.some((n) => same(n, c.name) || same(n, c.label))).map((c) => c.label).join(', ')]] : []), ['From', r.from || 'all dates'], ['To', r.to || 'all dates'], ['Rows', rows], ...(r.number === null ? [] : [['Number on the card', r.number]]), ...a.counts.filter((c) => c.v !== rows).map((c) => [c.name, c.v]), ...filters, ['Saved', stampText(new Date())]] : null });
       let at = null;
@@ -124,12 +135,18 @@
         halt(j); const page = await reader.getPageAsync(i); halt(j);
         at = at || cols.map((c) => { const k = page.columns.findIndex((x) => (c.id && x.fieldId === c.id) || x.fieldName === c.name); return k < 0 ? -1 : page.columns[k].index ?? k; });
         await file.add(page.data.map((d) => at.map((k) => (k < 0 || !d[k] ? null : native(d[k])))));
-        rows += page.data.length; show({ is: 'busy', title: r.set, text: `${count(rows)} of ${count(total)} rows`, p: Math.max(3, Math.round(rows / total * 97)) }); await sleep(0);
+        rows += page.data.length; show(r.n ? { is: 'busy', title: `${r.set}: file ${r.k} of ${r.n}`, text: `${count(series.rows + rows)} of ${count(series.total)} rows`, p: Math.max(3, Math.min(97, Math.round((series.rows + rows) / series.total * 97))) } : { is: 'busy', title: r.set, text: `${count(rows)} of ${count(total)} rows`, p: Math.max(3, Math.round(rows / total * 97)) }); await sleep(0);
       }
     } finally { await reader.releaseAsync().catch(() => {}); }
     // the rows belong to this request only if the parameter never changed on the way
     if (await asked() !== r.value) j.stop = true; halt(j); const blob = await file.finish(); halt(j);
-    last = { blob, name: fileName(r, kind), title: r.set }; save(last);
+    const made = { blob, name: fileName(r, kind) }; save(made); if (!r.n) last = [made];
+    if (r.n) {
+      series.rows += rows; series.files.push(made); if (rows !== total) throw new Error(`File ${r.k} has only ${count(rows)} of ${count(total)} rows`);
+      if (r.k < r.n) { j.next = partOf(r, r.k + 1, r.n); return; }
+      const q = series; const card = q.number === null || q.number === q.total; last = q.files; series = null;
+      show({ is: 'done', off: q.rows !== q.total || !card, title: `${count(q.rows)} rows · ${r.n} CSV files`, text: q.rows !== q.total ? `The sheet counts ${count(q.total)}` : !card ? `The card shows ${count(q.number)}: other filters?` : r.set }); return;
+    }
     // the sheet counted the rows too: say so when the file does not agree
     const c = a.counts; const fits = !c.length || c.some((x) => x.v === rows); const more = c.filter((x) => x.v !== rows).map((x) => `${count(x.v)} ${x.name}`).join(' · ');
     // the card the click came from: its number is one of these, unless its sheet has other filters than this one
@@ -152,10 +169,11 @@
     } catch (e) { return []; }
   }
   const two = (n) => String(n).padStart(2, '0'); const stampText = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
-  function fileName (r, kind) { return [cfg.prefix, r.set, r.from && r.to ? (r.from === r.to ? r.from : `${r.from} to ${r.to}`) : r.from || r.to || stampText(new Date()).slice(0, 10)].filter(Boolean).join(' ').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').trim() + '.' + kind; }
+  function fileName (r, kind) { return [cfg.prefix, r.set + (r.n ? ` (file ${r.k} of ${r.n})` : ''), r.from && r.to ? (r.from === r.to ? r.from : `${r.from} to ${r.to}`) : r.from || r.to || stampText(new Date()).slice(0, 10)].filter(Boolean).join(' ').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').trim() + '.' + kind; }
 
   // ================================================================ the file
-  let last = null;
+  let last = null; let series = null; // last = the files that the button can save again; series = a download in several files
+  const partOf = (r, k, n) => [r.set, r.from, r.to, Date.now().toString(36), '', k, n].join('|');
   function save (f) { const url = URL.createObjectURL(f.blob); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 
   // ================================================================ the button
@@ -165,13 +183,13 @@
     app.className = `rd-root look-${cfg.look}${h < px * 2.7 ? ' is-low' : ''}`; const s = state; const tip = s.title ? `${s.title}. ${s.text || ''}` : '';
     const text = `<span class="rd-text"><b dir="auto">${esc(s.title)}</b><span dir="auto">${esc(s.text)}</span></span>`;
     if (s.is === 'busy') { const was = app.querySelector('.rd-busy'); if (was) { was.style.setProperty('--p', s.p + '%'); was.querySelector('.rd-text').outerHTML = text; was.title = tip; return; } app.innerHTML = `<div class="rd-box rd-busy" title="${esc(tip)}" style="--p:${s.p}%"><i></i>${text}<button type="button" class="rd-x" data-act="stop" aria-label="Cancel" title="Cancel">${ICON.x}</button></div>`; return; }
-    if (s.is === 'done') { app.innerHTML = last ? `<button type="button" class="rd-box rd-done${s.off ? ' is-off' : ''}" data-act="again" title="${esc(tip)} Click to save the file again.">${s.off ? ICON.bad : ICON.ok}${text}</button>` : `<div class="rd-box rd-done is-off" title="${esc(tip)}">${ICON.bad}${text}</div>`; return; }
+    if (s.is === 'done') { app.innerHTML = last ? `<button type="button" class="rd-box rd-done${s.off ? ' is-off' : ''}" data-act="again" title="${esc(tip)} Click to save ${last.length > 1 ? 'the files' : 'the file'} again.">${s.off ? ICON.bad : ICON.ok}${text}</button>` : `<div class="rd-box rd-done is-off" title="${esc(tip)}">${ICON.bad}${text}</div>`; return; }
     if (s.is === 'bad') { app.innerHTML = `<div class="rd-box rd-bad" title="${esc(tip)}">${ICON.bad}${text}</div>`; return; }
     app.innerHTML = cfg.showButton ? `<button type="button" class="rd-box rd-go" data-act="own" title="${esc(`Download: ${cfg.ownSet}`)}">${ICON.down}<span dir="auto">${esc(cfg.buttonText)}</span></button>` : ExtMenu.authoring() ? '<div class="rd-box rd-hint">Downloads show their progress here</div>' : '';
   }
   async function onClick (e) {
     const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
-    if (act === 'stop') { if (job) job.stop = true; show({ is: 'idle' }); } else if (act === 'again') { if (last) save(last); } else if (act === 'own') {
+    if (act === 'stop') { if (job) job.stop = true; show({ is: 'idle' }); } else if (act === 'again') { (last || []).forEach(save); } else if (act === 'own') {
       try { const p = await param(); if (!p) { show({ is: 'bad', title: 'No parameter', text: `The workbook has none named "${cfg.param}".` }); return; } show({ is: 'busy', title: cfg.ownSet, text: 'Asking Tableau for the rows…', p: 2 }); listen(); await p.changeValueAsync([cfg.ownSet.replace(/\|/g, ' ').trim(), '', '', Date.now().toString(36)].join('|')); soon(); } catch (er) { show({ is: 'bad', title: 'No file', text: er.message || String(er) }); }
     }
   }

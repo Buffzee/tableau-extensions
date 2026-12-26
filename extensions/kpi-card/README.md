@@ -90,6 +90,7 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.19.0**: A second fact beside the number, such as how many of the customers have ordered. A share as a percent in the lines of a card: `{[Returns] / [Orders] %}` becomes 3.4%.
 - **1.18.2**: Put the cards in order by dragging them, or type a position number. The arrows are gone.
 - **1.18.1**: Why? button: a drop that is over is no longer called Slowly falling.
 - **1.18.0**: The Why? button says whether the number still moves: Steady now, Falling. Why?, Slowly falling. Why?, No real change, Too early to say (Look → Why? button, can be switched off). It uses the days the sheet already has.

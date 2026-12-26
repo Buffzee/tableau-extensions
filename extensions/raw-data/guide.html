@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Raw Data Export</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.0" />
 </head>
 <body>
   <main>
@@ -115,7 +115,17 @@ AND (IFNULL(SPLIT([Download Request], '|', 3), '') = ''
     <p><b>A count of customers</b> is smaller than its rows, because a customer can have several. Put that count on <b>Counts</b> as well, and it shows next to the number of rows.</p>
 
     <h2 id="size">8. Large files</h2>
-    <p>Above 300,000 rows the file is a CSV, which is quicker to make and to open. You can change it under <b>File → Type</b>. Tableau gives an extension 1,000,000 rows at most, and the button says so when there were more. One file is made at a time.</p>
+    <p>Above 300,000 rows the file is a CSV, which is quicker to make and to open. You can change it under <b>File → Type</b>. One file is made at a time.</p>
+    <p><b>More than 1,000,000 rows:</b> Tableau gives an extension 1,000,000 rows at most. When there are more, no file is made and the button asks for a filter first. To give all of them, in 2, 4, 8 or 16 CSV files one after the other:</p>
+    <ol class="n">
+      <li>Tick <b>Format Extension → File → Give all rows in several files</b>.</li>
+      <li>Make the calculation <code>File Number</code>. Take an ID whose last characters are spread evenly. For a number, write <code>[Order Number]</code> instead of <code>FIND(…)</code>.
+    <pre><code>FIND('0123456789abcdef', LOWER(RIGHT([Order ID], 1)))</code></pre></li>
+      <li>Add these last lines to <code>Download Rows</code>:
+    <pre><code>AND (IFNULL(SPLIT([Download Request], '|', 7), '') = ''
+  OR [File Number] % INT(SPLIT([Download Request], '|', 7)) = INT(SPLIT([Download Request], '|', 6)) - 1)</code></pre></li>
+    </ol>
+    <p>Every row is in exactly one file, named <code>Orders (file 1 of 4)</code> and so on. The files hold the columns that prove the number, when the download has such a list. A download that fits in one file stays one file.</p>
 
     <h2 id="server">Tableau Server and Tableau Cloud</h2>
     <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
@@ -131,6 +141,7 @@ AND (IFNULL(SPLIT([Download Request], '|', 3), '') = ''
       <tr><td>"The sheet did not take the request"</td><td>Put <code>Download Key</code> on Request.</td></tr>
       <tr><td>"The card shows …: other filters?"</td><td>The card and this sheet have different filters, or the condition in <code>Download Rows</code> is not the one the card counts. A card with an amount says it too, until that amount is on Counts.</td></tr>
       <tr><td>"The sheet counts …"</td><td>None of the measures on Counts is a count of the rows. Add one, such as <code>CNT(Orders)</code>.</td></tr>
+      <tr><td>"… rows are too many"</td><td>Set a filter first, or let the rows come in <a href="#size">several files</a>.</td></tr>
       <tr><td>"Needs Download Full Data"</td><td>Ask the owner of the workbook for this permission.</td></tr>
       <tr><td>The workbook has no parameter named …</td><td>Create it, or type its name under Download button.</td></tr>
       <tr><td>A white box behind the button</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>

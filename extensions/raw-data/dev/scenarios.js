@@ -14,8 +14,8 @@
   // sets, like the CASE of the filter calculation in a workbook
   const SETS = { 'All Rows': () => true, Orders: () => true, Customers: () => true, Express: (o) => o.exp, Returned: (o) => o.st === 'Returned' };
   function sheet (M, n, extra = {}) {
-    const value = String(M.param('Download Request', '')); const [set, from, to] = value.split('|'); const ok = SETS[set];
-    const rows = ok ? orders(n).filter((o) => ok(o) && (!from || o.day >= Date.parse(from)) && (!to || o.day <= Date.parse(to))) : [];
+    const value = String(M.param('Download Request', '')); const [set, from, to, , , k, files] = value.split('|'); const ok = SETS[set];
+    const rows = ok ? orders(n).filter((o) => ok(o) && (!from || o.day >= Date.parse(from)) && (!to || o.day <= Date.parse(to)) && (!files || (+o.id.slice(-1) * 7 + +o.id.slice(-2, -1)) % +files === k - 1)) : [];
     const d = (v) => M.dv(v === null ? '%null%' : v, v, String(v)); const date = (t) => (t === null ? d(null) : M.dv(M.iso(new Date(t)), new Date(t), M.iso(new Date(t))));
     const people = new Set(rows.map((o) => o.cust)).size;
     return { params: [{ name: 'Download Request', value: '' }, { name: 'Region', value: 'All' }],

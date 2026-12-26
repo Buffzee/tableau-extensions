@@ -6,7 +6,7 @@
 .rt-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--ink-1); } .rt-find input::placeholder { color: var(--ink-3); }
 .rt-find.is-busy svg { animation: vs-spin .8s linear infinite; }
 .rt-count { margin-left: auto; color: var(--ink-3); font-size: 12.5px; text-align: right; } .rt-count b { color: var(--ink-1); }
-.rt-dl:empty { display: none; }
+.rt-dl:empty { display: none; } .rt-bar.is-alone { justify-content: flex-end; min-height: 46px; padding: 4px 1px 12px; } .is-alone .rt-dl { display: flex; align-items: center; gap: 10px; }
 
 .rt-scroll { flex: 1; min-height: 0; overflow: auto; outline: none; scrollbar-width: thin; scrollbar-color: #c6cad4 transparent; font-size: var(--fs, 14px); }
 .rt-head, .rt-row { display: grid; grid-template-columns: var(--cols); min-width: var(--full, 100%); align-items: center; }

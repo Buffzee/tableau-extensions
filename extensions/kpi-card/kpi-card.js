@@ -80,6 +80,7 @@
     foot: false, // the same parts as a thin bar at the bottom, under the trend or chart
     partsTitle: '', // text above the split bar
     partsShow: 'value', // next to each part: value | share (percent)
+    sideName: '', sideNumber: '', sideSub: '', // a second fact beside the number: its name, the number ({Orders}, or {[Sales] / [Orders]}) and a line under it
     sub: '', // a line under the number; {Orders} takes a measure, {[Sales] / [Orders]} works one out
     chartPlace: '', // '' = under the numbers | side (to the right of the number, on wide cards)
     sparkNote: false, // names the highest day of the mini trend, and its first and last day
@@ -633,16 +634,18 @@
     $('header').hidden = !showSwitch && !cfg.title && !cfg.topRoom; $('header').classList.toggle('is-room', !!cfg.topRoom);
   }
 
-  // the line under the big number: {Orders} or {[Sales] / [Orders]} become numbers of the same period
-  function subHtml (c, ranges) {
-    const t = String(c.sub || '').trim(); if (!t) return '';
+  // the line under the big number: {Orders}, {[Sales] / [Orders]} or {[Returns] / [Orders] %} become numbers of the same period
+  const subHtml = (c, ranges) => { const t = fillText(c.sub, ranges); return t && `<div class="kc-sub" dir="auto">${t}</div>`; };
+  function fillText (text, ranges) {
+    const t = String(text || '').trim(); if (!t) return '';
     const val = (x) => {
       const m = findMeasure(x);
       if (m) { const mc = mcfgOf(m); return fmtCard(rollupRanges(m, ranges, mc.rollup), mc, m.unit); }
+      const pct = /%$/.test(x); if (pct) x = x.slice(0, -1).trim(); // {[Returns] / [Orders] %} = a share, written as 3.4%
       if (!/\[/.test(x) || formulaProblem(x)) return '–';
-      return fmtCard(valueRanges({ kind: 'calc' }, { formula: x }, ranges), { ...CARD }, { calc: true, prefix: '', suffix: '' });
+      return fmtCard(valueRanges({ kind: 'calc' }, { formula: x }, ranges), { ...CARD, format: pct ? 'percent' : 'auto' }, { calc: true, prefix: '', suffix: '' });
     };
-    return `<div class="kc-sub" dir="auto">${t.split(/(\{[^{}]+\})/).map((s) => (/^\{.+\}$/.test(s) ? `<b>${esc(val(s.slice(1, -1).trim()))}</b>` : esc(s))).join('')}</div>`;
+    return t.split(/(\{[^{}]+\})/).map((s) => (/^\{.+\}$/.test(s) ? `<b>${esc(val(s.slice(1, -1).trim()))}</b>` : esc(s))).join('');
   }
   // the mini trend's highest day, and the days it covers
   function sparkNotes (c, unit, spark) {
@@ -712,10 +715,12 @@
     const side = c.chartPlace === 'side' && ct !== 'parts' && ct !== 'none' && cardWidth >= 340; // a narrow card keeps the chart below
     const chart = ct === 'spark' ? `${notes ? `<div class="kc-peak">${esc(notes.peak)}</div>` : ''}<div class="kc-spark"></div>${notes ? `<div class="kc-span">${esc(notes.range)}</div>` : ''}` : ct === 'parts' || ct === 'none' ? '' : '<div class="kc-chart"></div>';
     const foot = parts.length ? partsHtml(parts, fmt, c) : '';
-    if (side) el.classList.add('has-side');
+    // a second fact, on cards that are wide enough
+    const rs = selR || [range]; const fact = !side && cardWidth >= 300 && c.sideNumber ? `<div class="kc-fact"><span class="kc-fname" dir="auto">${esc(c.sideName)}</span><span class="kc-fval" dir="auto">${fillText(c.sideNumber, rs)}</span>${c.sideSub ? `<span class="kc-fsub" dir="auto">${fillText(c.sideSub, rs)}</span>` : ''}</div>` : '';
+    if (side) el.classList.add('has-side'); if (fact) el.classList.add('has-fact');
     el.innerHTML =
       `<div class="kc-head"><div class="kc-label"><span class="kc-namerow"><span class="kc-name">${esc(name)}</span>${infoIcon(c, name)}</span>${cfg.showRange || selR ? `<span class="kc-range${selR ? ' sel' : ''}">${esc(rangeText)}</span>` : ''}</div>${legend}${c.rawOff ? '' : RawButton.icon(c.rawSet || name, name)}</div>` +
-      `${side ? '<div class="kc-mid"><div class="kc-nums">' : ''}<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : c.numberTint ? ' tinted' : ''}">${icon}<span>${esc(fmt(v))}</span></div>${subHtml(c, selR || [range])}${delta}${sec}${prog}${side ? `</div><div class="kc-side">${chart}</div></div>` : chart}${foot}`;
+      `${side || fact ? '<div class="kc-mid"><div class="kc-nums">' : ''}<div class="kc-value${cfg.colorNumber && st !== 'neutral' ? ' s-' + st : c.numberTint ? ' tinted' : ''}">${icon}<span>${esc(fmt(v))}</span></div>${subHtml(c, selR || [range])}${delta}${sec}${prog}${side ? `</div><div class="kc-side">${chart}</div></div>` : fact ? `</div>${fact}</div>${chart}` : chart}${foot}`;
 
     if (!c.rawOff) RawButton.wire(el, c.rawSet || name, () => {
       const l = [...(selR || [range])].sort((x, y) => x[0] - y[0]); // a request has one first and one last day
@@ -747,7 +752,7 @@
     });
     el.addEventListener('mouseleave', hideTooltip);
     wireInfo(el, c, name);
-    return { el, side, notes, spark, chart: ct !== 'spark' && ct !== 'none' && ct !== 'parts' ? chartData(card, c) : null, ct, cols, card, c, unit, color, i };
+    return { el, side, fact: !!fact, notes, spark, chart: ct !== 'spark' && ct !== 'none' && ct !== 'parts' ? chartData(card, c) : null, ct, cols, card, c, unit, color, i };
   }
 
   // ---------------------------------------------------------------- info text: an ⓘ next to the card name, explained on hover
@@ -1075,9 +1080,9 @@
     for (const b of built) {
       const v = b.el.querySelector('.kc-value');
       if (!v) continue;
-      const cw = (b.el.clientWidth - 28) * (b.side ? 0.46 : 1); const ch = b.el.clientHeight;
+      const cw = (b.el.clientWidth - 28) * (b.side ? 0.46 : b.fact ? 0.54 : 1); const ch = b.el.clientHeight;
       const chars = Math.max(3, v.textContent.length) + (v.querySelector('.kc-ico') ? 1.5 : 0);
-      size = Math.min(size, cw / (chars * 0.6), ch * (b.chart ? 0.18 : 0.3));
+      size = Math.min(size, cw / (chars * 0.6), ch * (b.chart ? 0.18 : b.fact ? 0.36 : 0.3));
     }
     size = Math.max(14, Math.floor(size));
     const set = () => vals.forEach((v) => { v.style.fontSize = size + 'px'; });

@@ -132,10 +132,10 @@
     draw(); findParam().then(count);
   }
   function drawTop (cfg) {
-    const t = $('title'); const raw = RawButton.icon(cfg.rawSet, cfg.rawSet, cfg.rawText); t.hidden = !cfg.showTitle && !cfg.info;
+    const t = $('title'); const raw = RawButton.icon(cfg.rawSet, cfg.rawSet, cfg.rawText); const alone = !cfg.showTitle && !cfg.showSearch && !cfg.showCount; t.hidden = alone || (!cfg.showTitle && !cfg.info); // only the icons: one row, on the right
     if (!t.hidden) { t.innerHTML = `${cfg.showTitle ? `<span dir="auto">${esc(cfg.title || DEFAULTS.title)}</span>` : '<span></span>'}${InfoText.icon(cfg.title, cfg.info)}`; InfoText.wire(t, cfg.title, cfg.info); }
-    const bar = $('bar'); bar.hidden = !(cfg.showSearch || cfg.showCount || raw); $('findBox').hidden = !cfg.showSearch; const f = $('find'); f.placeholder = cfg.searchHint || 'Search…'; f.setAttribute('aria-label', f.placeholder);
-    $('count').hidden = !cfg.showCount; $('download').innerHTML = raw; RawButton.wire($('download'), cfg.rawSet, () => ({}));
+    const bar = $('bar'); bar.hidden = !(cfg.showSearch || cfg.showCount || raw || (alone && cfg.info)); bar.classList.toggle('is-alone', alone); $('findBox').hidden = !cfg.showSearch; const f = $('find'); f.placeholder = cfg.searchHint || 'Search…'; f.setAttribute('aria-label', f.placeholder);
+    $('count').hidden = !cfg.showCount; $('download').innerHTML = (alone ? InfoText.icon(cfg.title, cfg.info) : '') + raw; RawButton.wire($('download'), cfg.rawSet, () => ({})); if (alone) InfoText.wire($('download'), cfg.title, cfg.info);
     const n = $('note'); n.hidden = !cfg.note; n.textContent = cfg.note || '';
   }
   // honest about what is here: a list that was cut says so

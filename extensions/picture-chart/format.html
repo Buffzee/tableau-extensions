@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.1" />
+  <meta name="ext-version" content="1.4.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Picture Chart</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.1" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.1"></script>
-  <script src="../../shared/copy-text.js?v=1.2.1"></script>
-  <script src="../../shared/member-colors.js?v=1.2.1"></script>
-  <script src="../../shared/format-dialog.js?v=1.2.1"></script>
-  <script src="../../shared/format-members.js?v=1.2.1"></script>
-  <script src="../../shared/row-order.js?v=1.2.1" defer></script>
-  <script src="./format.js?v=1.2.1" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.4.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.4.0"></script>
+  <script src="../../shared/copy-text.js?v=1.4.0"></script>
+  <script src="../../shared/member-colors.js?v=1.4.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.4.0"></script>
+  <script src="../../shared/format-members.js?v=1.4.0"></script>
+  <script src="../../shared/row-order.js?v=1.4.0" defer></script>
+  <script src="./format.js?v=1.4.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -31,7 +31,7 @@
       <div class="fx-tab" data-pane="chart">
         <section>
           <h2>Picture</h2>
-          <label class="fx-field">Draw it as <select name="view"><option value="people">100 people</option><option value="coins">Stacks of coins</option><option value="steps">Steps</option><option value="tiles">Tiles</option><option value="sides">Two sides (needs a field with two values on Split)</option></select></label>
+          <label class="fx-field">Draw it as <select name="view"><option value="people">100 people</option><option value="coins">Stacks of coins</option><option value="steps">Steps</option><option value="tiles">Tiles</option><option value="sides">Two sides (needs a field with two values on Split)</option><option value="rows">Rows: full bars, divided by the field on Split</option></select></label>
           <div class="fx-grid"><label class="fx-field">Number <select name="format"><option value="auto">Automatic</option><option value="share">Share of all</option><option value="short">12.5K</option><option value="full">12,500</option><option value="percent">Percent (0.41 → 41%)</option><option value="minutes">Time (the measure is in minutes)</option></select></label><label class="fx-field">Order <select name="order"><option value="data">As in the list of groups</option><option value="value">Largest first</option></select></label></div>
           <label class="fx-field">One case is called <input type="text" name="unit" dir="auto" maxlength="24" /></label>
         </section>
@@ -51,7 +51,13 @@
         </section></div>
 <div id="stepFields"><section>
           <h2>Steps</h2>
-          <label class="fx-field">Word under the number <small>(optional)</small> <input type="text" name="capText" dir="auto" maxlength="30" /></label>
+          <label class="fx-field">Word under the number <small>(optional, <code>{value}</code> is the full number, <code>{share}</code> its share of all)</small> <input type="text" name="capText" dir="auto" maxlength="40" placeholder="{value} customers" /></label>
+          <label class="fx-field">Group without a column <small>(optional, written in the corner)</small> <input type="text" name="aside" dir="auto" maxlength="80" placeholder="Unknown" /></label>
+        </section></div>
+<div id="rowFields"><section>
+          <h2>Rows</h2>
+          <label class="fx-field">Group with a frame <small>(optional)</small> <input type="text" name="framed" dir="auto" maxlength="80" placeholder="New" /></label>
+          <p class="fx-hint">With a single group, the bar is drawn large, with the numbers of its parts under it.</p>
         </section></div>
 <div id="lineFields"><section>
           <h2>Line per group</h2>
@@ -60,8 +66,9 @@
         </section></div>
         <section>
           <h2>Numbers on hover</h2>
-          <label class="fx-field">Words for them <small>(optional, one per line)</small><textarea name="numberWords" rows="2" dir="auto" placeholder="Budget = Typical budget: $ {value}"></textarea></label>
-          <p class="fx-hint">Measure = its name on hover, then a colon and the text around <code>{value}</code>.</p>
+          <label class="fx-field">Words for them <small>(optional, one per line)</small><textarea name="numberWords" rows="2" dir="auto" placeholder="Budget = Median budget: $ {value}"></textarea></label>
+          <p class="fx-hint">Measure = its name on hover, then a colon and the text around <code>{value}</code>. A measure with words here shows on hover even when it is in the line per group.</p>
+          <label class="fx-check"><input type="checkbox" name="compare" /> Coins and steps: compare with the other groups on hover</label>
         </section>
       </div>
 
@@ -95,7 +102,7 @@
           <h2>What stands out</h2>
           <label class="fx-check"><input type="checkbox" name="showInsight" /> A sentence under the chart</label>
           <label class="fx-field">The sentence <small>(it follows the data and the filters)</small><textarea name="insight" rows="2" dir="auto" placeholder=""></textarea></label>
-          <p class="fx-hint">Between braces: <code>{top}</code> <code>{topShare}</code> <code>{topValue}</code> <code>{low}</code> <code>{lowValue}</code> <code>{first}</code> <code>{firstValue}</code> <code>{last}</code> <code>{lastValue}</code> <code>{pair}</code> <code>{pairShare}</code> <code>{coin}</code> <code>{top of Measure}</code> <code>{top Measure}</code> <code>{share of Part}</code>, or any measure on the sheet that has one value, such as <code>{My Sentence}</code>.</p>
+          <p class="fx-hint">Between braces: <code>{top}</code> <code>{topShare}</code> <code>{topValue}</code> <code>{low}</code> <code>{lowValue}</code> <code>{first}</code> <code>{firstValue}</code> <code>{last}</code> <code>{lastValue}</code> <code>{pair}</code> <code>{pairShare}</code> <code>{coin}</code> <code>{top of Measure}</code> <code>{top Measure}</code> <code>{share of Part}</code> <code>{first Part}</code> <code>{last Part}</code>, or any measure on the sheet that has one value, such as <code>{My Sentence}</code>.</p>
           <label class="fx-color">Color <input type="color" name="insightColor" /></label>
         </section>
         <section>

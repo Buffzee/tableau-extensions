@@ -1,6 +1,6 @@
 # Picture Chart for Tableau
 
-One measure over a few groups, drawn as a picture that fits it: a hundred people, stacks of coins, steps, tiles or two sides.
+One measure over a few groups, drawn as a picture that fits it: a hundred people, stacks of coins, steps, tiles, two sides or divided rows.
 
 ![The five pictures side by side: people, coins, steps, tiles and two sides.](guide-images/hero.png)
 
@@ -51,6 +51,8 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.4.0**: A new look, **rows**: full bars, divided by the field on Split, so that groups of very different size can be compared. One group alone is drawn large, with the numbers under the bar. Steps: a small line under each name, `{share}` under the number, and a group that is only written in the corner.
+- **1.3.0**: The word under the number of a step can hold `{value}`, the full number: a share and its count, one under the other. Coins and steps: the comparison with the other groups on hover can be switched off, and a difference that rounds to 0 is called the same. A measure with its own words shows on hover even when it is in the line per group.
 - **1.2.1**: Put the names in order by dragging them, or type a position number. The arrows are gone. Clearer names on hover: a distinct count of an id is named after what it counts (Customers, not customer id), and a median or an average says so.
 - **1.2.0**: 100 people with a field on Split says more by itself: a line above every hundred ("9 of 100 are within it"), what each part means and real counts on hover, and your own words for the numbers on hover.
 - **1.1.2**: *Copy style code* works in windows that block the browser's clipboard.

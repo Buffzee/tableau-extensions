@@ -197,6 +197,10 @@ body.is-first-load::after { content: "Loading…"; position: fixed; inset: 0; di
 .kc-side { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; margin-top: -16px; }
 .kc-peak, .kc-span { flex: none; font-size: var(--detail-size); line-height: 1.35; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
 .kc-peak { text-align: right; font-weight: 600; color: var(--label-color, var(--ink-2)); }
+/* a second fact beside the number */
+.kc-fact { flex: 0 0 43%; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding-left: 16px; border-left: 1.5px solid #eceef2; }
+.kc-fname, .kc-fsub { font-size: var(--detail-size); line-height: 1.35; color: var(--detail-color, var(--ink-3)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kc-fname { font-weight: 700; } .kc-fsub b { font-weight: 700; color: var(--label-color, var(--ink-2)); }
+.kc-fval { font-size: calc(var(--detail-size) * 1.9); line-height: 1.2; font-weight: 800; color: var(--ink, #14171f); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kc-fval b { font-weight: inherit; }
 .kc-side .kc-spark { flex: 1 1 0; min-height: 20px; margin: 3px 0; }
 .kc-side .kc-chart { flex: 1 1 0; min-height: 0; margin-top: 16px; }
 .kc-parts strong { display: block; margin-bottom: 5px; font-size: var(--detail-size); font-weight: 700; color: var(--label-color, var(--ink-2)); }

@@ -47,6 +47,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.0.5**: Without a title, the search box and the count, the info icon and the download button share one row on the right.
 - **1.0.4**: Put the columns in order by dragging them, or type a position number. The arrows are gone.
 - **1.0.3**: Copying rows and *Copy style code* work in windows that block the browser's clipboard.
 - **1.0.2**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.

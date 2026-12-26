@@ -4,13 +4,13 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Raw Data Export (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.2.0" />
+  <link rel="stylesheet" href="./format.css?v=1.3.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/row-order.js?v=1.2.0" defer></script>
-  <script src="./format.js?v=1.2.0" defer></script>
+  <script src="../../shared/row-order.js?v=1.3.0" defer></script>
+  <script src="./format.js?v=1.3.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -50,6 +50,11 @@
           <h2>File</h2>
           <label class="fx-field">Type <select name="format"><option value="auto">Excel, and CSV above 300,000 rows</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option></select></label>
           <p class="fx-hint">Excel holds 1,048,575 rows. Tableau gives an extension 1,000,000 at most.</p>
+          <label class="fx-field">Rows in one file, at most <input type="number" name="maxRows" min="1000" max="1000000" step="1000" /></label>
+          <p class="fx-hint">A click that asks for more gets no file, but the words "Filter first". So nobody gets a part of the rows and takes it for all of them.</p>
+          <label class="fx-check"><input type="checkbox" name="files" /> Give all rows in several files instead <small>(CSV)</small></label>
+          <label class="fx-check"><input type="checkbox" name="filesShort" /> Those files: only the columns that prove the number <small>(faster)</small></label>
+          <p class="fx-hint">2, 4, 8 or 16 files, one after the other. The calculation Download Rows needs a line for it: see the guide.</p>
           <label class="fx-field">In front of the file name <small>(optional)</small><input type="text" name="prefix" maxlength="40" dir="auto" placeholder="e.g. Shop" /></label>
           <p class="fx-hint" id="nameHint"></p>
           <label class="fx-check"><input type="checkbox" name="about" /> "About" sheet in the Excel file <small>(the period, the counts, the filters)</small></label>
