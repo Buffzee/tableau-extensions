@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Range Lanes</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.0"></script>
-  <script src="../../shared/copy-text.js?v=1.2.0"></script>
-  <script src="../../shared/member-colors.js?v=1.2.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
-  <script src="../../shared/format-members.js?v=1.2.0"></script>
-  <script src="./format.js?v=1.2.0" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.3.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.3.0"></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/member-colors.js?v=1.3.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.3.0"></script>
+  <script src="../../shared/format-members.js?v=1.3.0"></script>
+  <script src="./format.js?v=1.3.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -45,8 +45,8 @@
           <h2>Words of a band</h2>
           <p class="fx-hint">For three measures: low, middle, high.</p>
           <div class="fx-grid"><label class="fx-field">Dot, in the legend <input type="text" name="legendDot" dir="auto" maxlength="60" /></label><label class="fx-field">Band, in the legend <input type="text" name="legendBand" dir="auto" maxlength="60" /></label></div>
-          <div class="fx-grid"><label class="fx-field">Low, on hover <input type="text" name="lowName" dir="auto" maxlength="50" /></label><label class="fx-field">Middle, on hover <input type="text" name="midName" dir="auto" maxlength="50" /></label></div>
-          <label class="fx-field">High, on hover <input type="text" name="highName" dir="auto" maxlength="50" /></label>
+          <div class="fx-grid"><label class="fx-field">Dot, on hover <input type="text" name="midName" dir="auto" maxlength="50" /></label><label class="fx-field">Band, on hover <input type="text" name="rangeName" dir="auto" maxlength="50" /></label></div>
+          <label class="fx-field">A number on hover <small>(for example $ {value})</small> <input type="text" name="valueText" dir="auto" maxlength="40" /></label>
         </section>
         <section>
           <h2>Words of a runner</h2>

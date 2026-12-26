@@ -7,7 +7,7 @@
 (function () {
   const { F, T, nth, dec, shown, member, ordered, colors, clip, pillWide } = VizCard; const { text, number, cleanName, esc } = VizSheet;
   const DEFAULTS = {
-    format: 'short', scale: 'log', from: 0, to: 0, sideTitle: '', lowName: 'A quarter is below', midName: 'Half are below', highName: 'A quarter is above', legendDot: 'half are below, half above', legendBand: 'half of them are in this range', legendPill: 'usual time', legendRing: 'slow time', words: 'legend', usually: 'Usually {value}', most: 'slow ones {value}', countName: 'Answered', countUsual: 'Up To Usual', countSlow: 'Up To Slow', highShare: 90,
+    format: 'short', scale: 'log', from: 0, to: 0, sideTitle: '', midName: 'Median', rangeName: 'Half of them have', valueText: '{value}', legendDot: 'median (half are below, half above)', legendBand: 'usual range (half of them are here)', legendPill: 'usual time', legendRing: 'slow time', words: 'legend', usually: 'Usually {value}', most: 'slow ones {value}', countName: 'Answered', countUsual: 'Up To Usual', countSlow: 'Up To Slow', highShare: 90,
     showEnds: true, insight: '{top} is highest: {times} the lowest, {low}'
   };
   const COLORS = ['#9aa1ae', '#1f2a44', '#7c8db5', '#e8503a', '#2f9fd0', '#b0357b']; const MIN = [[0.5, '< 1 min'], [1, '1 min'], [10, '10 min'], [60, '1 h'], [360, '6 h'], [1440, '1 day'], [10080, '1 week'], [43200, '30 days']];
@@ -62,10 +62,10 @@
     return [...(a === b ? [[`Up to ${a}`, n.both, 'pill']] : [[`Up to ${a}`, n.usual, 'pill'], [`${a} to ${b}`, n.slow, 'ring']]), n.rest && [`Over ${b}`, n.rest, 'none']];
   }
   function tip (k, m, cfg) {
-    const l = m.lanes[+k.slice(2)]; const f = fmt(cfg); const c = colors(cfg, m.lanes.map((x) => x.name), COLORS).get(l.name); if (l.mid === null) return { title: shown(cfg, l.name), color: c, lines: [], say: ['No value here.'], rows: [l.i] }; const z = m.rank[m.rank.length - 1]; const spread = m.band && l.low > 0 ? l.high / l.low : 0;
+    const l = m.lanes[+k.slice(2)]; const f = fmt(cfg); const c = colors(cfg, m.lanes.map((x) => x.name), COLORS).get(l.name); if (l.mid === null) return { title: shown(cfg, l.name), color: c, lines: [], say: ['No value here.'], rows: [l.i] }; const z = m.rank[m.rank.length - 1];
     // the lane shows short numbers: here are the exact ones, with what they mean
-    const [top, low] = cfg.format === 'minutes' ? ['slowest', 'quickest'] : ['highest', 'lowest']; const e = cfg.format === 'short' ? F.full : f; const lines = m.band ? [[cfg.lowName, l.low === null ? '–' : e(l.low)], [cfg.midName, e(l.mid)], [cfg.highName, l.high === null ? '–' : e(l.high)]] : parts(l, cfg);
-    return { title: shown(cfg, l.name), color: c, lines: [...lines, m.rank.length > 1 && [cfg.format === 'minutes' ? 'Speed' : 'Place', `${l.rank === 1 ? top : l === z ? low : `${nth(l.rank)} ${top}`} of ${m.rank.length}`]], say: [m.band && l !== z && z.mid > 0 && l.mid / z.mid < 1000 ? `${dec(l.mid / z.mid, l.mid / z.mid < 10 ? 1 : 0)} times ${shown(cfg, z.name)}.` : '', m.band && spread ? `The upper end of the band is ${dec(spread, spread < 10 ? 1 : 0)} times its lower end.` : ''], rows: [l.i] };
+    const [top, low] = cfg.format === 'minutes' ? ['slowest', 'quickest'] : ['highest', 'lowest']; const e = cfg.format === 'short' ? F.full : f; const lines = m.band ? [[cfg.midName, put(cfg.valueText, e(l.mid))], l.low !== null && l.high !== null && [cfg.rangeName, put(cfg.valueText, `${e(l.low)} to ${e(l.high)}`)]] : parts(l, cfg);
+    return { title: shown(cfg, l.name), color: c, lines: [...lines, m.rank.length > 1 && [cfg.format === 'minutes' ? 'Speed' : 'Place', `${l.rank === 1 ? top : l === z ? low : `${nth(l.rank)} ${top}`} of ${m.rank.length}`]], say: [m.band && l !== z && z.mid > 0 && l.mid / z.mid < 1000 ? `${cfg.midName}: ${dec(l.mid / z.mid, l.mid / z.mid < 10 ? 1 : 0)} times that of ${shown(cfg, z.name)}, the lowest.` : ''], rows: [l.i] };
   }
   const facts = (m, cfg) => { const a = m.rank[0]; const z = m.rank[m.rank.length - 1]; const f = fmt(cfg); return a === z ? { top: shown(cfg, a.name), topValue: f(a.mid) } : { top: shown(cfg, a.name), topValue: f(a.mid), low: shown(cfg, z.name), lowValue: f(z.mid), times: z.mid > 0 ? `${dec(a.mid / z.mid, a.mid / z.mid < 10 ? 1 : 0)}×` : null, topDone: a.high === null ? null : f(a.high) }; };
   VizCard.start({

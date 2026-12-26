@@ -9,9 +9,10 @@ window.STYLE_CODES = {
       fields: [["Group","Customer Type"],["Range","PERCENTILE([Budget], 0.25), MEDIAN([Budget]), PERCENTILE([Budget], 0.75)"],["Beside it","AGG(Share under 1K)"]],
       names: [],
       words: [
-        {"at":["sideTitle"],"where":"Lanes → Title of the number beside the lane"}
+        {"at":["sideTitle"],"where":"Lanes → Title of the number beside the lane"},
+        {"at":["valueText"],"where":"Lanes → A number on hover"}
       ],
-      set: {"sideTitle":"Under 1K"}
+      set: {"sideTitle":"Under 1K","valueText":"$ {value}"}
     },
     {
       title: "Runner, for time", image: "guide-images/runner.png",

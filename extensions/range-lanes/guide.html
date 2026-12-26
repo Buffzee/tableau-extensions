@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Range Lanes</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.0" />
 </head>
 <body>
   <main>
@@ -48,8 +48,9 @@
     </table></div>
 
     <h2 id="read">2. The band: three measures</h2>
-    <img class="w760" src="guide-images/tooltip.png" width="760" alt="The lane Member with a box: a quarter below 2,500, half below 9,800, a quarter above 40,000." />
-    <p>Drag three measures to <b>Range</b> in this order: low, middle, high. For example <code>PERCENTILE([Budget], 0.25)</code>, <code>MEDIAN([Budget])</code> and <code>PERCENTILE([Budget], 0.75)</code>. The dot is the middle, and the band holds the middle half.</p>
+    <img class="w760" src="guide-images/tooltip.png" width="760" alt="The lane Member with a box: median $ 9,800, half of them have $ 2,500 to 40,000." />
+    <p>Drag three measures to <b>Range</b> in this order: low, middle, high. For example <code>PERCENTILE([Budget], 0.25)</code>, <code>MEDIAN([Budget])</code> and <code>PERCENTILE([Budget], 0.75)</code>. The dot is the median: half are below it and half above. The band holds the middle half: a quarter is below it and a quarter above.</p>
+    <p>For money, write <code>$ {value}</code> under <b>Lanes → A number on hover</b>.</p>
     <p>Make each <code>PERCENTILE</code> a calculated field: Tableau cannot pass on a pill that has Percentile from its Measure menu.</p>
 
     <h2 id="runner">3. The runner: two measures</h2>
@@ -117,9 +118,9 @@ END</code></pre></td></tr>
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./style-codes.js?v=1.2.0"></script>
-  <script src="../../shared/copy-text.js?v=1.2.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.2.0"></script>
+  <script src="./style-codes.js?v=1.3.0"></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.3.0"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>
