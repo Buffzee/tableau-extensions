@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.5" />
+  <meta name="ext-version" content="1.0.6" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Rich Table</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.5" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.6" />
 </head>
 <body>
   <main>
@@ -81,6 +81,7 @@ END</code></pre>
       <li>Put the ID on Filters too: <b>Top</b> → By field → Top <b>500</b> by the field that decides the order, such as the latest date.</li>
       <li>Set every other filter of the sheet to <b>Add to Context</b>. Without this, Tableau takes the 500 first and filters after.</li>
       <li>In Format Extension → <b>Long lists</b>: turn on the search box and write 500 next to Top N.</li>
+      <li>To say how many there are in all, make the calculation <code>Orders Found</code> = <code>{ FIXED : COUNT([Order ID]) }</code>, drag it to Columns and hide the column. Then write in the same tab, under <b>In your own words</b>: <code>Latest {shown} of {Orders Found} orders</code>. The number follows the filters that are in the context, and not the Top N.</li>
     </ol>
     <pre><code>[List Search] = ''
 OR CONTAINS(LOWER([Order ID]), LOWER([List Search]))
@@ -115,9 +116,9 @@ OR CONTAINS(LOWER([Status]), LOWER([List Search]))</code></pre>
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./style-codes.js?v=1.0.5"></script>
-  <script src="../../shared/copy-text.js?v=1.0.5"></script>
-  <script src="../../shared/site/style-code.js?v=1.0.5"></script>
+  <script src="./style-codes.js?v=1.0.6"></script>
+  <script src="../../shared/copy-text.js?v=1.0.6"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.6"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>

@@ -17,7 +17,7 @@
     sort: [], // [{ col, dir }] when the sheet opens
     canSort: true, showHead: true, lines: true, stripes: false, headColor: '#f2f3f8', rowHeight: 0, // 0 = fills the sheet when there are few rows
     fontFamily: 'lato', textSize: 14, accent: '#e8503a', background: 'transparent', bgColor: '#ffffff', animate: true,
-    showSearch: false, searchHint: 'Search…', searchParam: 'List Search', showCount: false, maxRows: 500, topN: 0, note: '',
+    showSearch: false, searchHint: 'Search…', searchParam: 'List Search', showCount: false, countText: '', maxRows: 500, topN: 0, note: '',
     canPick: true,
     rawBtn: false, rawParam: 'Download Request', rawSet: 'Table', rawText: 'Download list'
   };
@@ -132,15 +132,21 @@
     draw(); findParam().then(count);
   }
   function drawTop (cfg) {
-    const t = $('title'); const raw = RawButton.icon(cfg.rawSet, cfg.rawSet, cfg.rawText); const alone = !cfg.showTitle && !cfg.showSearch && !cfg.showCount; t.hidden = alone || (!cfg.showTitle && !cfg.info); // only the icons: one row, on the right
+    const t = $('title'); const raw = RawButton.icon(cfg.rawSet, cfg.rawSet, cfg.rawText); const words = String(cfg.countText || '').trim(); const alone = !cfg.showTitle && !cfg.showSearch && (!cfg.showCount || !!words); t.hidden = alone || (!cfg.showTitle && !cfg.info); // only the icons: one row, on the right
     if (!t.hidden) { t.innerHTML = `${cfg.showTitle ? `<span dir="auto">${esc(cfg.title || DEFAULTS.title)}</span>` : '<span></span>'}${InfoText.icon(cfg.title, cfg.info)}`; InfoText.wire(t, cfg.title, cfg.info); }
-    const bar = $('bar'); bar.hidden = !(cfg.showSearch || cfg.showCount || raw || (alone && cfg.info)); bar.classList.toggle('is-alone', alone); $('findBox').hidden = !cfg.showSearch; const f = $('find'); f.placeholder = cfg.searchHint || 'Search…'; f.setAttribute('aria-label', f.placeholder);
+    const bar = $('bar'); bar.hidden = !(cfg.showSearch || cfg.showCount || raw || (alone && cfg.info)); bar.classList.toggle('is-alone', alone); $('count').classList.toggle('is-left', !!words && !cfg.showSearch); $('findBox').hidden = !cfg.showSearch; const f = $('find'); f.placeholder = cfg.searchHint || 'Search…'; f.setAttribute('aria-label', f.placeholder);
     $('count').hidden = !cfg.showCount; $('download').innerHTML = (alone ? InfoText.icon(cfg.title, cfg.info) : '') + raw; RawButton.wire($('download'), cfg.rawSet, () => ({})); if (alone) InfoText.wire($('download'), cfg.title, cfg.info);
     const n = $('note'); n.hidden = !cfg.note; n.textContent = cfg.note || '';
   }
   // honest about what is here: a list that was cut says so
   function count () {
-    const cfg = sheet.cfg; const m = sheet.model; if (!cfg.showCount || !m || !m.rows) return; const n = new Intl.NumberFormat('en-US'); const cut = m.more > 0 || (+cfg.topN > 0 && m.rows.length >= +cfg.topN);
+    const cfg = sheet.cfg; const m = sheet.model; if (!cfg.showCount || !m || !m.rows) return; const n = new Intl.NumberFormat('en-US'); const words = String(cfg.countText || '').trim();
+    // words of its own: {shown} = the rows here, {Measure} = a measure of the table (also a hidden column), such as how many rows there are in all
+    if (words) {
+      const of = (t) => { if (same(t, 'shown')) return n.format(list.length); const c = m.all.find((x) => same(x.name, t)); const x = c && m.rows.length ? c.cells[m.rows[0].i] : null; return x && x.t !== '' ? (x.v === null ? x.t : n.format(x.v)) : null; };
+      let lost = !m.rows.length; const html = words.split(/(\{[^{}]+\})/).map((s) => { if (!/^\{.+\}$/.test(s)) return esc(s); const v = of(s.slice(1, -1).trim()); if (v === null) { lost = true; return ''; } return `<b>${esc(v)}</b>`; }).join(''); $('count').innerHTML = lost ? '' : html; return;
+    }
+    const cut = m.more > 0 || (+cfg.topN > 0 && m.rows.length >= +cfg.topN);
     $('count').innerHTML = !cut ? `<b>${n.format(list.length)}</b> row${list.length === 1 ? '' : 's'}` : `First <b>${n.format(list.length)}</b> rows${param ? '. Search looks through all of them.' : ''}`;
   }
   function draw () {

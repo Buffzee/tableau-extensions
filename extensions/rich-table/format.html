@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.5" />
+  <meta name="ext-version" content="1.0.6" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Rich Table</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.5" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.5"></script>
-  <script src="../../shared/copy-text.js?v=1.0.5"></script>
-  <script src="../../shared/member-colors.js?v=1.0.5"></script>
-  <script src="../../shared/format-dialog.js?v=1.0.5"></script>
-  <script src="../../shared/row-order.js?v=1.0.5" defer></script>
-  <script src="./format.js?v=1.0.5" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.6" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.6"></script>
+  <script src="../../shared/copy-text.js?v=1.0.6"></script>
+  <script src="../../shared/member-colors.js?v=1.0.6"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.6"></script>
+  <script src="../../shared/row-order.js?v=1.0.6" defer></script>
+  <script src="./format.js?v=1.0.6" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -93,6 +93,8 @@
         <section>
           <h2>How many rows</h2>
           <label class="fx-check"><input type="checkbox" name="showCount" /> Show the number of rows</label>
+          <label class="fx-field">In your own words <small>(optional)</small><input type="text" name="countText" dir="auto" maxlength="120" placeholder="Latest {shown} of {Orders Found} orders" /></label>
+          <p class="fx-hint"><code>{shown}</code> is the number of rows here. The name of a measure on Columns between braces becomes its value in the first row; the column itself can be hidden.</p>
           <div class="fx-grid">
             <label class="fx-field">Read no more than <select name="maxRows"><option value="200">200</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="5000">5,000</option><option value="10000">10,000</option><option value="50000">50,000</option></select></label>
             <label class="fx-field">Top N filter on the sheet <small>(0 = none)</small><input type="number" name="topN" min="0" step="50" /></label>
