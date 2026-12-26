@@ -19,13 +19,13 @@ A **dashboard** extension. It works alone, and together with the **Why?** button
 
 | Tab | What you set |
 |---|---|
-| Data | The data sheet, the parameter, the sheet with the days, the style code with your numbers and groups, a note from the team, size and languages of the window |
+| Data | The data sheet, the parameter, the sheet with the days, the style code with your numbers and groups, size and languages of the window |
 | Button | Its text, the text on hover, only the icon, hide the button, style, colors, font, text size |
 
 ## How it works
 
 - **The request travels through a text parameter**: `card | from | to | from before | to before | d or t | number on the card | stamp | the days of the card`. An extension cannot open the data of another sheet, so the card and this extension talk that way.
-- **Steady or moving:** the last 7 days against the 7 before (5%), and the first week against the last over up to 8 weeks (8%). See `shared/why-verdict.js`.
+- **Steady or moving:** the last 7 days against the 7 before (5%), and the first week against the last over up to 8 weeks (8%, with at least 40% of it in the later half). See `shared/why-verdict.js`.
 - **The data sheet is empty until somebody asks.** Its calculations compare the date with the request. When the answer is there, the parameter is emptied and the rows go away again.
 - **What the shares mean:** every group is compared with itself; its difference, divided by the whole difference, is its share. When some groups move the other way, the others add up to more than 100%.
 - **"Is it only because the group is big?"** draws a line where each group would be if all of them had changed at the same rate.
@@ -44,6 +44,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.3.0**: Every word on the page comes from the numbers: the notes, the headlines written by hand and the questions are gone, and one line says where the change is. A drop that is over is no longer called a slow slide.
 - **1.2.0**: The button can be hidden, while Why? on the cards keeps working.
 - **1.1.0**: One page with a headline, two answers (against last month, and still moving or steady now) and the days as a chart; a slow slide is found too; an estimate for the month while the number is steady; a headline and a note from the team; the calculation behind Details.
 - **1.0.2**: The page that asks which number shows the total of the card first, and the daily average below it.

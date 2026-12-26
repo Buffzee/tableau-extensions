@@ -16,7 +16,6 @@
  *   noun     what is counted
  *   only     optional, { field: value }: the card counts only this group
  *   splits   optional: the fields for this card, the most natural one first (none = all of them)
- *   ask      optional, { down: [ … ], up: [ … ] }: questions that a team could look into
  *   better   'up' (default), 'down' or 'none': the direction that is drawn in green
  */
 window.WHY_SAMPLE = {
@@ -31,8 +30,7 @@ window.WHY_SAMPLE = {
     { field: 'Gift Wrap', name: ['Gift wrap', 'تغليف هدية'], by: ['gift wrap', 'التغليف'], needs: { 'Order Size': 'Large' } }
   ],
   cards: [
-    { name: 'Orders', value: 'Orders', noun: ['orders', 'طلب'], ask: { down: [
-      ['Did an offer for returning customers end?', 'هل انتهى عرض كان للعملاء الحاليين؟'], ['Did the app or the delivery times change?', 'هل تغيّر شيء في التطبيق أو في مواعيد التوصيل؟']] } },
+    { name: 'Orders', value: 'Orders', noun: ['orders', 'طلب'] },
     { name: 'Repeat Orders', title: ['Repeat Orders', 'الطلبات المتكررة'], value: 'Orders', noun: ['repeat orders', 'طلب متكرر'], only: { 'Order Type': 'Repeat' } },
     { name: 'Large Orders', title: ['Large Orders', 'الطلبات الكبيرة'], value: 'Orders', noun: ['large orders', 'طلب كبير'], only: { 'Order Size': 'Large' }, splits: ['Order Type', 'Region', 'Gift Wrap'] },
     { name: 'Refund Approval Rate', title: ['Refund Approval Rate', 'نسبة قبول الاسترجاع'], top: 'Refunds Approved', of: 'Refunds Decided', noun: ['refund requests', 'طلب استرجاع'], done: ['approved', 'مقبول'], splits: ['Order Type', 'Region'] }

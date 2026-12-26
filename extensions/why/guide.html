@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Why?</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.0" />
 </head>
 <body>
   <main>
     <p class="msg"><a href="../../">All extensions</a></p>
     <h1>How to use Why?</h1>
     <p class="lead">A number went up or down. Is it still moving, and what is behind it? Why? answers on one page: a headline, two short answers, and the days themselves. The calculation is one click further. The pictures use a made-up shop.</p>
-    <img class="w760" src="guide-images/hero.png" width="760" alt="The window for Orders: high at the start, steady now. Two labels say 24% lower than November and steady now, for 3 weeks. Below stands a chart of the days." />
+    <img class="w760" src="guide-images/hero.png" width="760" alt="The window for Orders: it went down, and is steady now. Two labels say 24% lower than November and steady now, for 3 weeks. Below stands a chart of the days." />
     <nav class="toc"><a href="#read">1. Read the answer</a><a href="#data">2. Parameter and sheet</a><a href="#add">3. The dashboard</a><a href="#card">4. Why? on the cards</a><a href="#code">Style code</a><a href="#good">Good to know</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
     <h2 id="read">1. Read the answer</h2>
@@ -22,7 +22,7 @@
       <tr><th>The button says</th><th>The rule</th></tr>
       <tr><td><b>Steady now</b></td><td>The last 7 days are within 5% of the 7 days before.</td></tr>
       <tr><td><b>Falling. Why?</b> or <b>Rising. Why?</b></td><td>The last 7 days are more than 5% away from the 7 before.</td></tr>
-      <tr><td><b>Slowly falling. Why?</b> or <b>Slowly rising. Why?</b></td><td>Every week looks normal, but from the first week to the last it adds up to 8% or more, and it is still moving. Up to 8 weeks are compared. After a jump of more than 10% the count starts again.</td></tr>
+      <tr><td><b>Slowly falling. Why?</b> or <b>Slowly rising. Why?</b></td><td>Every week looks normal, but from the first week to the last it adds up to 8% or more, and the later weeks still move: at least 40% of the change is in the second half. Up to 8 weeks are compared. After a jump of more than 10% the count starts again.</td></tr>
       <tr><td><b>No real change</b></td><td>For a rate: chance alone could give the difference between the two periods.</td></tr>
       <tr><td><b>Too early to say</b></td><td>Fewer than 14 days, or for a rate fewer than 5 cases of one answer.</td></tr>
     </table></div>
@@ -35,7 +35,7 @@
       <li><b>Is it only because the group is big?</b> A big group nearly always makes most of a change. The dark line shows where each bar would end if every group had changed at the same rate.</li>
       <li><b>A rate</b>, such as approved ÷ decided, is explained with its cases: how many more would have kept it where it was.</li>
     </ul>
-    <p>The window shows <b>what</b> changed and <b>when</b>. It does not know the reason, and it does not call it good or bad. When your team knows the reason, write it in <b>Format Extension → Data → Note from the team</b>: a headline, a name for the start of the chart, one sentence, and the last day it explains.</p>
+    <p>The window shows <b>what</b> changed and <b>when</b>. It does not know the reason, and it does not call it good or bad. The line <b>Where the drop is</b> names the group with the biggest part of it. The reason itself is for people to find.</p>
     <p><b>The estimate</b> for the end of the month appears only while the number is steady. It is a range: the days so far, plus the days left at the level of now.</p>
 
     <h2 id="data">2. One parameter, three calculations, one sheet</h2>
@@ -104,9 +104,9 @@ END</pre></li>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
-  <script src="./sample.js?v=1.2.0"></script>
-  <script src="./style-codes.js?v=1.2.0"></script>
-  <script src="../../shared/copy-text.js?v=1.2.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.2.0"></script>
+  <script src="./sample.js?v=1.3.0"></script>
+  <script src="./style-codes.js?v=1.3.0"></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.3.0"></script>
 </body>
 </html>

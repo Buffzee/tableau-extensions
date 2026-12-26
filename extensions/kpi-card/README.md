@@ -90,6 +90,7 @@ Clicking a bar or a trend-line point selects the marks of that date (a point on 
 Modified copy of [KPI Card 1.9.0](https://github.com/munshi4533/tableau-extensions) by Munshi Muntasir Islam. The info text and the guide were added here. All pictures use made-up data.
 
 ## Version history
+- **1.18.1**: Why? button: a drop that is over is no longer called Slowly falling.
 - **1.18.0**: The Why? button says whether the number still moves: Steady now, Falling. Why?, Slowly falling. Why?, No real change, Too early to say (Look → Why? button, can be switched off). It uses the days the sheet already has.
 - **1.17.0**: **Why?** beside a change (Look → Why? button): opens a window that shows which groups made the number go up or down. Needs [Why?](../why/). Per card: another name, or no button.
 - **1.16.2**: *Copy style code* works in windows that block the browser's clipboard.

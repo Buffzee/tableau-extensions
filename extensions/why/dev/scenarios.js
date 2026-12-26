@@ -22,7 +22,6 @@
   const all = facts(); window.__whyFacts = facts;
   MockTableau.scenario('a shop', make(all));
   MockTableau.scenario('starts in Arabic', make(all, { firstLang: 'ar' }));
-  MockTableau.scenario('with a note from the team', make(all, { notes: { Orders: { en: 'The voucher for returning customers ended on 30 November.', ar: 'انتهى كوبون العملاء الحاليين يوم 30 نوفمبر.' } } }));
   MockTableau.scenario('filtered to one region', make(facts((f) => f.r === 'North')));
   MockTableau.scenario('nothing for these filters', () => { const s = make(all)(); s.dashboard.data['Why Data'] = sheet([]); return s; });
   MockTableau.scenario('no parameter', () => ({ ...make(all)(), params: [] }));
