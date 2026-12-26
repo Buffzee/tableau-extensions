@@ -34,9 +34,11 @@ window.STYLE_CODES = {
       names: [["No budget","value of Basket"],["Above it","value of Basket"],["Within it","value of Basket"]],
       words: [
         {"at":["unit"],"where":"Picture → One case is called"},
+        {"at":["partLine"],"where":"Picture → Line above every hundred"},
+        {"at":["numberWords"],"where":"Picture → Numbers on hover"},
         {"at":["insight"],"where":"Words → The sentence"}
       ],
-      set: {"view":"people","shape":"dot","unit":"order","members":{"No budget":{"color":"#e5484d"},"Above it":{"color":"#f0a43a"},"Within it":{"color":"#22a35a"}},"insight":"{share of Within it} of the orders stay within the budget"}
+      set: {"view":"people","shape":"dot","unit":"order","partLine":"{Within it} of 100 are within it","numberWords":"Budget = Typical budget: $ {value}","members":{"No budget":{"color":"#e5484d","sub":"They have no budget for it."},"Above it":{"color":"#f0a43a","sub":"The order costs more than the budget."},"Within it":{"color":"#22a35a","sub":"The budget covers the order."}},"insight":"{share of Within it} of the orders stay within the budget"}
     },
     {
       title: "Steps", image: "guide-images/steps.png",

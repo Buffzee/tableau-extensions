@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.2" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Picture Chart</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.2" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.2"></script>
-  <script src="../../shared/copy-text.js?v=1.1.2"></script>
-  <script src="../../shared/member-colors.js?v=1.1.2"></script>
-  <script src="../../shared/format-dialog.js?v=1.1.2"></script>
-  <script src="../../shared/format-members.js?v=1.1.2"></script>
-  <script src="./format.js?v=1.1.2" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.0"></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/member-colors.js?v=1.2.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
+  <script src="../../shared/format-members.js?v=1.2.0"></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -39,6 +39,8 @@
           <label class="fx-field">Line above <small>(optional)</small> <input type="text" name="headline" dir="auto" maxlength="80" /></label>
           <label class="fx-field">Shape <select name="shape"><option value="person">Person</option><option value="dot">Dot</option><option value="square">Square</option></select></label>
           <p class="fx-hint">One figure is 1 in 100. With a field on Split, every group gets its own hundred. <code>{topShare}</code> and <code>{top}</code> are the largest group.</p>
+          <label class="fx-field">Line above every hundred <small>(optional, with Split)</small> <input type="text" name="partLine" dir="auto" maxlength="60" placeholder="{Within it} of 100 are within it" /></label>
+          <p class="fx-hint">A part between braces becomes its number out of 100.</p>
         </section></div>
 <div id="coinFields"><section>
           <h2>Coins</h2>
@@ -55,6 +57,11 @@
           <label class="fx-field">Text <small>(optional)</small> <input type="text" name="line" dir="auto" maxlength="120" placeholder="{Rate} approved" /></label>
           <p class="fx-hint"><code>{Measure}</code> takes a number from the Numbers shelf. A measure that is not in the line shows on hover.</p>
         </section></div>
+        <section>
+          <h2>Numbers on hover</h2>
+          <label class="fx-field">Words for them <small>(optional, one per line)</small><textarea name="numberWords" rows="2" dir="auto" placeholder="Budget = Typical budget: $ {value}"></textarea></label>
+          <p class="fx-hint">Measure = its name on hover, then a colon and the text around <code>{value}</code>.</p>
+        </section>
       </div>
 
       <div class="fx-tab" data-pane="names" hidden>

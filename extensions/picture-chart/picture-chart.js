@@ -6,22 +6,29 @@
 (function () {
   const { F, T, nth, dec, shown, member, ordered, colors, clip, pill, pillWide } = VizCard; const { text, number, cleanName, same, esc } = VizSheet;
   const DEFAULTS = {
-    view: 'people', format: 'auto', headline: '{topShare} {top}', shape: 'person', coin: 0, capText: '', line: '', chip: true, order: 'data', // data | value | place
+    view: 'people', format: 'auto', headline: '{topShare} {top}', shape: 'person', coin: 0, capText: '', line: '', partLine: '', numberWords: '', chip: true, order: 'data', // data | value | place
     unit: 'request', insight: ''
   };
   const SETS = { people: ['#1f2a44', '#e8503a', '#2f9fd0', '#f0a43a', '#7c8db5', '#22a35a'], sides: ['#1f2a44', '#e8503a'], coins: ['#c9cdd6', '#b7c0d6', '#f0a43a', '#f0a43a', '#e8503a'], steps: ['#f6b8a9', '#f29784', '#ee7460', '#e8503a', '#c63b27'], tiles: ['#c63b27', '#e8503a', '#ee7460', '#f29784', '#f6b8a9', '#f9d3c9', '#fbe3dd'] };
 
+  // the words for a number on hover, one line each: Measure = Name: text with {value}
+  const plainName = (t) => cleanName(t).replace(/[_\s]+/g, ' ').trim();
+  function numberLine (cfg, y) {
+    const line = String(cfg.numberWords || '').split('\n').map((t) => t.match(/^([^=]+)=([^:]+)(?::(.*))?$/)).find((t) => t && same(plainName(t[1]), plainName(y.name))); if (!line) return [y.name, y.t];
+    const value = y.n === null ? y.t : Math.abs(y.n) >= 10 && !/%/.test(y.t) ? F.full(Math.round(y.n)) : y.t; const words = (line[3] || '').trim() || '{value}'; return [line[2].trim(), words.includes('{value}') ? words.replace('{value}', value) : `${words} ${value}`];
+  }
   // the measures of some rows: counts add up, an average is only true for a single row
   const numbersOf = (at, rows, nf) => nf.map((c) => {
     const q = at.map((i) => rows[i][c]); const name = cleanName(c); const t = text(q[0]);
-    if (q.length > 1) return { name, t: VizCard.adds(c) ? F.full(q.reduce((a, d) => a + (number(d) || 0), 0)) : q.every((d) => text(d) === t) ? NumberText.tidy(t, NumberText.places([t])) : '' };
-    return { name, t: number(q[0]) === null ? t : NumberText.tidy(t, NumberText.places([t])) };
+    if (q.length > 1) return { name, n: null, t: VizCard.adds(c) ? F.full(q.reduce((a, d) => a + (number(d) || 0), 0)) : q.every((d) => text(d) === t) ? NumberText.tidy(t, NumberText.places([t])) : '' };
+    return { name, n: number(q[0]), t: number(q[0]) === null ? t : NumberText.tidy(t, NumberText.places([t])) };
   });
   function build ({ rows }, enc, cfg, kit) {
     const gf = kit.col('group'); const sf = kit.col('split'); const vf = kit.col('value'); const nf = kit.used('numbers'); if (!gf || !vf) return { need: true };
     const by = new Map(); const sides = []; let total = 0;
     rows.forEach((r, i) => { const v = number(r[vf]); if (v === null) return; const g = text(r[gf]) || 'Unknown'; const s = sf ? text(r[sf]) || 'Unknown' : ''; if (sf && !sides.includes(s)) sides.push(s); if (!by.has(g)) by.set(g, { name: g, v: 0, by: new Map(), rows: [], numbers: [] }); const x = by.get(g); x.v += v; x.by.set(s, { v: ((x.by.get(s) || {}).v || 0) + v, rows: [...((x.by.get(s) || {}).rows || []), i] }); x.rows.push(i); total += v; });
     if (!by.size) return { empty: 'Nothing to show for these filters.' };
+    if (cfg.view === 'people' && cfg.partLine && !sf) return { empty: 'This setup needs one more field: drag the parts to Split.' }; // without it the words would talk about a picture that is not there
     by.forEach((x) => { x.numbers = numbersOf(x.rows, rows, nf); x.by.forEach((q) => { q.numbers = sf ? numbersOf(q.rows, rows, nf) : []; }); });
     let list = ordered(cfg, [...by.keys()]).map((n) => by.get(n)); if (cfg.order === 'value' || (cfg.view === 'tiles' && cfg.order === 'data')) list = [...list].sort((a, b) => b.v - a.v);
     const rank = [...list].sort((a, b) => b.v - a.v); rank.forEach((x, i) => { x.rank = i + 1; }); return { list, rank, sides: ordered(cfg, sides), total, max: rank[0].v, value: cleanName(vf), adds: VizCard.adds(vf), numbers: nf.map(cleanName), cases: Number.isInteger(total) && VizCard.adds(vf) ? total : null, count: Number.isInteger(total) && VizCard.adds(vf) ? total : undefined };
@@ -42,11 +49,16 @@
     // a small group is never rounded away
     parts.forEach((p) => { if (p.x.v > 0 && !p.n) { p.n = 1; parts.reduce((a, b) => (b.n > a.n ? b : a)).n--; } }); return parts;
   };
+  // the line above every hundred, "{Part} of 100 ...": the part it names, and the text for its share
+  function partOf (m, cfg) {
+    const k = (String(cfg.partLine || '').match(/\{([^{}]+)\}/) || [])[1]; const name = k && m.sides.find((q) => same(q, k) || same(shown(cfg, q), k)); if (!name) return null;
+    return { name, text: (e) => cfg.partLine.replace(`{${k}}`, e > 0 && e < 0.5 ? 'Under 1' : e === 0 ? 'None' : String(Math.round(e))) };
+  }
   // with a field on Split: a hundred for every group, side by side
   function crowds (m, cfg, { W, H, fs }) {
-    const c = sideColors(m, cfg); const n = m.list.length; const head = fs + 14; let per = n; let best = 0; for (let k = 1; k <= n; k++) { const q = Math.min((W / k - 22) / 10, (H / Math.ceil(n / k) - head - 6) / 10); if (q > best * 1.02) { best = q; per = k; } } const lines = Math.ceil(n / per); const pw = W / per; const ph = H / lines; const gx = Math.min((pw - 22) / 10, best * 1.3); const gy = Math.min((ph - head - 6) / 10, best * 1.45); const z = Math.max(2, best * 0.86); let s = '';
+    const c = sideColors(m, cfg); const n = m.list.length; const lead = partOf(m, cfg); const head = fs + 14 + (lead ? fs + 7 : 0); let per = n; let best = 0; for (let k = 1; k <= n; k++) { const q = Math.min((W / k - 22) / 10, (H / Math.ceil(n / k) - head - 6) / 10); if (q > best * 1.02) { best = q; per = k; } } const lines = Math.ceil(n / per); const pw = W / per; const ph = H / lines; const gx = Math.min((pw - 22) / 10, best * 1.3); const gy = Math.min((ph - head - 6) / 10, best * 1.45); const z = Math.max(2, best * 0.86); let s = '';
     m.list.forEach((x, i) => {
-      const X = pw * (i % per) + (pw - gx * 10) / 2; const Y = ph * Math.floor(i / per); const y0 = Y + head; const parts = hundred(m.sides.map((q, j) => ({ j, v: (x.by.get(q) || {}).v || 0 })), x.v); let k = 0; s += T(X + gx * 5, Y + fs + 2, clip(shown(cfg, x.name), pw - 10, fs + 1, 900), { a: 'middle', c: 'h', s: fs + 1 });
+      const X = pw * (i % per) + (pw - gx * 10) / 2; const Y = ph * Math.floor(i / per); const y0 = Y + head; const parts = hundred(m.sides.map((q, j) => ({ j, v: (x.by.get(q) || {}).v || 0 })), x.v); let k = 0; s += T(X + gx * 5, Y + fs + 2, clip(shown(cfg, x.name), pw - 10, fs + 1, 900), { a: 'middle', c: 'h', s: fs + 1 }); if (lead) { const p = parts.find((q) => m.sides[q.x.j] === lead.name); s += T(X + gx * 5, Y + fs * 2 + 8, clip(lead.text(p && p.x.v ? p.e : 0), pw - 6, fs, 700), { a: 'middle', s: fs, w: 700, f: MemberColors.mix(c.get(lead.name), '#000000', 0.18) }); }
       parts.forEach((p) => { if (!p.n) return; const a = k; let d = ''; let h = ''; for (; k < a + p.n; k++) d += `<use href="#vcs" transform="translate(${(X + (k % 10) * gx + (gx - z) / 2).toFixed(1)} ${(y0 + Math.floor(k / 10) * gy + (gy - z) / 2).toFixed(1)}) scale(${(z / 24).toFixed(3)})"/>`; for (let r = Math.floor(a / 10); r <= Math.floor((k - 1) / 10); r++) { const s0 = Math.max(a, r * 10); const e0 = Math.min(k, (r + 1) * 10); h += hit(X + (s0 - r * 10) * gx, y0 + r * gy, (e0 - s0) * gx, gy); } const q = m.sides[p.x.j]; s += wrap(`s:${i}:${p.x.j}`, i, `${shown(cfg, x.name)}, ${shown(cfg, q)}: ${F.percent(p.x.v / x.v)}`, h, `<g fill="${c.get(q)}">${d}</g>`); });
     });
     return `<defs><path id="vcs" d="${SHAPES[cfg.shape] || SHAPES.person}"/></defs>${s}`;
@@ -97,11 +109,11 @@
   function tip (k, m, cfg) {
     const [t, i, j] = k.split(':'); const x = m.list[i]; const count = m.adds && m.count !== undefined; const unit = cfg.unit.charAt(0).toUpperCase() + cfg.unit.slice(1) + 's'; const c = palette(m, cfg).get(x.name);
     if (t === 's' && panels(m, cfg)) {
-      const q = m.sides[j]; const v = x.by.get(q); const all = m.list.reduce((s, y) => s + ((y.by.get(q) || {}).v || 0), 0) / m.total; const p = v.v / x.v; const others = m.list.filter((y) => y !== x).map((y) => `${shown(cfg, y.name)} ${F.percent(((y.by.get(q) || {}).v || 0) / y.v)}`);
-      return { title: `${shown(cfg, x.name)}, ${shown(cfg, q)}`, color: sideColors(m, cfg).get(q), lines: [[count ? unit : m.value, F.full(v.v)], [`Share of ${shown(cfg, x.name)}`, F.percent(p)], m.list.length > 1 && ['Share in all groups', F.percent(all)], ...v.numbers.filter((y) => y.t).map((y) => [y.name, y.t])], say: [others.length && others.length < 6 ? `The others: ${others.join(', ')}.` : ''], rows: v.rows };
+      const q = m.sides[j]; const v = x.by.get(q); const others = m.list.filter((y) => y !== x).map((y) => `${shown(cfg, y.name)} ${F.percent(((y.by.get(q) || {}).v || 0) / y.v)}`);
+      return { title: `${shown(cfg, x.name)}: ${shown(cfg, q)}`, color: sideColors(m, cfg).get(q), lines: [[count ? unit : m.value, `${F.full(v.v)} of ${F.full(x.v)} (${F.percent(v.v / x.v)})`], ...v.numbers.filter((y) => y.t).map((y) => numberLine(cfg, y))], say: [member(cfg, q).sub, others.length && others.length < 6 ? `In the other groups: ${others.join(', ')}.` : ''], rows: v.rows };
     }
-    if (t === 's') { const q = m.sides[j]; const v = (x.by.get(q) || { v: 0, rows: [], numbers: [] }); const o = m.sides[1 - j]; const all = m.list.reduce((s, y) => s + ((y.by.get(q) || {}).v || 0), 0); return { title: `${shown(cfg, x.name)}, ${shown(cfg, q)}`, color: sideColors(m, cfg).get(q), lines: [[count ? unit : m.value, F.full(v.v)], [`Of all ${shown(cfg, q)}`, F.percent(all ? v.v / all : 0)], [`${shown(cfg, x.name)} together`, F.percent(m.total ? x.v / m.total : 0)], ...v.numbers.filter((y) => y.t).map((y) => [y.name, y.t])], say: [x.v ? `In this group, ${F.percent(v.v / x.v)} are ${shown(cfg, q)} and ${F.percent(1 - v.v / x.v)} ${shown(cfg, o)}.` : ''], rows: v.rows }; }
-    const mean = m.list.length ? m.list.reduce((s, y) => s + y.v, 0) / m.list.length : 0; const before = m.list[i - 1]; const share = kind(m, cfg) === 'share'; const f = F[kind(m, cfg)] || F.short; const lines = [share ? [count ? unit : m.value, F.full(x.v)] : F.full(x.v) !== f(x.v) && kind(m, cfg) !== 'percent' && ['Exactly', F.full(x.v)], count && !share && ['Share of all', F.percent(x.v / m.total)], ['Place', x.rank === 1 ? `highest of ${m.list.length}` : x.rank === m.list.length ? `lowest of ${m.list.length}` : `${nth(x.rank)} of ${m.list.length}`], ...x.numbers.filter((q) => q.t && !String(cfg.line).toLowerCase().includes(`{${q.name.toLowerCase()}}`)).map((q) => [q.name, q.t])];
+    if (t === 's') { const q = m.sides[j]; const v = (x.by.get(q) || { v: 0, rows: [], numbers: [] }); const o = m.sides[1 - j]; const all = m.list.reduce((s, y) => s + ((y.by.get(q) || {}).v || 0), 0); return { title: `${shown(cfg, x.name)}, ${shown(cfg, q)}`, color: sideColors(m, cfg).get(q), lines: [[count ? unit : m.value, F.full(v.v)], [`Of all ${shown(cfg, q)}`, F.percent(all ? v.v / all : 0)], [`${shown(cfg, x.name)} together`, F.percent(m.total ? x.v / m.total : 0)], ...v.numbers.filter((y) => y.t).map((y) => numberLine(cfg, y))], say: [x.v ? `In this group, ${F.percent(v.v / x.v)} are ${shown(cfg, q)} and ${F.percent(1 - v.v / x.v)} ${shown(cfg, o)}.` : ''], rows: v.rows }; }
+    const mean = m.list.length ? m.list.reduce((s, y) => s + y.v, 0) / m.list.length : 0; const before = m.list[i - 1]; const share = kind(m, cfg) === 'share'; const f = F[kind(m, cfg)] || F.short; const lines = [share ? [count ? unit : m.value, F.full(x.v)] : F.full(x.v) !== f(x.v) && kind(m, cfg) !== 'percent' && ['Exactly', F.full(x.v)], count && !share && ['Share of all', F.percent(x.v / m.total)], ['Place', x.rank === 1 ? `highest of ${m.list.length}` : x.rank === m.list.length ? `lowest of ${m.list.length}` : `${nth(x.rank)} of ${m.list.length}`], ...x.numbers.filter((q) => q.t && !String(cfg.line).toLowerCase().includes(`{${q.name.toLowerCase()}}`)).map((q) => numberLine(cfg, q))];
     const says = []; if (cfg.view === 'people') says.push(`About ${Math.max(x.v ? 1 : 0, Math.round(x.v / m.total * 100))} in every 100 ${cfg.unit}s.`); if (cfg.view === 'coins') says.push(`One coin is ${coinText(m, cfg)}.`); if (before && before.v && ['coins', 'steps'].includes(cfg.view)) { const d = x.v / before.v - 1; says.push(kind(m, cfg) === 'percent' ? `${dec(Math.abs(x.v - before.v) * 100)} points ${x.v >= before.v ? 'above' : 'below'} ${shown(cfg, before.name)}.` : Math.abs(d) < 0.005 ? `The same as ${shown(cfg, before.name)}.` : `${F.percent(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than ${shown(cfg, before.name)}.`); } if (cfg.view === 'tiles' && mean) says.push(x.v / mean >= 1.05 ? `${dec(x.v / mean)} times the average group.` : '');
     return { title: shown(cfg, x.name), color: c, lines, say: says, rows: x.rows };
   }

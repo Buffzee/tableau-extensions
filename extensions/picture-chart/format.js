@@ -14,6 +14,6 @@
       { name: 'Two sides', text: 'Left and right', pv: 'linear-gradient(90deg,#1f2a44 50%,#e8503a 50%)', set: { view: 'sides' } }
     ],
     refresh: (cfg, ctx) => { $('bgColorField').hidden = cfg.background !== 'custom'; $('rawFields').hidden = !cfg.rawBtn; $('peopleFields').hidden = cfg.view !== 'people'; $('coinFields').hidden = cfg.view !== 'coins'; $('stepFields').hidden = cfg.view !== 'steps'; $('lineFields').hidden = !['coins', 'steps', 'tiles'].includes(cfg.view); $('sidesBox').hidden = !(cfg.view === 'sides' || (cfg.view === 'people' && (ctx || {}).split)); },
-    fill: (cfg, ctx) => { FormatMembers.draw(fd, $('sides'), { only: (m) => m.side }); FormatMembers.draw(fd, $('members'), { only: (m) => !m.side }); }
+    fill: (cfg, ctx) => { FormatMembers.draw(fd, $('sides'), { only: (m) => m.side, fields: cfg.view === 'people' ? [{ id: 'sub', label: 'What it means, on hover' }] : [] }); FormatMembers.draw(fd, $('members'), { only: (m) => !m.side }); }
   });
 })();
