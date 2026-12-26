@@ -7,7 +7,7 @@
 (function () {
   const { F, T, nth, dec, shown, member, ordered, colors, clip, pillWide } = VizCard; const { text, number, cleanName, esc } = VizSheet;
   const DEFAULTS = {
-    format: 'short', scale: 'log', from: 0, to: 0, sideTitle: '', lowName: 'A quarter is below', midName: 'Half are below', highName: 'A quarter is above', doneName: '9 in 10 are done within', typicalName: 'Half are done within', legendDot: 'typical (median)', legendBand: 'the middle half', legendPill: 'typical (median)', legendRing: '9 in 10 are done by',
+    format: 'short', scale: 'log', from: 0, to: 0, sideTitle: '', lowName: 'A quarter is below', midName: 'Half are below', highName: 'A quarter is above', doneName: '9 in 10 are done within', typicalName: 'Half are done within', legendDot: 'half are below, half above', legendBand: 'half of them are in this range', legendPill: 'half are done within this time', legendRing: '9 in 10 are done within this time',
     showEnds: true, insight: '{top} is highest: {times} the lowest, {low}'
   };
   const COLORS = ['#9aa1ae', '#1f2a44', '#7c8db5', '#e8503a', '#2f9fd0', '#b0357b']; const MIN = [[0.5, '< 1 min'], [1, '1 min'], [10, '10 min'], [60, '1 h'], [360, '6 h'], [1440, '1 day'], [10080, '1 week'], [43200, '30 days']];
@@ -31,9 +31,11 @@
         if (cfg.showEnds !== false) { const ta = l.low === null ? '' : f(l.low); const tb = l.high === null ? '' : f(l.high); if (A - h / 2 - 6 - wide(ta, fs - 1, 700) > lab - 4) o += T(A - h / 2 - 6, y + 4, ta, { a: 'end', c: 'ax' }); if (B + h / 2 + 6 + wide(tb, fs - 1, 700) < W - side) o += T(B + h / 2 + 6, y + 4, tb, { c: 'ax' }); }
         o += `<circle cx="${M.toFixed(1)}" cy="${y.toFixed(1)}" r="${(h * 0.44).toFixed(1)}" fill="${c}" stroke="#fff" stroke-width="3"/>${T(M, y - h / 2 - 5, f(l.mid), { a: 'middle', c: 'h', s: fs + 1 })}`;
       } else {
-        const M = px(l.mid); const t = f(l.mid); const w = pillWide(t, fs, 12); const cx = Math.max(x0 - pad + w / 2, Math.min(x1 + pad - w / 2, M)); const B = l.high === null ? M : px(l.high); o += `<rect x="${(x0 - pad).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${(x1 - x0 + pad * 2).toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="#f1f2f6"/>`;
+        const t = f(l.mid); const w = pillWide(t, fs, 12); const M = Math.max(x0 - pad + w / 2, Math.min(x1 + pad - w / 2, px(l.mid)));
+        // two values close together: the pill makes room to the left, and at the start of the lane the ring moves to the right, so both are always seen
+        const near = w / 2 + 9; const cx = l.high === null ? M : Math.max(x0 - pad + w / 2, Math.min(M, px(l.high) - near)); const B = l.high === null ? M : Math.max(px(l.high), cx + near); o += `<rect x="${(x0 - pad).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${(x1 - x0 + pad * 2).toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="#f1f2f6"/>`;
         if (l.high !== null) { const e = f(l.high); const bw = wide(e, fs - 1, 700); o += `<path d="M${M.toFixed(1)} ${y.toFixed(1)}H${B.toFixed(1)}" stroke="${c}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><circle class="run" cx="${B.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${c}" stroke-width="2.6"/>`; if (cfg.showEnds !== false) o += T(Math.max(lab + bw / 2, Math.min(W - side - bw / 2, B)), y + h / 2 + fs + 1, e, { a: 'middle', c: 'ax' }); }
-        const over = B < cx + w / 2 + 5; o += `<rect class="run" x="${(cx - w / 2 - (over ? 9 : 0)).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"/>${T(cx - (over ? 9 : 0), y + fs * 0.36, t, { a: 'middle', w: 900, f: MemberColors.ink(c) })}`;
+        o += `<rect class="run" x="${(cx - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"/>${T(cx, y + fs * 0.36, t, { a: 'middle', w: 900, f: MemberColors.ink(c) })}`;
       }
       if (side && l.side) { const w = Math.min(side - 14, 110); const x = W - side / 2 + 6; o += `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="#f1f2f6"/>${T(x, y + fs * 0.36, l.side, { a: 'middle', w: 900 })}`; }
       s += `<g data-k="l:${i}" class="mk" tabindex="0" role="button" aria-label="${esc(`${shown(cfg, l.name)}: ${l.mid === null ? 'no value' : f(l.mid)}`)}" style="--d:${(i * 0.07).toFixed(2)}s"><rect class="hit" x="0" y="${(head + step * i).toFixed(1)}" width="${W}" height="${step.toFixed(1)}"/>${o}</g>`;
@@ -43,13 +45,18 @@
   function tip (k, m, cfg) {
     const l = m.lanes[+k.slice(2)]; const f = fmt(cfg); const c = colors(cfg, m.lanes.map((x) => x.name), COLORS).get(l.name); if (l.mid === null) return { title: shown(cfg, l.name), color: c, lines: [], say: ['No value here.'], rows: [l.i] }; const z = m.rank[m.rank.length - 1]; const spread = m.band && l.low > 0 ? l.high / l.low : 0;
     // the lane shows short numbers: here are the exact ones, with what they mean
-    const e = cfg.format === 'short' ? F.full : f; const lines = m.band ? [[cfg.lowName, l.low === null ? '–' : e(l.low)], [cfg.midName, e(l.mid)], [cfg.highName, l.high === null ? '–' : e(l.high)]] : cfg.format === 'short' ? [[cfg.typicalName, e(l.mid)], l.high !== null && [cfg.doneName, e(l.high)]] : [];
-    return { title: shown(cfg, l.name), color: c, lines: [...lines, m.rank.length > 1 && ['Place', l.rank === 1 ? `highest of ${m.rank.length}` : l === z ? `lowest of ${m.rank.length}` : `${nth(l.rank)} highest of ${m.rank.length}`]], say: [l !== z && z.mid > 0 && l.mid / z.mid < 1000 ? `${dec(l.mid / z.mid, l.mid / z.mid < 10 ? 1 : 0)} times ${shown(cfg, z.name)}.` : '', m.band && spread ? `The upper end of the band is ${dec(spread, spread < 10 ? 1 : 0)} times its lower end.` : !m.band && l.high !== null && l.mid > 0 ? `The slow ones take ${dec(l.high / l.mid, l.high / l.mid < 10 ? 1 : 0)} times as long as the typical one.` : ''], rows: [l.i] };
+    const [top, low] = cfg.format === 'minutes' ? ['slowest', 'quickest'] : ['highest', 'lowest']; const e = cfg.format === 'short' ? F.full : f; const lines = m.band ? [[cfg.lowName, l.low === null ? '–' : e(l.low)], [cfg.midName, e(l.mid)], [cfg.highName, l.high === null ? '–' : e(l.high)]] : cfg.format === 'short' ? [[cfg.typicalName, e(l.mid)], l.high !== null && [cfg.doneName, e(l.high)]] : [];
+    return { title: shown(cfg, l.name), color: c, lines: [...lines, m.rank.length > 1 && [cfg.format === 'minutes' ? 'Speed' : 'Place', `${l.rank === 1 ? top : l === z ? low : `${nth(l.rank)} ${top}`} of ${m.rank.length}`]], say: [l !== z && z.mid > 0 && l.mid / z.mid < 1000 ? `${dec(l.mid / z.mid, l.mid / z.mid < 10 ? 1 : 0)} times ${shown(cfg, z.name)}.` : '', m.band && spread ? `The upper end of the band is ${dec(spread, spread < 10 ? 1 : 0)} times its lower end.` : !m.band && l.high !== null && l.mid > 0 ? (cfg.format === 'minutes' ? `The slowest 1 in 10 take at least ${dec(l.high / l.mid, l.high / l.mid < 10 ? 1 : 0)} times as long as the middle one.` : `The top 1 in 10 are at least ${dec(l.high / l.mid, l.high / l.mid < 10 ? 1 : 0)} times the middle one.`) : ''], rows: [l.i] };
   }
   const facts = (m, cfg) => { const a = m.rank[0]; const z = m.rank[m.rank.length - 1]; const f = fmt(cfg); return a === z ? { top: shown(cfg, a.name), topValue: f(a.mid) } : { top: shown(cfg, a.name), topValue: f(a.mid), low: shown(cfg, z.name), lowValue: f(z.mid), times: z.mid > 0 ? `${dec(a.mid / z.mid, a.mid / z.mid < 10 ? 1 : 0)}×` : null, topDone: a.high === null ? null : f(a.high) }; };
   VizCard.start({
     defaults: DEFAULTS, shelves: ['group', 'range', 'side'], needs: (e) => (e.range || []).length > 1, hint: '<b>Drag two or three measures to Range</b><br>Low, middle and high for a band, or middle and high for a runner.', build, draw, tip, facts,
-    legend: (m, cfg) => (m.band ? [[cfg.legendDot, '#1f2a44', 'dot'], [cfg.legendBand, '#1f2a44', 'band']] : [[cfg.legendPill, '#1f2a44'], [cfg.legendRing, '#1f2a44', 'ring']]).filter((x) => x[0]),
+// the legend belongs to every lane, so its marks have a piece of each color: one color would point at one lane
+    legend: (m, cfg) => {
+      const c = [...new Set(colors(cfg, m.lanes.map((l) => l.name), COLORS).values())].slice(0, 5); const at = (i, unit) => `${+(i * (unit === 'deg' ? 360 : 100) / c.length).toFixed(1)}${unit}`; const parts = (unit) => c.map((x, i) => `${x} ${at(i, unit)} ${at(i + 1, unit)}`).join(',');
+      const line = `linear-gradient(90deg,${parts('%')})`; const round = `conic-gradient(${parts('deg')})`;
+      return (m.band ? [[cfg.legendDot, round, 'dot'], [cfg.legendBand, line, 'band']] : [[cfg.legendPill, line, 'pill'], [cfg.legendRing, round, 'ring all']]).filter((x) => x[0]);
+    },
     context: (m) => ({ members: m.lanes.map((l, i) => ({ name: l.name, color: COLORS[i % COLORS.length] })), band: m.band })
   });
 })();

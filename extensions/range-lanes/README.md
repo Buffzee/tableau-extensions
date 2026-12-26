@@ -49,6 +49,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.1.0**: The legend says in plain words what the marks mean, and its marks carry the colors of all lanes. The hollow dot stays visible when both values are close. A pill with Percentile from the Measure menu, which Tableau cannot pass on, now says what to use instead: a calculated field.
 - **1.0.2**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.0.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
 - **1.0.0**: First version.

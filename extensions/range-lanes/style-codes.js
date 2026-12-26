@@ -6,7 +6,7 @@ window.STYLE_CODES = {
     {
       title: "Bands", image: "guide-images/hero.png",
       alt: "Four lanes with a dot for the median and a band for the middle half.",
-      fields: [["Group","Customer Type"],["Range","PCT25(Budget), MEDIAN(Budget), PCT75(Budget)"],["Beside it","AGG(Share under 1K)"]],
+      fields: [["Group","Customer Type"],["Range","PERCENTILE([Budget], 0.25), MEDIAN([Budget]), PERCENTILE([Budget], 0.75)"],["Beside it","AGG(Share under 1K)"]],
       names: [],
       words: [
         {"at":["sideTitle"],"where":"Lanes → Title of the number beside the lane"}
@@ -16,7 +16,7 @@ window.STYLE_CODES = {
     {
       title: "Runner, for time", image: "guide-images/runner.png",
       alt: "Four channels: chat takes less than a minute, a visit 3.2 days and up to 6 days.",
-      fields: [["Group","Channel"],["Range","MEDIAN(Minutes), PCT90(Minutes)"]],
+      fields: [["Group","Channel"],["Range","MEDIAN([Minutes]), PERCENTILE([Minutes], 0.9)"]],
       names: [["Email","value of Channel"],["Visit","value of Channel"]],
       words: [
         {"at":["members","Email","sub"],"where":"Groups → Email: small text"},

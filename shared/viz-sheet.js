@@ -59,6 +59,8 @@
       } finally { await reader.releaseAsync().catch(() => {}); }
       return { rows: out, columns, more: Math.max(0, (all || 0) - out.length) };
     }
+    // the names Tableau knows for the measure menu have no Percentile, so its library fails on such a pill; a calculated field works
+    const plain = (e) => { const t = e.message || String(e); return /not found for: percentile/i.test(t) ? 'Tableau cannot pass on a pill with the measure Percentile (PCT). Use a calculated field instead, for example PERCENTILE([Minutes], 0.9).' : t; };
     async function encodings () {
       const spec = await api.worksheet.getVisualSpecificationAsync(); const map = {}; if (spec.activeMarksSpecificationIndex < 0) return map;
       for (const e of spec.marksSpecifications[spec.activeMarksSpecificationIndex].encodings) (map[e.id] = map[e.id] || []).push(e.field);
@@ -82,7 +84,7 @@
         } catch (e) {
           console.error(e); if (again) break;
           if (attempt === 0) { await new Promise((r) => setTimeout(r, 300)); continue; }
-          if (!api.data) { api.model = { error: e.message || String(e) }; isNew = true; }
+          if (!api.data) { api.model = { error: plain(e) }; isNew = true; }
         }
       }
       loading = false; if (!waiting || api.data) document.body.classList.remove('is-first-load'); if (!waiting) updating(false);
