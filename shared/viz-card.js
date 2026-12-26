@@ -118,7 +118,7 @@
     const keyOf = (e) => { const g = e.target.closest && e.target.closest('[data-k]'); return g ? g.dataset.k : o.keyAt && sheet.model && !sheet.model.empty && !sheet.model.need && !sheet.model.error ? o.keyAt(e, sheet.model) : null; };
     function tipHtml (k) {
       const x = o.tip(k, sheet.model, sheet.cfg); if (!x) return ''; const lines = [...(x.lines || []).filter(Boolean), ...(x.extra === false ? [] : kit.extras(x.rows || []))].slice(0, 14);
-      return `<b class="tt" dir="auto">${x.color ? `<i style="background:${x.color}"></i>` : ''}${esc(x.title)}</b>${lines.length ? `<table>${lines.map(([a, b]) => `<tr><td dir="auto">${esc(a)}</td><td dir="auto"><b>${esc(b)}</b></td></tr>`).join('')}</table>` : ''}${(x.say || []).filter(Boolean).map((s) => `<p dir="auto">${esc(s)}</p>`).join('')}`;
+      return `<b class="tt" dir="auto">${x.color ? `<i style="background:${x.color}"></i>` : ''}${esc(x.title)}</b>${lines.length ? `<table>${lines.map(([a, b, kind]) => `<tr><td dir="auto">${kind ? `<i class="${kind}" style="--c:${x.color}"></i>` : ''}${esc(a)}</td><td dir="auto"><b>${esc(b)}</b></td></tr>`).join('')}</table>` : ''}${(x.say || []).filter(Boolean).map((s) => `<p dir="auto">${esc(s)}</p>`).join('')}`;
     }
     function showTip (k, cx, cy) {
       const t = $('tip'); if (k !== over || t.hidden) { over = k; const html = tipHtml(k); if (!html) { hideTip(); return; } t.innerHTML = html; t.hidden = false; if (o.over) o.over(k, $('stage').firstChild, sheet.model); }

@@ -1,6 +1,6 @@
 # Range Lanes for Tableau
 
-Where is the middle, and how far do the rest spread? A lane per group with a dot on a band, or a runner with the time in which nearly all are done.
+Where is the middle, and how far do the rest spread? A lane per group with a dot on a band, or a runner with the usual time and a slow one.
 
 ![Four lanes with a dot for the median and a band for the middle half.](guide-images/hero.png)
 
@@ -49,6 +49,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.2.0**: Hover counts the rows at each mark of a runner, with three calculated fields (see the guide). Only one mark is drawn when both read the same. Simpler words in the legend, or words on the lanes instead.
 - **1.1.0**: The legend says in plain words what the marks mean, and its marks carry the colors of all lanes. The hollow dot stays visible when both values are close. A pill with Percentile from the Measure menu, which Tableau cannot pass on, now says what to use instead: a calculated field.
 - **1.0.2**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.0.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.

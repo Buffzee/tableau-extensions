@@ -16,7 +16,7 @@ window.STYLE_CODES = {
     {
       title: "Runner, for time", image: "guide-images/runner.png",
       alt: "Four channels: chat takes less than a minute, a visit 3.2 days and up to 6 days.",
-      fields: [["Group","Channel"],["Range","MEDIAN([Minutes]), PERCENTILE([Minutes], 0.9)"]],
+      fields: [["Group","Channel"],["Range","MEDIAN([Minutes]), PERCENTILE([Minutes], 0.9)"],["Tooltip","Answered, Up To Usual, Up To Slow (see How many are at each mark)"]],
       names: [["Email","value of Channel"],["Visit","value of Channel"]],
       words: [
         {"at":["members","Email","sub"],"where":"Groups → Email: small text"},

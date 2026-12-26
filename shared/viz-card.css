@@ -15,7 +15,7 @@ svg.vc { display: block; overflow: visible; font-family: var(--font); }
 .vc.picked .mk:not(.on) { opacity: .28; }
 .vc .hit { fill: transparent; }
 .vc-tip { font-size: 12.5px; max-width: min(360px, calc(100vw - 8px)); } .vc-tip .tt { display: flex; align-items: center; gap: 7px; font-size: 13.5px; margin-bottom: 4px; } .vc-tip .tt i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-.vc-tip td:last-child { text-align: right; } .vc-tip p { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); color: #14171f; } .vc-tip p + p { margin-top: 3px; padding-top: 0; border: 0; }
+.vc-tip td:last-child { text-align: right; } .vc-tip td i { display: inline-block; box-sizing: border-box; width: 16px; height: 10px; margin-right: 7px; border-radius: 5px; background: var(--c); } .vc-tip td i.ring { width: 10px; margin: 0 10px 0 3px; background: #fff; border: 2.5px solid var(--c); } .vc-tip td i.none { background: none; } .vc-tip p { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); color: #14171f; } .vc-tip p + p { margin-top: 3px; padding-top: 0; border: 0; }
 body.is-updating .vc-stage { opacity: .55; transition: opacity .2s; }
 @media (prefers-reduced-motion: no-preference) {
   .is-in .mk { animation: vc-in .5s cubic-bezier(.3,.8,.3,1) backwards; animation-delay: var(--d, 0s); }
