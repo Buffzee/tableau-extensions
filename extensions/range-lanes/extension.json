@@ -1,7 +1,7 @@
 {
   "name": "Range Lanes",
   "manifestName": "RangeLanes",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "A lane per group with its typical value and its spread: a dot on a band, or a runner with the usual time and a slow one.",
   "entry": "index.html",
   "icon": "icon.png",

@@ -49,6 +49,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.3.1**: Put the names in order by dragging them, or type a position number. The arrows are gone. Clearer names on hover: a distinct count of an id is named after what it counts (Customers, not customer id), and a median or an average says so. When the fields on Range are in the wrong order, the sheet says so and names the right one.
 - **1.3.0**: Simpler words for a band: the median, and what half of them have. Numbers on hover can carry a currency.
 - **1.2.0**: Hover counts the rows at each mark of a runner, with three calculated fields (see the guide). Only one mark is drawn when both read the same. Simpler words in the legend, or words on the lanes instead.
 - **1.1.0**: The legend says in plain words what the marks mean, and its marks carry the colors of all lanes. The hollow dot stays visible when both values are close. A pill with Percentile from the Measure menu, which Tableau cannot pass on, now says what to use instead: a calculated field.

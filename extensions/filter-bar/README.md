@@ -38,6 +38,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.1.2**: Put the filters in order by dragging them, or type a position number. The arrows are gone.
 - **1.1.1**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.1.0**: A filter opens as a drop-down below its button (Look → Open a filter; *Inside the bar* is still there). Inside the bar, a list uses the whole width before it scrolls. Color of the ⓘ.
 - **1.0.0**: First version.

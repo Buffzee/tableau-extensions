@@ -11,6 +11,12 @@
     showEnds: true, insight: '{top} is highest: {times} the lowest, {low}'
   };
   const COLORS = ['#9aa1ae', '#1f2a44', '#7c8db5', '#e8503a', '#2f9fd0', '#b0357b']; const MIN = [[0.5, '< 1 min'], [1, '1 min'], [10, '10 min'], [60, '1 h'], [360, '6 h'], [1440, '1 day'], [10080, '1 week'], [43200, '30 days']];
+  // the pills of Range in the wrong order: one other order fits every lane, theirs does not. An average can really be outside the band, so it is left alone
+  function wrongOrder (lanes, fields) {
+    const three = fields.length > 2; const f = fields.slice(0, three ? 3 : 2); if (f.some((c) => /^AVG\(/i.test(c))) return null;
+    const fits = (o) => lanes.every((l) => { const v = (three ? [l.low, l.mid, l.high] : [l.mid, l.high]); const q = o.map((i) => v[i]).filter((x) => x !== null); return q.every((x, i) => !i || q[i - 1] <= x); });
+    const [own, ...others] = three ? [[0, 1, 2], [1, 0, 2], [0, 2, 1], [2, 1, 0], [1, 2, 0], [2, 0, 1]] : [[0, 1], [1, 0]]; const better = !fits(own) && others.find(fits); return better ? better.map((i) => f[i]) : null;
+  }
   function build ({ rows }, enc, cfg, kit) {
     const gf = kit.col('group'); const rf = kit.used('range'); const sf = kit.col('side'); if (rf.length < 2) return { need: true };
     // how many are behind a lane, and how many of them up to each mark: fields on Tooltip, found by their name. A count pill does for the first one.
@@ -18,6 +24,7 @@
     marks.forEach((c) => { if (c) kit.rest.splice(kit.rest.indexOf(c), 1); }); // the box writes them beside the marks, not a second time below
     const list = rows.map((r, i) => { const v = rf.map((c) => number(r[c])); const t = sf ? text(r[sf]) : ''; return { i, name: gf ? text(r[gf]) || 'Unknown' : 'All', low: rf.length > 2 ? v[0] : null, mid: rf.length > 2 ? v[1] : v[0], high: rf.length > 2 ? v[2] : v[1], count: cf ? number(r[cf]) : null, upTo: marks.map((c) => (c ? number(r[c]) : null)), side: NumberText.tidy(t, NumberText.places([t])), sideN: sf ? number(r[sf]) : null }; });
     const names = ordered(cfg, [...new Set(list.map((x) => x.name))]); const lanes = names.map((n) => list.find((x) => x.name === n)); const live = lanes.filter((x) => x.mid !== null); if (!live.length) return { empty: 'Nothing to show for these filters.' };
+    const right = wrongOrder(live, rf); if (right) return { empty: `The fields on Range are not in the right order, ${rf.length > 2 ? 'so the dot would stand outside its band' : 'so the slow mark would come before the usual one'}.<br>Drag them into this order, smallest first: <b>${right.map((c) => VizSheet.esc(VizCard.label(c))).join(', ')}</b>.` };
     const rank = [...live].sort((a, b) => b.mid - a.mid); rank.forEach((x, i) => { x.rank = i + 1; }); return { lanes, rank, band: rf.length > 2, side: sf ? cleanName(sf) : '' };
   }
   const fmt = (cfg) => F[cfg.format] || F.short;

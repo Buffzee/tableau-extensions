@@ -4,12 +4,13 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.1" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Raw Data Export (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.1.1" />
+  <link rel="stylesheet" href="./format.css?v=1.2.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="./format.js?v=1.1.1" defer></script>
+  <script src="../../shared/row-order.js?v=1.2.0" defer></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -26,7 +27,7 @@
       <div class="fx-tab" data-pane="cols">
         <section>
           <h2>Columns in the file <span class="fx-links"><button type="button" class="fx-link" data-all="1">All</button><button type="button" class="fx-link" data-all="0">None</button></span></h2>
-          <p class="fx-hint">Untick what the file does not need: fewer columns also arrive faster. The box on the right gives a column another name in the file.</p>
+          <p class="fx-hint">Untick what the file does not need: fewer columns also arrive faster. The box on the right gives a column another name in the file. To change the order, drag a row by the dots, or type its position number and press Enter.</p>
           <label class="fx-field" id="tableField">Table <select name="table"></select></label>
           <input type="search" id="find" placeholder="Find a column" aria-label="Find a column" />
           <div id="cols"></div>

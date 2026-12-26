@@ -44,6 +44,15 @@
   const place = (n, word) => (n === 1 ? word : `${nth(n)} ${word}`); // 1 → highest, 3 → 3rd highest
   // SUM and count fields can be added up over marks; an average or a median cannot
   const adds = (field) => /^(SUM|CNT|COUNT)\(/i.test(field);
+  // the name of a field for a reader: requested_limit → Requested limit, MEDIAN(price) → Median price.
+  // A count of an id counts the things behind it: CNTD(customer_external_id) → Customers
+  const big = (t) => t.charAt(0).toUpperCase() + t.slice(1); const many = (t) => (/(x|z|ch|sh|ss)$/.test(t) ? t + 'es' : /s$/.test(t) ? t : /[^aeiou]y$/.test(t) ? t.slice(0, -1) + 'ies' : t + 's');
+  function label (field) {
+    const own = cleanName(field); const name = own.includes('_') ? big(own.replace(/_+/g, ' ').trim()) : own; const kind = (/^(CNTD?|COUNTD?|MEDIAN|AVG)\(/i.exec(field) || [])[1]; if (!kind) return name;
+    if (/^(MEDIAN|AVG)$/i.test(kind)) { const word = /^M/i.test(kind) ? 'Median' : 'Average'; return /median|average|avg/i.test(name) ? name : `${word} ${/^.[A-Z]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)}`; }
+    const all = own.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[\s_.-]+/).filter(Boolean); const w = all.filter((x) => !/^(ids?|uuid|guid|key|external|ext|internal|unique|distinct)$/i.test(x));
+    return !w.length || w.length === all.length ? name : big(many(w.join(' ').toLowerCase()));
+  }
 
   const ctx = document.createElement('canvas').getContext('2d');
   const wide = (t, size, weight = 700) => { ctx.font = `${weight} ${size}px ${ExtFonts.css()}`; return ctx.measureText(t).width; };
@@ -70,9 +79,9 @@
       const extras = (list) => {
         const rows = list.map((i) => data.rows[i]).filter(Boolean); if (!rows.length) return [];
         return rest.map((c) => {
-          if (rows.length === 1) { const t = text(rows[0][c]); return t ? [cleanName(c), number(rows[0][c]) === null ? t : tidy(t)] : null; }
-          const all = rows.map((r) => text(r[c])); if (all.every((t) => t === all[0])) return all[0] && number(rows[0][c]) === null ? [cleanName(c), all[0]] : null;
-          if (!adds(c)) return null; return [cleanName(c), F.full(rows.reduce((s, r) => s + (number(r[c]) || 0), 0))];
+          if (rows.length === 1) { const t = text(rows[0][c]); return t ? [label(c), number(rows[0][c]) === null ? t : tidy(t)] : null; }
+          const all = rows.map((r) => text(r[c])); if (all.every((t) => t === all[0])) return all[0] && number(rows[0][c]) === null ? [label(c), all[0]] : null;
+          if (!adds(c)) return null; return [label(c), F.full(rows.reduce((s, r) => s + (number(r[c]) || 0), 0))];
         }).filter(Boolean);
       };
       const constant = (name) => { const c = resolve(name, names); if (!c || !data.rows.length) return null; const t = text(data.rows[0][c]); return data.rows.every((r) => text(r[c]) === t) ? tidy(t) || null : null; };
@@ -141,5 +150,5 @@
     ExtMenu.attach(() => { hideTip(); return [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, picked && { label: 'Clear selection', icon: 'clear', action: () => pick(null) }]; });
     return sheet;
   }
-  window.VizCard = { start, COMMON, F, dec, plural, nth, place, wide, clip, T, pill, pillWide, member, shown, ordered, colors, adds };
+  window.VizCard = { start, COMMON, F, dec, plural, nth, place, wide, clip, T, pill, pillWide, member, shown, ordered, colors, adds, label };
 })();

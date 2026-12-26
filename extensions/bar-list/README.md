@@ -52,6 +52,7 @@ Modified copy of [Bar List](https://github.com/munshi4533/tableau-extensions) 1.
 
 ## Version history
 
+- **1.9.5**: Put the names in order by dragging them, or type a position number. The arrows are gone.
 - **1.9.4**: Does not read its data again when somebody presses Why? on a KPI Card.
 - **1.9.3**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.9.2**: A pasted style code can also set the chart type, the order, notes, title and info text. *Copy style code* still leaves them out.

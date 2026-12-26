@@ -51,6 +51,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.2.1**: Put the names in order by dragging them, or type a position number. The arrows are gone. Clearer names on hover: a distinct count of an id is named after what it counts (Customers, not customer id), and a median or an average says so.
 - **1.2.0**: 100 people with a field on Split says more by itself: a line above every hundred ("9 of 100 are within it"), what each part means and real counts on hover, and your own words for the numbers on hover.
 - **1.1.2**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.1.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.

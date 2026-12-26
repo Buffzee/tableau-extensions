@@ -59,7 +59,7 @@ button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 45%, 
 #find { width: 100%; font: inherit; padding: 6px 9px; margin: 6px 0; border: 1px solid var(--field); border-radius: 6px; }
 
 /* ---- columns ---- */
-.col { display: grid; grid-template-columns: 34px 16px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 2px; border-bottom: 1px solid var(--line); } .col[hidden] { display: none; }
+.col { display: grid; grid-template-columns: 46px 16px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 2px; border-bottom: 1px solid var(--line); } .col[hidden] { display: none; }
 .col > input[type=checkbox] { accent-color: var(--accent); margin: 0; } .col b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .col.off b { color: var(--ink-3); font-weight: 400; } .col.gone b { color: #9a6200; }
 .col input[type=text] { width: 100%; font: inherit; padding: 4px 7px; border: 1px solid transparent; border-radius: 5px; background: var(--soft); color: var(--ink-1); } .col input[type=text]:hover, .col input[type=text]:focus { border-color: var(--field); background: white; }
 .mvs { display: flex; gap: 2px; } .mv { border: 1px solid var(--field); background: white; border-radius: 4px; width: 16px; height: 18px; padding: 0; cursor: pointer; color: var(--ink-2); font-size: 7px; line-height: 1; } .mv:disabled { opacity: .35; cursor: default; }

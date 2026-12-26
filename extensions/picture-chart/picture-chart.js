@@ -14,14 +14,14 @@
   // the words for a number on hover, one line each: Measure = Name: text with {value}
   const plainName = (t) => cleanName(t).replace(/[_\s]+/g, ' ').trim();
   function numberLine (cfg, y) {
-    const line = String(cfg.numberWords || '').split('\n').map((t) => t.match(/^([^=]+)=([^:]+)(?::(.*))?$/)).find((t) => t && same(plainName(t[1]), plainName(y.name))); if (!line) return [y.name, y.t];
+    const line = String(cfg.numberWords || '').split('\n').map((t) => t.match(/^([^=]+)=([^:]+)(?::(.*))?$/)).find((t) => t && same(plainName(t[1]), plainName(y.name))); if (!line) return [y.label, y.t];
     const value = y.n === null ? y.t : Math.abs(y.n) >= 10 && !/%/.test(y.t) ? F.full(Math.round(y.n)) : y.t; const words = (line[3] || '').trim() || '{value}'; return [line[2].trim(), words.includes('{value}') ? words.replace('{value}', value) : `${words} ${value}`];
   }
   // the measures of some rows: counts add up, an average is only true for a single row
   const numbersOf = (at, rows, nf) => nf.map((c) => {
-    const q = at.map((i) => rows[i][c]); const name = cleanName(c); const t = text(q[0]);
-    if (q.length > 1) return { name, n: null, t: VizCard.adds(c) ? F.full(q.reduce((a, d) => a + (number(d) || 0), 0)) : q.every((d) => text(d) === t) ? NumberText.tidy(t, NumberText.places([t])) : '' };
-    return { name, n: number(q[0]), t: number(q[0]) === null ? t : NumberText.tidy(t, NumberText.places([t])) };
+    const q = at.map((i) => rows[i][c]); const name = cleanName(c); const label = VizCard.label(c); const t = text(q[0]);
+    if (q.length > 1) return { name, label, n: null, t: VizCard.adds(c) ? F.full(q.reduce((a, d) => a + (number(d) || 0), 0)) : q.every((d) => text(d) === t) ? NumberText.tidy(t, NumberText.places([t])) : '' };
+    return { name, label, n: number(q[0]), t: number(q[0]) === null ? t : NumberText.tidy(t, NumberText.places([t])) };
   });
   function build ({ rows }, enc, cfg, kit) {
     const gf = kit.col('group'); const sf = kit.col('split'); const vf = kit.col('value'); const nf = kit.used('numbers'); if (!gf || !vf) return { need: true };
@@ -31,7 +31,7 @@
     if (cfg.view === 'people' && cfg.partLine && !sf) return { empty: 'This setup needs one more field: drag the parts to Split.' }; // without it the words would talk about a picture that is not there
     by.forEach((x) => { x.numbers = numbersOf(x.rows, rows, nf); x.by.forEach((q) => { q.numbers = sf ? numbersOf(q.rows, rows, nf) : []; }); });
     let list = ordered(cfg, [...by.keys()]).map((n) => by.get(n)); if (cfg.order === 'value' || (cfg.view === 'tiles' && cfg.order === 'data')) list = [...list].sort((a, b) => b.v - a.v);
-    const rank = [...list].sort((a, b) => b.v - a.v); rank.forEach((x, i) => { x.rank = i + 1; }); return { list, rank, sides: ordered(cfg, sides), total, max: rank[0].v, value: cleanName(vf), adds: VizCard.adds(vf), numbers: nf.map(cleanName), cases: Number.isInteger(total) && VizCard.adds(vf) ? total : null, count: Number.isInteger(total) && VizCard.adds(vf) ? total : undefined };
+    const rank = [...list].sort((a, b) => b.v - a.v); rank.forEach((x, i) => { x.rank = i + 1; }); return { list, rank, sides: ordered(cfg, sides), total, max: rank[0].v, value: VizCard.label(vf), adds: VizCard.adds(vf), numbers: nf.map(cleanName), cases: Number.isInteger(total) && VizCard.adds(vf) ? total : null, count: Number.isInteger(total) && VizCard.adds(vf) ? total : undefined };
   }
   // shares when the value is a count that adds up, the value itself otherwise
   const kind = (m, cfg) => (cfg.format !== 'auto' ? cfg.format : ['people', 'tiles', 'sides'].includes(cfg.view) ? 'share' : 'short');

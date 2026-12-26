@@ -54,6 +54,7 @@ Data loading, selection and the shared code come from [tableau-extensions](https
 
 ## Version history
 
+- **1.3.4**: Put the names in order by dragging them, or type a position number. The arrows are gone.
 - **1.3.3**: *Copy style code* works in windows that block the browser's clipboard.
 - **1.3.2**: A pasted style code can also set the title and info text. *Copy style code* still leaves them out.
 - **1.3.1**: Reads the decimal numbers of some databases (Postgres `numeric`) also when Tableau sends them as text. Before, those counted as empty.
