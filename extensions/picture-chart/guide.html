@@ -13,7 +13,7 @@
     <p class="msg"><a href="../../">All extensions</a></p>
     <h1>How to use Picture Chart</h1>
     <p class="lead">One measure over a few groups, drawn as a picture that fits it: a hundred people, stacks of coins, steps, tiles or two sides. The pictures use a made-up shop.</p>
-    <img class="w760" src="guide-images/hero.png" width="760" alt="The five pictures side by side: people, coins, steps, tiles and two sides." />
+    <img class="w760" src="guide-images/hero.png" width="760" alt="The five of the pictures side by side: people, coins, steps, tiles and two sides." />
     <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
     <nav class="toc"><a href="#add">1. Add it</a><a href="#code">Style code</a><a href="#pictures">2. Pick a picture</a><a href="#settings">3. Settings</a><a href="#words">4. Words</a><a href="#rows">5. Download</a><a href="#reuse">6. Reuse a setup</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
 
@@ -56,6 +56,7 @@
       <tr><td><b>Steps</b></td><td>A number that rises or falls over ordered groups.</td></tr>
       <tr><td><b>Tiles</b></td><td>Shares of many groups, such as reasons.</td></tr>
       <tr><td><b>Two sides</b></td><td>Two halves over ordered groups. Drag a field with two values to <b>Split</b>.</td></tr>
+      <tr><td><b>Rows</b></td><td>Groups of very different size: every group is a full bar, divided by the field on <b>Split</b>, with the count and the share. One group alone is drawn large.</td></tr>
     </table></div>
     <img class="w760" src="guide-images/tiles.png" width="760" alt="Seven reasons as tiles, each with its share and how many were returned." />
     <img class="w760" src="guide-images/crowds.png" width="760" alt="Four customer types with a hundred dots each: no budget, above it, within it." />
@@ -67,6 +68,10 @@
     </ul>
     <img class="w760" src="guide-images/crowds-tooltip.png" width="760" alt="A box on the part Above it: how many orders of the group, the typical budget, and what the part means." />
     <img class="w760" src="guide-images/sides.png" width="760" alt="Orders by age, members on the left and guests on the right." />
+    <img class="w760" src="guide-images/rows.png" width="760" alt="Orders by time as a customer: each row is a full bar, divided into guests and members, with counts and shares." />
+    <p>In <b>Rows</b>, the frame shows the group to look at first (Picture tab). The sentence can use <code>{first Guest}</code> and <code>{last Guest}</code>: the share of a part in the first and in the last row.</p>
+    <img class="w560" src="guide-images/ready.png" width="560" alt="One group drawn large: 2,000 open orders, 63% ready to send and 37% waiting for stock." />
+    <p>For one large bar, make a calculation with only a name, such as <code>'open orders'</code>, and drag it to <b>Group</b>.</p>
     <img class="w760" src="guide-images/tooltip.png" width="760" alt="The stack 45 to 54 with a box: place, orders, what a coin is worth and the difference to the group before." />
 
     <h2 id="settings">3. Settings</h2>

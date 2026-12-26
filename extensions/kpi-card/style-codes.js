@@ -33,6 +33,23 @@ window.STYLE_CODES = {
         {"at":["measures","SUM(Orders)","partsTitle"],"where":"Cards → Orders: title of the split bar"}
       ],
       set: {"period":"total","switcher":false,"secondary":false,"showRange":false,"statusIcon":false,"sparkline":"days","cardAccent":"mark","valueWeight":"800","labelSize":14,"detailSize":12,"measures":{"SUM(Customers)":{"chartPlace":"side","sparkNote":true,"foot":true,"partsShow":"share","label":"Customers who ordered","color":"#e8503a","numberTint":true,"sub":"each customer counted once","sparkText":"daily since the opening","partsTitle":"Came back?","parts":[{"key":"SUM(Ordered once)","label":"Ordered once","color":"#e8503a"},{"key":"SUM(Ordered again)","label":"Ordered again","color":"#f4a492"}]},"SUM(Orders)":{"chartPlace":"side","sparkNote":true,"foot":true,"partsShow":"share","label":"Orders","color":"#1f2a44","sub":"{[Orders] / [Customers]} orders per customer","sparkText":"daily since the opening","partsTitle":"Where","parts":[{"key":"SUM(Web shop)","label":"Web shop","color":"#8e9ab5"},{"key":"SUM(Store)","label":"Store","color":"#e8503a"}]},"SUM(Ordered once)":{"hidden":true},"SUM(Ordered again)":{"hidden":true},"SUM(Web shop)":{"hidden":true},"SUM(Store)":{"hidden":true}}}
+    },
+    {
+      title: "Low cards with a second fact", image: "guide-images/second-fact.png",
+      alt: "Two low cards. Beside each number stands a second one: customers who ordered again, and orders in the store.",
+      fields: [["Date","DAY(Order Date)"],["Measures","SUM(Customers), SUM(Orders), SUM(Ordered once), SUM(Ordered again), SUM(Web shop), SUM(Store)"]],
+      names: [["Customers","measure"],["Orders","measure"],["Ordered once","measure"],["Ordered again","measure"],["Web shop","measure"],["Store","measure"]],
+      words: [
+        {"at":["measures","SUM(Customers)","label"],"where":"Cards → Customers: name on the chart"},
+        {"at":["measures","SUM(Customers)","sub"],"where":"Cards → Customers: line under the number"},
+        {"at":["measures","SUM(Customers)","sideName"],"where":"Cards → Customers: name of the second fact"},
+        {"at":["measures","SUM(Customers)","sideSub"],"where":"Cards → Customers: line under the second fact"},
+        {"at":["measures","SUM(Orders)","label"],"where":"Cards → Orders: name on the chart"},
+        {"at":["measures","SUM(Orders)","sub"],"where":"Cards → Orders: line under the number"},
+        {"at":["measures","SUM(Orders)","sideName"],"where":"Cards → Orders: name of the second fact"},
+        {"at":["measures","SUM(Orders)","sideSub"],"where":"Cards → Orders: line under the second fact"}
+      ],
+      set: {"period": "total", "switcher": false, "secondary": false, "showRange": false, "statusIcon": false, "chartType": "none", "cardAccent": "mark", "valueWeight": "800", "labelSize": 15, "detailSize": 12, "measures": {"SUM(Customers)": {"label": "Customers who ordered", "color": "#1f2a44", "format": "number", "sub": "each customer counted once", "sideName": "Ordered again", "sideNumber": "{Ordered again}", "sideSub": "{[Ordered again] / [Customers] %} of customers"}, "SUM(Orders)": {"label": "Orders", "color": "#e8503a", "format": "number", "numberTint": true, "sub": "{[Web shop] / [Orders] %} in the web shop", "sideName": "In the store", "sideNumber": "{Store}", "sideSub": "paid at the counter"}, "SUM(Ordered once)": {"hidden": true}, "SUM(Ordered again)": {"hidden": true}, "SUM(Web shop)": {"hidden": true}, "SUM(Store)": {"hidden": true}}}
     }
   ]
 };

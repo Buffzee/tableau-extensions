@@ -74,6 +74,28 @@ window.STYLE_CODES = {
         {"at":["insight"],"where":"Words → The sentence"}
       ],
       set: {"view":"sides","unit":"order","insight":"{pair} place {pairShare} of all orders"}
+    },
+    {
+      title: "Divided rows", image: "guide-images/rows.png",
+      alt: "Orders by time as a customer: each row is a full bar, divided into guests and members.",
+      fields: [["Group","Time as a Customer"],["Split","Customer"],["Value","SUM(Orders)"]],
+      names: [["Guest","value of Customer"],["Member","value of Customer"],["First month","value of Time as a Customer"]],
+      words: [
+        {"at":["unit"],"where":"Picture → One case is called"},
+        {"at":["insight"],"where":"Words → The sentence"}
+      ],
+      set: {"view": "rows", "unit": "order", "framed": "First month", "members": {"Member": {"color": "#1f2a44", "place": 2}, "Guest": {"color": "#e8503a", "place": 1}}, "insight": "Guests: {first Guest} of the first month, {last Guest} after a year"}
+    },
+    {
+      title: "One large bar", image: "guide-images/ready.png",
+      alt: "2,000 open orders in one bar: ready to send and waiting for stock.",
+      fields: [["Group","Open Orders"],["Split","Stock"],["Value","SUM(Orders)"]],
+      names: [["Ready to send","value of Stock"],["Waiting for stock","value of Stock"]],
+      words: [
+        {"at":["unit"],"where":"Picture → One case is called"},
+        {"at":["insight"],"where":"Words → The sentence"}
+      ],
+      set: {"view": "rows", "unit": "order", "members": {"Ready to send": {"color": "#1f2a44", "place": 1}, "Waiting for stock": {"color": "#f4a492", "place": 2}}, "insight": "{share of Ready to send} of them can leave today"}
     }
   ]
 };
