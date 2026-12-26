@@ -4,7 +4,7 @@
 /* global tableau, GuideSettings, GuideSample, GuidePictures, ExtFonts */
 (async function () {
   'use strict';
-  let live = {}; try { const sent = await tableau.extensions.initializeDialogAsync(); try { live = JSON.parse(sent).live || {}; } catch (e) { /* no numbers */ } } catch (e) { document.body.textContent = 'Could not open the guide: ' + (e.message || e); return; }
+  let live = {}; let why = {}; try { const sent = await tableau.extensions.initializeDialogAsync(); try { const o = JSON.parse(sent); live = o.live || {}; why = o.why || {}; } catch (e) { /* no numbers */ } } catch (e) { document.body.textContent = 'Could not open the guide: ' + (e.message || e); return; }
   const { esc, draw: picture, kind } = GuidePictures; const { memory } = GuideSettings; const $ = (id) => document.getElementById(id); const all = (q) => [...document.querySelectorAll(q)];
   const cfg = GuideSettings.read(tableau); ExtFonts.use(cfg.fontFamily); const G = (cfg.guide.cards || []).length ? cfg.guide : GuideSample; /* no written number stays beside a live one */ const look = ({ kind, title, sub, color }) => ({ kind, title, sub, color }); const CARDS = G.cards.map((c) => (live[c.id] ? { ...c, picture: { ...look(c.picture), ...live[c.id] } } : c)); const isLive = (c) => !!live[c.id]; const PERIODS = G.periods || {};
   const KEY = 'checked:' + (G.id || G.title); const done = new Set(memory.get(KEY) || []); let cur = -1; let v = 0; let easy = true; let day = ''; let word = ''; let period = G.period || Object.keys(PERIODS)[0];
@@ -40,9 +40,11 @@
   const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
   const tile = (id) => { const c = CARDS.find((x) => x.id === id); return c ? `<button type="button" class="c k-${kind(c)}${done.has(id) ? ' done' : ''}" data-id="${esc(id)}" aria-label="${esc(c.title)}">${picture(c)}</button>` : ''; };
   const row = (x) => (Array.isArray(x) ? `<div class="row n${x.length}">${x.map(tile).join('')}</div>` : tile(x));
+  // for the author: what to fix when a number could not be read
+  const lost = () => { const l = CARDS.filter((c) => why[c.id]); return l.length ? `<details class="lost"><summary>${l.length} ${l.length === 1 ? 'card has' : 'cards have'} no number here. Why?</summary><ul>${l.map((c) => `<li><b>${esc(c.title)}</b> ${esc(why[c.id])}</li>`).join('')}</ul></details>` : ''; };
   function home () {
     cur = -1; document.body.className = 'home';
-    $('page').innerHTML = `<div class="map">${G.layout.map((band) => `<div class="band" style="grid-template-columns:${band.map((l) => `minmax(0,${+l.width || 1}fr)`).join(' ')}">${band.map((l) => `<div class="col">${l.items.map(row).join('')}</div>`).join('')}</div>`).join('')}</div><p class="cap">${esc((CARDS.some(isLive) ? G.liveCaption : '') || G.caption || '')}</p>
+    $('page').innerHTML = `<div class="map">${G.layout.map((band) => `<div class="band" style="grid-template-columns:${band.map((l) => `minmax(0,${+l.width || 1}fr)`).join(' ')}">${band.map((l) => `<div class="col">${l.items.map(row).join('')}</div>`).join('')}</div>`).join('')}</div><p class="cap">${esc((CARDS.some(isLive) ? G.liveCaption : '') || G.caption || '')}</p>${lost()}
       ${G.record ? `<section class="proof"><h2>${esc(G.record.title)}</h2><ul>${li(G.record.lines)}</ul>${(G.record.open || []).length ? `<ul class="todo">${li(G.record.open)}</ul>` : ''}</section>` : ''}
       ${(G.checks || []).length ? `<section><h2>Check the whole screen</h2>${G.checks.map((x, i) => `<details><summary>${esc(x.title)}</summary><div class="in"><p>${esc(x.text)}</p>${BUTTONS(`data-n="${i}" data-check`)}</div><pre>${paint(x.sql)}</pre></details>`).join('')}</section>` : ''}`;
     bar(); search(); scrollTo(0, 0);

@@ -61,4 +61,5 @@ details { border: 1px solid var(--line); border-radius: 12px; background: #fff; 
 @media (max-width: 760px) { .band { grid-template-columns: minmax(0, 1fr) !important; } .row { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .split2, .pair { grid-template-columns: minmax(0, 1fr); } #bar { flex-wrap: wrap; } }
 .big.none { height: 21px; width: 62%; margin: 5px 0 4px; } .none { display: block; background: #e6e9ef; border-radius: 6px; } .ins b.none { height: 15px; width: 44%; margin: 3px 0 4px; } .k.blank td:not(:first-child) { width: 13%; }
 .row .bars { gap: 9px; } .row .bars div { grid-template-columns: minmax(0, 1fr); gap: 2px; } .big:has(+ .sb) { margin-bottom: 8px; }
+.lost { margin-top: 10px; font-size: 13px; color: var(--soft); } .lost summary { padding: 9px 12px; } .lost ul { padding: 0 14px 10px 32px; } .lost li { max-width: none; overflow-wrap: anywhere; }
 ::selection { background: #ffd9a8; }

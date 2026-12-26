@@ -2,7 +2,7 @@
   "name": "Query Guide",
   "manifestName": "QueryGuide",
   "type": "dashboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A button for reviewers. It opens a picture of the dashboard; a click on a card shows how its number is calculated and the SQL behind it.",
   "entry": "index.html",
   "icon": "icon.png",

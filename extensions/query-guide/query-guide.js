@@ -33,9 +33,9 @@
   const page = (name) => new URL(name + window.location.search, window.location.href).href;
 
   async function openGuide () {
-    if (busy) return; busy = true; $('open').classList.add('busy'); let live = {}; try { live = await GuideLive.read(tableau.extensions.dashboardContent.dashboard, cfg.guide); } catch (e) { console.error(e); } $('open').classList.remove('busy'); const o = { ...GuideSettings.SIZES[cfg.windowSize] || GuideSettings.SIZES.large };
+    if (busy) return; busy = true; $('open').classList.add('busy'); let live = {}; let why = {}; try { ({ numbers: live, why } = await GuideLive.read(tableau.extensions.dashboardContent.dashboard, cfg.guide)); } catch (e) { console.error(e); } $('open').classList.remove('busy'); const o = { ...GuideSettings.SIZES[cfg.windowSize] || GuideSettings.SIZES.large };
     if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
-    try { await tableau.extensions.ui.displayDialogAsync(page('viewer.html'), JSON.stringify({ live }), o); } catch (e) { if (!closed(e)) say('The guide could not open. ' + (e.message || e)); }
+    try { await tableau.extensions.ui.displayDialogAsync(page('viewer.html'), JSON.stringify({ live, why }), o); } catch (e) { if (!closed(e)) say('The guide could not open. ' + (e.message || e)); }
     busy = false;
   }
   async function openFormat () {

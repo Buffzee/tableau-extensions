@@ -1,8 +1,8 @@
 /* The numbers of the pictures, read from the sheets of the dashboard at the moment somebody opens the guide.
- * Light by design: only small summary tables, only on a click, all at once, and never for longer than LIMIT.
+ * Light by design: only small summary tables, only on a click, and never for longer than LIMIT.
  * A sheet or field that is not found, or that could be read in two ways, gives no number: an empty picture is better than a wrong one.
  *
- *   GuideLive.read(dashboard, guide) → { card id: what to add to its picture }
+ *   GuideLive.read(dashboard, guide) → { numbers: { card id: what to add to its picture }, why: { card id: why it has none } }
  *
  * card.live = { sheet, as, ... }. A field is a name, or a list of names to try. "groups" = [[words in its name, color]]; every group on the sheet must be in it.
  *   as: 'kpi'      date, value                 this month, and last month; change: true = up or down, by the rule of KPI Card; of: field = a rate, value ÷ of; words: [text, text] under a rate
@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  const LIMIT = 6000; const MAX = 5000; const DAY = 864e5; const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const LIMIT = 8000; const MAX = 5000; const DAY = 864e5; const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const key = (s) => String(s ?? '').trim().toLowerCase().replace(/[\s_]+/g, ' '); const bare = (s) => String(s || '').trim().replace(/^[A-Za-z]+\((.*)\)$/, '$1'); // SUM(Orders) and Orders are the same field
   const empty = (c) => !c || c.value === null || c.value === undefined || /^(%null%|null|)$/i.test(String(c.value));
   const num = (c) => { if (empty(c)) return 0; const n = typeof c.nativeValue === 'number' ? c.nativeValue : Number(c.value); if (!Number.isFinite(n)) throw new Error('not a number'); return n; };
@@ -88,15 +88,26 @@
     }
   };
 
+  // the sheet by its name, or the only one that starts with it: "Cards" finds "Cards final"
+  function sheetOf (dashboard, name) { const all = dashboard.worksheets; const near = all.filter((x) => key(x.name).startsWith(key(name) + ' ')); const w = all.find((x) => key(x.name) === key(name)) || (near.length === 1 ? near[0] : null); if (!w) throw new Error(`not on this dashboard, which has: ${all.map((x) => x.name).join(', ')}`); return w; }
   async function table (dashboard, name) {
-    const w = dashboard.worksheets.find((x) => key(x.name) === key(name)); if (!w) return null; const r = await w.getSummaryDataReaderAsync(undefined, { ignoreSelection: true }); const rows = []; let columns = [];
-    try { if (r.totalRowCount > MAX) return null; for (let i = 0; i < r.pageCount; i++) { const p = await r.getPageAsync(i); columns = p.columns; rows.push(...p.data); } } finally { await r.releaseAsync().catch(() => {}); } return { columns, rows };
+    const w = sheetOf(dashboard, name); const r = await w.getSummaryDataReaderAsync(undefined, { ignoreSelection: true }); const rows = []; let columns = [];
+    try { if (r.totalRowCount > MAX) throw new Error(`${r.totalRowCount} rows are too many`); for (let i = 0; i < r.pageCount; i++) { const p = await r.getPageAsync(i); columns = p.columns; rows.push(...p.data); } } finally { await r.releaseAsync().catch(() => {}); } return { columns, rows };
   }
+  // One sheet after the other, never two at a time: Tableau keeps a single summary table for the whole extension, so a page always belongs to the sheet that was asked for last.
+  let queue = Promise.resolve(); const print = (t) => JSON.stringify([t.columns.map((c) => c.fieldName), t.rows.map((r) => r.map((c) => c && c.value))]);
   async function read (dashboard, guide) {
-    const cards = (guide.cards || []).filter((c) => c.live && AS[c.live.as]); const names = [...new Set(cards.map((c) => c.live.sheet))]; const got = {}; if (!names.length) return {};
-    const late = new Promise((r) => { setTimeout(r, LIMIT); }); await Promise.race([late, Promise.all(names.map(async (n) => { try { got[n] = await table(dashboard, n); } catch (e) { /* no numbers from this sheet */ } }))]);
-    const T = (n) => { if (!got[n]) throw new Error('no sheet ' + n); return got[n]; }; const out = {};
-    cards.forEach((c) => { try { const p = AS[c.live.as](T, c.live); if (!p.items || p.items.some((x) => x[0])) out[c.id] = p; } catch (e) { console.info(`Query Guide: no live number for "${c.title}": ${e.message}`); } }); return out;
+    const cards = (guide.cards || []).filter((c) => c.live && AS[c.live.as]); const names = [...new Set(cards.map((c) => c.live.sheet))]; const got = {}; const numbers = {}; const why = {}; if (!names.length) return { numbers, why };
+    let over = false; queue = queue.then(async () => { for (const n of names) { if (over) return; try { got[n] = await table(dashboard, n); } catch (e) { got[n] = String((e && e.message) || e); } } });
+    await Promise.race([queue, new Promise((r) => { setTimeout(r, LIMIT); })]); over = true; const have = { ...got };
+    // two sheets with exactly the same table: one of them is not what it says, and nobody can tell which
+    const seen = new Map(); names.filter((n) => have[n] && have[n].rows && have[n].rows.length).forEach((n) => { const k = print(have[n]); seen.set(k, [...(seen.get(k) || []), n]); }); seen.forEach((l) => { if (l.length > 1) l.forEach((n) => { have[n] = `same data as another sheet (${l.filter((x) => x !== n).join(', ')})`; }); });
+    const T = (n) => { const t = have[n]; if (!t) throw new Error('not read in time'); if (typeof t === 'string') throw new Error(t); if (!t.rows.length) throw new Error('empty'); return t; };
+    cards.forEach((c) => {
+      const t = have[c.live.sheet]; const fields = t && t.columns ? ` · fields: ${t.columns.map((x) => x.fieldName).join(', ') || 'none'} · rows: ${t.rows.length}` : '';
+      try { const p = AS[c.live.as](T, c.live); if (p.items && !p.items.some((x) => x[0])) throw new Error('no percentage in the texts'); numbers[c.id] = p; } catch (e) { why[c.id] = `${c.live.sheet}: ${(e && e.message) || e}${fields}`; }
+    });
+    return { numbers, why };
   }
   window.GuideLive = { read, AS };
 })();

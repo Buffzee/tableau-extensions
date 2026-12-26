@@ -23,7 +23,7 @@
   const calls = window.__mockCalls = []; const log = (...a) => { calls.push(a); draw(); };
   const isDate = (v) => /^\d{4}-\d\d-\d\d/.test(String(v));
   const dv = (v) => { if (v === null) return { value: '%null%', nativeValue: null, formattedValue: 'Null' }; if (isDate(v)) return { value: v.length > 10 ? v : v + ' 00:00:00', nativeValue: new Date(v.slice(0, 10) + 'T00:00:00Z'), formattedValue: v }; if (v && typeof v === 'object') return { value: v.value, nativeValue: v.value, formattedValue: v.text }; return { value: v, nativeValue: v, formattedValue: String(v) }; };
-  let store = null; let dash = null;
+  let store = null; let dash = null; let slot = null;
 
   function build () {
     const spec = window.MockTableau.data().dashboard || { sheets: [], filters: [] };
@@ -55,8 +55,9 @@
       name,
       // { dashboard: { data: { 'Sheet name': { columns: [{ fieldName, dataType }], rows: [[M.dv(...), ...]] } } } }
       getSummaryDataReaderAsync: async () => {
-        await wait(); log('data', name); const src = (spec.data || {})[name] || { columns: [], rows: [] }; const d = typeof src === 'function' ? src(Object.fromEntries((await params0()).map((p) => [p.name, p.currentValue.value]))) : src; const columns = d.columns.map((c, index) => ({ ...c, index }));
-        return { pageCount: d.rows.length ? 1 : 0, totalRowCount: d.rows.length, getPageAsync: async () => { await wait(); return { columns, data: d.rows }; }, releaseAsync: async () => {} };
+        log('data', name); await wait(); const src = (spec.data || {})[name] || { columns: [], rows: [] }; const d = typeof src === 'function' ? src(Object.fromEntries((await params0()).map((p) => [p.name, p.currentValue.value]))) : src; const columns = d.columns.map((c, index) => ({ ...c, index }));
+        slot = { columns, data: d.rows }; // like Tableau: one table for the whole extension, so a page belongs to the reader that was opened last
+        return { pageCount: d.rows.length ? 1 : 0, totalRowCount: d.rows.length, getPageAsync: async () => { await wait(); if (!slot) throw new Error('[mock] the table was released'); return slot; }, releaseAsync: async () => { slot = null; } };
       },
       getFiltersAsync: async () => { await wait(); log('filters', name); return store.filter((x) => x.sheet === name).map(shape); },
       applyFilterAsync: (field, values, how, o) => { log('apply', name, field, values, how, o); return change(name, field, (x) => { const ok = x.domain.filter((d) => values.includes(d === null ? '%null%' : typeof d === 'object' ? d.text : String(d))); x.applied = ok.map((d) => d); x.exclude = !!(o && o.isExcludeMode); }); },
