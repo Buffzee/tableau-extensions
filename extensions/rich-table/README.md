@@ -47,8 +47,8 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
-- **1.0.7**: Your own text for when the filters leave no rows (Table → How many rows).
-- **1.0.6**: The number of rows in your own words, with a measure in it: *Latest 100 of 12,480 orders* (Table → How many rows).
+- **1.0.7**: Your own text for when the filters leave no rows (Long lists → How many rows).
+- **1.0.6**: The number of rows in your own words, with a measure in it: *Latest 100 of 12,480 orders* (Long lists → How many rows).
 - **1.0.5**: Without a title, the search box and the count, the info icon and the download button share one row on the right.
 - **1.0.4**: Put the columns in order by dragging them, or type a position number. The arrows are gone.
 - **1.0.3**: Copying rows and *Copy style code* work in windows that block the browser's clipboard.
