@@ -22,6 +22,9 @@ button:focus-visible, input:focus-visible, .fb-knob:focus-visible { outline: 2px
 .fb-open .l { font-size: .84em; color: var(--mute); white-space: nowrap; } .fb-open .v { max-width: calc(var(--f) * 13.5); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fb-open > svg { position: absolute; right: calc(var(--f) * .7); top: 50%; margin-top: -.5em; color: var(--mute); }
 .fb-pill.on { background: var(--soft); border-color: var(--accent); } .fb-pill.on .v { color: color-mix(in srgb, var(--accent) 78%, black); } .fb-pill.on .fb-open > svg { display: none; }
+/* a parameter to type in */
+.fb-pill.text { min-width: calc(var(--f) * 24); max-width: calc(var(--f) * 27); } .fb-pill.text:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, white); } label.fb-open { cursor: text; }
+.fb-open input.v { width: 100%; max-width: none; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.25; } .fb-open input.v::placeholder { color: var(--mute); font-weight: 400; opacity: 1; } .fb-open:has(input):has(+ .fb-x) > svg { display: none; }
 .fb-pill.gone { opacity: .55; } .fb-pill.gone .fb-open { cursor: default; }
 .fb-x { position: absolute; right: calc(var(--f) * .4); top: 50%; width: calc(var(--f) * 1.5); height: calc(var(--f) * 1.5); margin-top: calc(var(--f) * -.75); padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--accent); } .fb-x:hover { background: var(--accent); color: var(--on-accent); } .fb-x svg { width: .9em; height: .9em; }
 .fb-more, .fb-btn { flex: none; border: 1px solid var(--accent); border-radius: 99px; background: var(--soft); color: color-mix(in srgb, var(--accent) 78%, black); font-weight: 700; padding: .55em 1.1em; white-space: nowrap; } .fb-more:hover { background: color-mix(in srgb, var(--accent) 18%, white); }

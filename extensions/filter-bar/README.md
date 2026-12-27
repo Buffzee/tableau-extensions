@@ -30,6 +30,7 @@ A **dashboard** extension, for Tableau 2022.2 or later.
 - **Drop-down lists:** an extension cannot draw outside its own frame, so the bar makes its frame taller while a list is open and puts it back when it closes. Tableau allows this for a floating object only. Tiled, without room below, or when Tableau refuses, the filter opens inside the bar.
 - **Permission:** none for full data. It reads the values of the chosen filters, never the rows of the sheets.
 - **Filters it can show:** lists, and ranges of dates or numbers. Not relative dates and hierarchies.
+- **Parameters:** with a list of values, or free text. A click on a value, or Enter, sends it. *Clear all* puts a list parameter back to the value you choose, and empties a text parameter.
 - **Limit of Tableau:** dashboard extensions are blank in PDF and image exports.
 
 ## Credits
@@ -38,6 +39,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.2.0**: Parameters in the bar: a list parameter as a drop-down, a text parameter as a box to type in (Filters → Parameters of the workbook).
 - **1.1.3**: In a low bar (under about 75 px), a drop-down shows all its values and the slider of a date.
 - **1.1.2**: Put the filters in order by dragging them, or type a position number. The arrows are gone.
 - **1.1.1**: *Copy style code* works in windows that block the browser's clipboard.

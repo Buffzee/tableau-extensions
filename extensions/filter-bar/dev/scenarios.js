@@ -30,6 +30,9 @@
   });
   MockTableau.scenario('not set up yet', () => ({ dashboard: { sheets: SHEETS, filters: [...SHOP, { field: 'Ship Date', type: 'relative-date', sheets: ['Delivery'] }] } }));
   MockTableau.scenario('no filters', () => ({ dashboard: { sheets: ['Order cards'], filters: [] } }));
+  // a list parameter as a drop-down and a text parameter as a box to type in
+  const PARAMS = [{ name: 'Show Orders', value: 'Above 100', list: ['Above 100', 'All orders', 'Up to 50', '51 to 100'] }, { name: 'Order ID', value: '' }];
+  MockTableau.scenario('with parameters', () => ({ dashboard: { sheets: SHEETS, filters: SHOP }, params: PARAMS, config: { items: [item(SHOP[1]), item(SHOP[2]), { field: 'Show Orders', param: true, kind: 'choice', home: 'Above 100', label: 'Order value' }, { field: 'Order ID', param: true, kind: 'text', hint: 'Paste an order ID, then Enter' }] } }));
   // the date filter is linked on some sheets, and one sheet has its own
   MockTableau.scenario('own date on one sheet', () => {
     const fs = [{ ...SHOP[0], sheets: ['Order cards', 'Orders by day', 'Channels'] }, { ...SHOP[0], sheets: ['Orders by city'] }, SHOP[1]];

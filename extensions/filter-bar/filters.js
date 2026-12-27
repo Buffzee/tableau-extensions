@@ -6,6 +6,8 @@
  *   FilterKit.read(dashboard, items)     → the current value of each item
  *   FilterKit.values(dashboard, item)    → the values to choose from (asked when a filter is opened, not before)
  *   FilterKit.apply(dashboard, item, v)  → v = null (all) | { keys: [...] } | { min, max }; returns the value Tableau now has
+ * An item with param: true is a parameter of the workbook: kind 'choice' (one value of its list; "all" is its first value, item.home)
+ * or 'text' (typed; "all" is empty). It has no sheets: what it changes is decided by the calculations that use it.
  */
 /* global tableau */
 (function () {
@@ -52,7 +54,27 @@
         groups.push({ field: f.fieldName, kind, time: /date-?time/i.test(type), sheets });
       }
     }
-    return { groups: groups.sort((a, b) => b.sheets.length - a.sheets.length || a.field.localeCompare(b.field)), skipped };
+    return { groups: groups.sort((a, b) => b.sheets.length - a.sheets.length || a.field.localeCompare(b.field)), skipped, params: await scanParams(dash) };
+  }
+
+  // ---------------------------------------------------------------- parameters
+  const listOf = (p) => (p.allowableValues && p.allowableValues.type === 'list' ? p.allowableValues.allowableValues || [] : null);
+  const paramKind = (p) => (listOf(p) ? 'choice' : p.dataType === 'string' && (!p.allowableValues || p.allowableValues.type === 'all') ? 'text' : null);
+  async function scanParams (dash) {
+    const l = await dash.getParametersAsync().catch(() => []);
+    return l.map((p) => ({ field: p.name, kind: paramKind(p), now: keyOf(p.currentValue), values: (listOf(p) || []).map((v) => ({ key: keyOf(v), text: textOf(v) })) })).filter((p) => p.kind);
+  }
+  function paramState (p, item) {
+    if (!p || paramKind(p) !== item.kind) return { missing: true };
+    const key = keyOf(p.currentValue); if (item.kind === 'text') return { kind: 'text', all: key === '', keys: [key], texts: [key] };
+    const v = listOf(p).find((x) => keyOf(x) === key); return { kind: 'choice', all: item.home === undefined || key === item.home, keys: [key], texts: [textOf(v || p.currentValue)] };
+  }
+  const paramOf = async (dash, name) => (await dash.getParametersAsync()).find((p) => p.name === name);
+  async function setParam (dash, item, v) {
+    const p = await paramOf(dash, item.field); if (!p) throw new Error('The workbook has no parameter with this name');
+    const key = v ? v.keys[0] : item.kind === 'text' ? '' : item.home; const of = item.kind === 'choice' ? listOf(p).find((x) => keyOf(x) === key) : null;
+    if (item.kind === 'choice' && !of) throw new Error(`"${key}" is not in the list of the parameter`);
+    await p.changeValueAsync(of ? of.nativeValue ?? of.value : key); return paramState(await paramOf(dash, item.field), item);
   }
 
   // ---------------------------------------------------------------- read
@@ -72,10 +94,12 @@
   async function read (dash, items) {
     const asked = new Map();
     const ask = (n) => { if (!asked.has(n)) { const w = sheet(dash, n); asked.set(n, w ? w.getFiltersAsync().catch(() => []) : Promise.resolve([])); } return asked.get(n); };
-    return Promise.all(items.map(async (it) => { const f = (await ask(it.leads[0])).find((x) => x.fieldName === it.field); if (f) last.set(it.leads[0] + '\n' + it.field, f); return stateOf(f); }));
+    let params = null; if (items.some((it) => it.param)) params = await dash.getParametersAsync().catch(() => []);
+    return Promise.all(items.map(async (it) => { if (it.param) return paramState(params.find((p) => p.name === it.field), it); const f = (await ask(it.leads[0])).find((x) => x.fieldName === it.field); if (f) last.set(it.leads[0] + '\n' + it.field, f); return stateOf(f); }));
   }
 
   async function values (dash, item) {
+    if (item.param) { const p = await paramOf(dash, item.field); if (!p) throw new Error('The workbook no longer has the parameter ' + item.field); return { list: (listOf(p) || []).map((v) => ({ key: keyOf(v), text: textOf(v) })) }; }
     const f = last.get(item.leads[0] + '\n' + item.field) || await find(dash, item.leads[0], item.field); if (!f) throw new Error('This filter is no longer on the sheet ' + item.leads[0]);
     const d = await f.getDomainAsync(tableau.FilterDomainType ? tableau.FilterDomainType.Database : 'database');
     if (item.kind === 'list') { const seen = new Set(); return { list: d.values.map((v) => ({ key: keyOf(v), text: textOf(v) })).filter((v) => !seen.has(v.key) && seen.add(v.key)) }; }
@@ -87,6 +111,7 @@
   function apply (dash, item, v) { const p = line.then(() => change(dash, item, v)); line = p.catch(() => {}); return p; }
   const checked = new Set(); const alone = new Set(); // items whose sheets were found to be in step / not in step
   async function change (dash, item, v) {
+    if (item.param) return setParam(dash, item, v);
     const id = item.field + '\n' + item.leads.join('\n');
     for (const lead of item.leads) await put(dash, lead, item, v);
     let now = stateOf(await find(dash, item.leads[0], item.field));

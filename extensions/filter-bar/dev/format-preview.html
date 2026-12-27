@@ -4,14 +4,14 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.3" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Filter Bar (preview)</title>
-  <link rel="stylesheet" href="./format.css?v=1.1.3" />
+  <link rel="stylesheet" href="./format.css?v=1.2.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.1.3"></script>
-  <script src="../../shared/row-order.js?v=1.1.3" defer></script>
-  <script src="./format.js?v=1.1.3" defer></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/row-order.js?v=1.2.0" defer></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -34,6 +34,11 @@
           <h2>Filters on the sheets <button type="button" id="addAll" class="fx-link">Add all</button></h2>
           <p class="fx-hint">These are the filters the sheets have now. To let one reach more or fewer sheets, right-click it on a sheet in Tableau → <b>Apply to Worksheets → Selected Worksheets</b>, then open this window again.</p>
           <div id="groups"></div>
+        </section>
+        <section id="paramBox" hidden>
+          <h2>Parameters of the workbook</h2>
+          <p class="fx-hint">A list becomes a drop-down for one value, and a text parameter a box to type in (Enter sends it). A parameter changes only what your calculations do with it. Then remove Tableau's own control from the dashboard.</p>
+          <div id="params"></div>
         </section>
       </div>
 
