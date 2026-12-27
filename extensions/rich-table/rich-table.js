@@ -18,9 +18,10 @@
     canSort: true, showHead: true, lines: true, stripes: false, headColor: '#f2f3f8', rowHeight: 0, // 0 = fills the sheet when there are few rows
     fontFamily: 'lato', textSize: 14, accent: '#e8503a', background: 'transparent', bgColor: '#ffffff', animate: true,
     showSearch: false, searchHint: 'Search…', searchParam: 'List Search', showCount: false, countText: '', emptyText: '', maxRows: 500, topN: 0, note: '',
-    canPick: true,
+    canPick: true, copyCode: true, // copyCode = a copy button on the codes (kind id) of the row under the mouse
     rawBtn: false, rawParam: 'Download Request', rawSet: 'Table', rawText: 'Download list'
   };
+  const mini = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; const COPY = mini('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'); const DONE = mini('<path d="M20 6 9 17l-5-5"/>');
   const HEAD = 38; const LOW = 34; const TALL = 104;
   const { esc, same, cleanName, resolve } = VizSheet; const $ = (id) => document.getElementById(id);
   let view = { sort: null, find: '', picked: new Set(), last: -1 }; // what the viewer did in this session
@@ -165,14 +166,15 @@
   // only the rows in sight, and some around them
   let range = null;
   function paint () {
-    const m = sheet.model; if (!layout || !m || !m.rows) return; const box = $('scroll'); const { h, head, low } = layout; const a = Math.max(0, Math.floor(box.scrollTop / h) - 8); const b = Math.min(list.length, Math.ceil((box.scrollTop + box.clientHeight - head) / h) + 8);
+    const m = sheet.model; const cfg = sheet.cfg; if (!layout || !m || !m.rows) return; const box = $('scroll'); const { h, head, low } = layout; const a = Math.max(0, Math.floor(box.scrollTop / h) - 8); const b = Math.min(list.length, Math.ceil((box.scrollTop + box.clientHeight - head) / h) + 8);
     if (range && range[0] === a && range[1] === b) return; range = [a, b];
-    let out = ''; for (let i = a; i < b; i++) { const r = list[i]; out += `<div class="rt-row${i % 2 ? ' odd' : ''}${i === list.length - 1 ? ' last' : ''}${low ? ' low' : ''}${view.picked.has(r.i) ? ' on' : ''}" role="row" aria-rowindex="${i + 2}" data-n="${i}" style="top:${i * h}px">${m.cols.map((c, j) => `<div class="rt-c k-${c.kind} a-${c.align}" role="cell" data-j="${j}"${c.kind === 'bar' ? ` style="--num:${Math.ceil(c.numW)}px"` : ''}>${RichCells.html(c, c.cells[r.i], r)}</div>`).join('')}</div>`; }
+    let out = ''; for (let i = a; i < b; i++) { const r = list[i]; out += `<div class="rt-row${i % 2 ? ' odd' : ''}${i === list.length - 1 ? ' last' : ''}${low ? ' low' : ''}${view.picked.has(r.i) ? ' on' : ''}" role="row" aria-rowindex="${i + 2}" data-n="${i}" style="top:${i * h}px">${m.cols.map((c, j) => `<div class="rt-c k-${c.kind} a-${c.align}" role="cell" data-j="${j}"${c.kind === 'bar' ? ` style="--num:${Math.ceil(c.numW)}px"` : ''}>${RichCells.html(c, c.cells[r.i], r)}${c.kind === 'id' && cfg.copyCode && c.cells[r.i].t !== '' ? `<button type="button" class="rt-cp" tabindex="-1" title="Copy only this ${esc(c.label)}" aria-label="Copy ${esc(c.label)}">${COPY}</button>` : ''}</div>`).join('')}</div>`; }
     $('body').innerHTML = out;
   }
 
   // ================================================================ mouse, selection, tooltip
   function pick (e) {
+    const cp = e.target.closest('.rt-cp'); if (cp) { copyCell(cp.parentElement, cp); return; } // the row stays as it is
     const el = e.target.closest('.rt-row'); if (!el || !sheet.cfg.canPick) return; if (String(getSelection()).trim()) return; // somebody is copying a text
     const n = +el.dataset.n; const id = list[n].i; const p = view.picked;
     if (e.shiftKey && view.last >= 0) { const [a, b] = [Math.min(n, view.last), Math.max(n, view.last)]; for (let i = a; i <= b; i++) p.add(list[i].i); } else if (e.ctrlKey || e.metaKey) { if (p.has(id)) p.delete(id); else p.add(id); view.last = n; } else { const alone = p.size === 1 && p.has(id); p.clear(); if (!alone) p.add(id); view.last = n; }
@@ -181,14 +183,31 @@
   function mark () { document.querySelectorAll('.rt-row').forEach((r) => r.classList.toggle('on', view.picked.has(list[+r.dataset.n].i))); }
   // only for a text that is cut
   function onHover (e) {
-    const el = e.target.closest('.rt-c'); const t = $('tip'); if (!el) { hideTip(); return; } const inner = el.querySelector('.t, .steps, .pill') || el;
+    const el = e.target.closest('.rt-c'); const t = $('tip'); if (!el || e.target.closest('.rt-cp')) { hideTip(); return; } const inner = el.querySelector('.t, .steps, .pill') || el;
     if (inner.scrollWidth <= inner.clientWidth + 1 && inner.scrollHeight <= inner.clientHeight + 2) { hideTip(); return; }
     const c = sheet.model.cols[+el.dataset.j]; const r = list[+el.parentElement.dataset.n]; const x = c.cells[r.i]; t.innerHTML = `<b dir="auto">${esc(c.label)}</b><span dir="auto">${c.kind === 'steps' ? RichCells.html(c, x, r) : esc(c.members ? c.members.get(x.t).name : RichCells.shown(x, c.set))}</span>`; t.hidden = false;
     const X = e.clientX + 14 + t.offsetWidth > innerWidth - 4 ? e.clientX - t.offsetWidth - 14 : e.clientX + 14; const Y = e.clientY + 14 + t.offsetHeight > innerHeight - 4 ? e.clientY - t.offsetHeight - 14 : e.clientY + 14; t.style.left = Math.max(4, X) + 'px'; t.style.top = Math.max(4, Y) + 'px';
   }
   function hideTip () { $('tip').hidden = true; }
+  const cellText = (c, r) => { const x = c.cells[r.i]; const mem = c.members && c.members.get(x.t); return x.t === '' ? '' : (mem ? mem.name : c.kind === 'steps' ? RichCells.steps(x.t).map((s) => s.t).join(' > ') : RichCells.shown(x, c.set)).replace(/[\t\r\n]+/g, ' '); };
+  const cellOf = (el) => ({ c: sheet.model.cols[+el.dataset.j], r: list[+el.parentElement.dataset.n] });
+  let copied = 0;
+  // one cell: from the button on a code, or from the right-click menu
+  async function copyCell (el, button) {
+    const { c, r } = cellOf(el); const text = c.kind === 'id' ? c.cells[r.i].t : cellText(c, r); const at = (button || el).getBoundingClientRect();
+    if (!await copyText(text)) { byHand(text, at); return; }
+    if (button) { button.innerHTML = DONE; button.classList.add('ok'); setTimeout(() => { button.innerHTML = COPY; button.classList.remove('ok'); }, 1400); }
+    let t = $('copied'); if (!t) { t = document.createElement('div'); t.id = 'copied'; t.className = 'rt-copied'; t.setAttribute('role', 'status'); document.body.append(t); }
+    t.textContent = 'Copied'; t.hidden = false; const x = button ? at.right + 6 : at.left + 14; t.style.left = Math.min(x, innerWidth - t.offsetWidth - 4) + 'px'; t.style.top = at.top + at.height / 2 - t.offsetHeight / 2 + 'px'; clearTimeout(copied); copied = setTimeout(() => { t.hidden = true; }, 1400);
+  }
+  // this window does not let a page copy: the text stands ready, selected
+  function byHand (text, at) {
+    const old = $('byhand'); if (old) old.querySelector('input').blur(); const b = document.createElement('div'); b.id = 'byhand'; b.className = 'vs-tip rt-hand'; b.innerHTML = `<b>Press Ctrl + C (⌘ C on a Mac)</b><input type="text" readonly value="${esc(text)}" aria-label="Text to copy">`; document.body.append(b);
+    b.style.left = Math.max(4, Math.min(at.left, innerWidth - b.offsetWidth - 4)) + 'px'; b.style.top = Math.max(4, Math.min(at.bottom + 4, innerHeight - b.offsetHeight - 4)) + 'px';
+    const i = b.querySelector('input'); let gone = false; const close = () => { if (!gone) { gone = true; b.remove(); } }; i.focus(); i.select(); i.addEventListener('copy', () => setTimeout(close, 300)); i.addEventListener('blur', close); i.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  }
   async function copyRows () {
-    const m = sheet.model; const only = view.picked.size ? list.filter((r) => view.picked.has(r.i)) : list; const cols = m.cols.filter((c) => c.kind !== 'share'); const cellText = (c, r) => { const x = c.cells[r.i]; const mem = c.members && c.members.get(x.t); return x.t === '' ? '' : (mem ? mem.name : c.kind === 'steps' ? RichCells.steps(x.t).map((s) => s.t).join(' > ') : RichCells.shown(x, c.set)).replace(/[\t\r\n]+/g, ' '); };
+    const m = sheet.model; const only = view.picked.size ? list.filter((r) => view.picked.has(r.i)) : list; const cols = m.cols.filter((c) => c.kind !== 'share');
     const text = [cols.map((c) => c.label), ...only.map((r) => cols.map((c) => cellText(c, r)))].map((r) => r.join('\t')).join('\n');
     await copyText(text);
   }
@@ -204,5 +223,6 @@
   $('body').addEventListener('click', pick); $('body').addEventListener('mousemove', onHover); $('body').addEventListener('mouseleave', hideTip);
   $('find').addEventListener('input', () => onFind()); $('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') onFind(true); if (e.key === 'Escape' && $('find').value) { $('find').value = ''; onFind(true); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && view.picked.size) { view.picked.clear(); mark(); sheet.select([]); } });
-  ExtMenu.attach(() => { hideTip(); const n = view.picked.size; return [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, list.length && { label: n ? `Copy ${n} selected row${n > 1 ? 's' : ''}` : 'Copy these rows', icon: 'copy', action: copyRows }, n && { label: 'Clear selection', icon: 'clear', action: () => { view.picked.clear(); mark(); sheet.select([]); } }]; });
+  ExtMenu.attach((e) => { hideTip(); const n = view.picked.size; const el = e.target.closest('.rt-c'); const cell = el && el.closest('.rt-row') && cellOf(el); const one = cell && cell.c.kind !== 'share' && cell.c.cells[cell.r.i].t !== '';
+    return [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, one && { label: `Copy only this ${cell.c.label}`, icon: 'copy', action: () => copyCell(el) }, list.length && { label: n ? `Copy ${n} selected row${n > 1 ? 's' : ''}` : 'Copy these rows', icon: 'copy', action: copyRows }, n && { label: 'Clear selection', icon: 'clear', action: () => { view.picked.clear(); mark(); sheet.select([]); } }]; });
 })();

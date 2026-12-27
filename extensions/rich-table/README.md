@@ -47,6 +47,7 @@ Data loading and the shared code come from [tableau-extensions](https://github.c
 
 ## Version history
 
+- **1.0.8**: Copy one value: a copy button on the codes of the row under the mouse (Table → Copy button on codes), and *Copy only this …* in the right-click menu of every cell.
 - **1.0.7**: Your own text for when the filters leave no rows (Long lists → How many rows).
 - **1.0.6**: The number of rows in your own words, with a measure in it: *Latest 100 of 12,480 orders* (Long lists → How many rows).
 - **1.0.5**: Without a title, the search box and the count, the info icon and the download button share one row on the right.

@@ -31,6 +31,11 @@ button.rt-h:focus { outline: none; } button.rt-h:focus-visible { box-shadow: ins
 .rt-row.low .badge { width: 1.7em; height: 1.7em; font-size: .85em; }
 .pill { padding: .28em .75em; border-radius: 99px; font-size: .86em; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
 .code { font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .92em; letter-spacing: -.01em; }
+/* the copy button takes no room until the mouse is on the row; then a code that fills its cell gives way a little */
+.rt-cp { flex: none; width: 22px; height: 22px; margin: 0 -26px 0 -5px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-3); cursor: pointer; visibility: hidden; }
+.rt-row:hover .rt-cp, .rt-cp.ok { visibility: visible; margin-right: -10px; } .rt-cp svg { width: 14px; height: 14px; display: block; } .rt-cp:hover { background: #fff; border-color: #d5d8e0; color: var(--accent); } .rt-cp.ok { color: #1c9150; } .rt-cp:focus { outline: none; }
+.rt-copied { position: fixed; z-index: 41; padding: 3px 9px; border-radius: 99px; background: #1c9150; color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
+.rt-hand { pointer-events: auto; } .rt-hand input { width: 310px; max-width: 100%; margin-top: 4px; padding: 5px 8px; border: 1px solid #d5d8e0; border-radius: 6px; font: 12px "Roboto Mono", ui-monospace, Menlo, Consolas, monospace; color: #14171f; }
 .steps { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; min-width: 0; max-height: calc(var(--row-h) - 4px); overflow: hidden; }
 .chip { padding: .3em .75em; border-radius: 99px; background: var(--track); color: var(--ink-2); font-size: .9em; font-weight: 700; line-height: 1.25; } .chip.strong { background: color-mix(in srgb, var(--accent) 17%, #fff); color: color-mix(in srgb, var(--accent) 78%, #000); }
 .ar { flex: none; width: 1.15em; height: 1.15em; color: #9a9ea8; }

@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.7" />
+  <meta name="ext-version" content="1.0.8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Rich Table</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.7" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.7"></script>
-  <script src="../../shared/copy-text.js?v=1.0.7"></script>
-  <script src="../../shared/member-colors.js?v=1.0.7"></script>
-  <script src="../../shared/format-dialog.js?v=1.0.7"></script>
-  <script src="../../shared/row-order.js?v=1.0.7" defer></script>
-  <script src="./format.js?v=1.0.7" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.8" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.8"></script>
+  <script src="../../shared/copy-text.js?v=1.0.8"></script>
+  <script src="../../shared/member-colors.js?v=1.0.8"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.8"></script>
+  <script src="../../shared/row-order.js?v=1.0.8" defer></script>
+  <script src="./format.js?v=1.0.8" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -54,6 +54,7 @@
           <label class="fx-check"><input type="checkbox" name="stripes" /> Every second row shaded</label>
           <label class="fx-check"><input type="checkbox" name="canSort" /> Viewers can sort <small>(a click on a column name)</small></label>
           <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can select rows <small>(for dashboard actions)</small></label>
+          <label class="fx-check"><input type="checkbox" name="copyCode" /> Copy button on codes <small>(an ID column: appears on the row under the mouse)</small></label>
           <label class="fx-check"><input type="checkbox" name="animate" /> Short motion when the sheet opens</label>
           <div class="fx-grid">
             <label class="fx-color">Accent <input type="color" name="accent" /></label>
