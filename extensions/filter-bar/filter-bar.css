@@ -73,7 +73,7 @@ button:focus-visible, input:focus-visible, .fb-knob:focus-visible { outline: 2px
 
 /* ---- a low bar: one line ---- */
 .is-low .fb-open { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .5em; min-height: 0; padding-top: .3em; padding-bottom: .3em; }
-.is-flat .fb-chips { height: calc(var(--f) * 2.3 + 8px); grid-template-rows: auto; } .is-flat .fb-slide { display: none; } .is-narrow .fb-quick, .is-narrow .fb-panel .fb-name { display: none; } .is-narrow .fb-edges input[type=date] { width: calc(var(--f) * 8.6); }
+.is-flat .fb-panel:not(.is-drop) .fb-chips { height: calc(var(--f) * 2.3 + 8px); grid-template-rows: auto; } .is-flat .fb-panel:not(.is-drop) .fb-slide { display: none; } .is-narrow .fb-quick, .is-narrow .fb-panel .fb-name { display: none; } .is-narrow .fb-edges input[type=date] { width: calc(var(--f) * 8.6); }
 /* ---- a tall zone: the open filter uses the height ---- */
 .is-tall .fb-bar, .is-tall .fb-panel { align-items: flex-start; align-content: flex-start; } .is-tall .fb-pills { flex-wrap: nowrap; } .is-tall .fb-panel .fb-body { justify-content: flex-start; } .is-tall .fb-chips { display: flex; flex-flow: row wrap; align-content: flex-start; height: auto; overflow: hidden auto; } .is-tall .fb-side { display: none; }
 /* ---- a narrow, tall zone: filters under each other ---- */

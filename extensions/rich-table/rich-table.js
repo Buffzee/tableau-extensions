@@ -17,7 +17,7 @@
     sort: [], // [{ col, dir }] when the sheet opens
     canSort: true, showHead: true, lines: true, stripes: false, headColor: '#f2f3f8', rowHeight: 0, // 0 = fills the sheet when there are few rows
     fontFamily: 'lato', textSize: 14, accent: '#e8503a', background: 'transparent', bgColor: '#ffffff', animate: true,
-    showSearch: false, searchHint: 'Search…', searchParam: 'List Search', showCount: false, countText: '', maxRows: 500, topN: 0, note: '',
+    showSearch: false, searchHint: 'Search…', searchParam: 'List Search', showCount: false, countText: '', emptyText: '', maxRows: 500, topN: 0, note: '',
     canPick: true,
     rawBtn: false, rawParam: 'Download Request', rawSet: 'Table', rawText: 'Download list'
   };
@@ -151,7 +151,7 @@
   }
   function draw () {
     const m = sheet.model; const cfg = sheet.cfg; if (!m || !m.rows) return; const box = $('scroll'); list = arrange(m); count();
-    if (!m.rows.length || !list.length) { $('empty').innerHTML = `<div>${view.find.trim() ? `Nothing found for "${esc(view.find.trim())}".` : 'No rows for this selection.'}</div>`; $('empty').hidden = false; } else $('empty').hidden = true;
+    if (!m.rows.length || !list.length) { $('empty').innerHTML = `<div>${view.find.trim() ? `Nothing found for "${esc(view.find.trim())}".` : esc(String(cfg.emptyText || '').trim() || 'No rows for this selection.').replace(/\n/g, '<br>')}</div>`; $('empty').hidden = false; } else $('empty').hidden = true;
     const head = cfg.showHead !== false ? HEAD : 0; const area = box.clientHeight - head; if (!box.clientWidth || area < 10) return;
     const few = list.length && area / list.length >= LOW; const h = +cfg.rowHeight || (few ? Math.min(TALL, Math.floor(area / list.length)) : 40);
     const W = box.clientWidth; const cols = widths(m, cfg, W); const full = cols.reduce((s, x) => s + x, 0); layout = { h, head, low: h < 40 };
