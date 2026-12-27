@@ -1,9 +1,9 @@
 /* Story Guide – Tableau Dashboard Extension
  * A button on the dashboard. A click opens a window that tells a newcomer, with moving pictures, what the dashboard is about.
  * Light by design: the story is loaded only when somebody opens it. Only then, and only if a sheet is chosen for the
- * numbers of the story, that one sheet is read once.
+ * numbers of the story, that one sheet is read once. The name for the greeting comes from the same sheet, or from another one.
  */
-/* global tableau, StorySettings, StoryNumbers, ExtFonts, ExtMenu */
+/* global tableau, StorySettings, StoryNumbers, StoryViewer, ExtFonts, ExtMenu */
 'use strict';
 
 (function () {
@@ -34,23 +34,28 @@
   const closed = (e) => tableau.ErrorCodes && e && e.errorCode === tableau.ErrorCodes.DialogClosedByUser;
   const page = (name) => new URL(name + window.location.search, window.location.href).href;
 
-  // { numbers } or { problem }: a story with old numbers is better than no story
-  async function readNumbers () {
-    if (!cfg.liveSheet) return {};
-    try { return { numbers: await StoryNumbers.read(tableau.extensions.dashboardContent.dashboard, { sheet: cfg.liveSheet, part: cfg.livePart, value: cfg.liveValue }) }; } catch (e) { console.warn('Story Guide uses the numbers written in the story:', e.message || e); return { problem: String(e.message || e) }; }
+  // { numbers, viewer }, and { problem, noName } when one is missing: a story with old numbers and a plain greeting is better than no story.
+  // Tableau keeps one table for an extension, so the sheets are read one after the other, in 4 seconds at most.
+  async function readSheets () {
+    const dashboard = tableau.extensions.dashboardContent.dashboard; const end = Date.now() + 4000; const out = {}; const had = new Map(); const why = (e) => String(e.message || e);
+    const table = (name) => { if (!had.has(name)) had.set(name, StoryNumbers.table(dashboard, name, end - Date.now())); return had.get(name); };
+    if (cfg.liveSheet) try { const t = await table(cfg.liveSheet); out.numbers = StoryNumbers.sum(t.columns, t.rows, { part: cfg.livePart, value: cfg.liveValue }); } catch (e) { out.problem = why(e); console.warn('Story Guide uses the numbers written in the story:', out.problem); }
+    const from = cfg.viewerFrom === 'none' || (cfg.chapters.length && !cfg.chapters.includes('hello')) ? '' : cfg.viewerFrom === 'sheet' ? cfg.viewerSheet : cfg.liveSheet;
+    if (from) try { const said = StoryViewer.find(await table(from), cfg.viewerField); out.viewer = StoryViewer.name(said, cfg.viewerShow); if (!out.viewer) out.noName = 'the field holds no name of a person'; } catch (e) { out.noName = why(e); }
+    return out;
   }
   async function openStory () {
     if (busy) return; busy = true; const o = { ...StorySettings.SIZES[cfg.windowSize] || StorySettings.SIZES.large };
     if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; // on the page itself, so no pop-up window has to be allowed
     try {
       memory.set('seen:' + StorySettings.idOf(cfg), '1'); $('open').classList.remove('pulse');
-      $('open').classList.add('busy'); const live = await readNumbers(); $('open').classList.remove('busy');
-      await tableau.extensions.ui.displayDialogAsync(page('story.html'), JSON.stringify({ numbers: live.numbers }), o);
+      $('open').classList.add('busy'); const live = await readSheets(); $('open').classList.remove('busy');
+      await tableau.extensions.ui.displayDialogAsync(page('story.html'), JSON.stringify({ numbers: live.numbers, viewer: live.viewer }), o);
     } catch (e) { if (!closed(e)) say('The story could not open. ' + (e.message || e)); }
     busy = false; draw(); // the viewer may have changed the language
   }
   async function openFormat () {
-    const ctx = { sheets: tableau.extensions.dashboardContent.dashboard.worksheets.map((w) => w.name), ...await readNumbers() };
+    const ctx = { sheets: tableau.extensions.dashboardContent.dashboard.worksheets.map((w) => w.name), ...await readSheets() };
     try { await tableau.extensions.ui.displayDialogAsync(page('format.html'), JSON.stringify({ ctx, defaults: StorySettings.DEFAULTS }), { width: 620, height: 740 }); } catch (e) { if (!closed(e)) console.error(e); }
     draw();
   }

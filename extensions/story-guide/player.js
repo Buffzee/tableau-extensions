@@ -1,4 +1,4 @@
-/* Plays a story: StoryPlayer(element, { story, names, numbers, chapters, lang, langs, onLang, onClose }) → { start(chapter), show(chapter, second), close() } */
+/* Plays a story: StoryPlayer(element, { story, names, numbers, viewer, chapters, lang, langs, onLang, onClose }) → { start(chapter), show(chapter, second), close() } */
 /* global StoryScenes */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
   window.StoryPlayer = function (host, opt) {
-    const story = StoryScenes.named(opt.story, opt.names, opt.numbers); const langs = (opt.langs || Object.keys(story.text)).filter((l) => story.text[l]); let lang = langs.includes(opt.lang) ? opt.lang : langs[0];
+    const story = StoryScenes.named(opt.story, opt.names, opt.numbers, opt.viewer); const langs = (opt.langs || Object.keys(story.text)).filter((l) => story.text[l]); let lang = langs.includes(opt.lang) ? opt.lang : langs[0];
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const order = (opt.chapters && opt.chapters.length ? StoryScenes.ORDER.filter((id) => opt.chapters.includes(id)) : StoryScenes.ORDER);
     let S; let kit; let cur = -1; let t = 0; let playing = false; let last = 0; let raf = 0; let q = null; let st = {}; let held = false;
     const $ = (s) => host.querySelector(s); const def = () => kit.scenes[order[cur]]; const ui = () => UI[lang] || UI.en;
@@ -25,7 +25,7 @@
       lang = l; S = story.text[l]; kit = StoryScenes.make(story, l); host.lang = l; host.dir = S.dir || 'ltr';
       const other = langs[(langs.indexOf(l) + 1) % langs.length]; const b = $('#spLang'); b.hidden = langs.length < 2; b.textContent = story.text[other].name || (UI[other] || UI.en).name; b.lang = other;
       $('#spClose').setAttribute('aria-label', ui().close); $('#spBack').setAttribute('aria-label', ui().back);
-      const T = S.chapters; $('nav').innerHTML = order.map((id, i) => `<button type="button" data-i="${i}" title="${esc(T[id].title)}" aria-label="${esc(T[id].title)}"><i><b></b></i><span>${esc(T[id].short)}</span></button>`).join('');
+      const T = S.chapters; $('nav').innerHTML = order.map((id, i) => (id === 'hello' ? '' : `<button type="button" data-i="${i}" title="${esc(T[id].title)}" aria-label="${esc(T[id].title)}"><i><b></b></i><span>${esc(T[id].short)}</span></button>`)).join(''); // the greeting is no step of the story
       $('.words').innerHTML = `<dl>${(S.words || []).map(([a, d]) => `<div><dt>${esc(a)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`;
       $('.sl span').textContent = S.tiers ? S.tiers.slider : '';
     }
@@ -41,7 +41,7 @@
     }
     function paint () {
       const d = def(); d.tick(t, q, st); if (d.slider) $('#spAmount').value = Math.sqrt(st.shown / st.top) * 1000;
-      $('nav').querySelectorAll('button').forEach((b, i) => { b.querySelector('b').style.width = (i < cur ? 100 : i > cur ? 0 : d.html ? 100 : (t / d.dur) * 100) + '%'; b.classList.toggle('on', i === cur); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      $('nav').querySelectorAll('button').forEach((b) => { const i = +b.dataset.i; b.querySelector('b').style.width = (i < cur ? 100 : i > cur ? 0 : d.html ? 100 : (t / d.dur) * 100) + '%'; b.classList.toggle('on', i === cur); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     }
     function setPlay (v) {
       playing = v && !calm && !def().html; const b = $('#spPlay'); b.innerHTML = playing ? svg('<path d="M8 5v14M16 5v14"/>') : svg('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'); b.setAttribute('aria-label', playing ? ui().pause : ui().play); b.disabled = calm || !!def().html;
@@ -57,7 +57,7 @@
       i = Math.max(0, Math.min(order.length - 1, i)); const dir = (i >= cur ? 1 : -1) * (S.dir === 'rtl' ? -1 : 1); const stage = $('.stage');
       [...stage.children].forEach((e) => { if (o.first || e.classList.contains('gone')) { e.remove(); return; } e.classList.add('gone'); e.style.setProperty('--to', -dir * 105 + '%'); setTimeout(() => e.remove(), 700); });
       cur = i; const d = def(); const id = order[i]; const T = S.chapters[id]; const art = kit.art(id); st = { value: null, first: true, still: calm, caption };
-      host.style.setProperty('--sky', d.sky); host.classList.toggle('dark', !!d.dark); host.classList.toggle('list', !!d.html);
+      host.style.setProperty('--sky', d.sky); host.classList.toggle('dark', !!d.dark); host.classList.toggle('list', !!d.html); host.classList.toggle('hello', id === 'hello');
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', T.title); el.setAttribute('preserveAspectRatio', 'xMidYMax meet'); el.dataset.view = art.view; el.innerHTML = art.html; if (o.first) el.style.animation = 'none'; else el.style.setProperty('--from', dir * 105 + '%'); stage.appendChild(el);
       q = parts(el); t = o.at !== undefined ? Math.min(o.at, d.dur) : calm ? d.still : 0; held = false; if (!d.stops) caption(T);
       $('.words').hidden = !d.html; $('.words').scrollTop = 0; $('.sl').hidden = !d.slider; $('#spBack').disabled = i === 0; $('#spNext').textContent = i === order.length - 1 ? S.done : S.next; fit(); paint(); setPlay(o.play !== undefined ? o.play : true);
@@ -72,6 +72,7 @@
     $('#spLang').onclick = () => { const at = t; const was = playing; speak(langs[(langs.indexOf(lang) + 1) % langs.length]); go(cur, { first: true, at, play: was }); if (opt.onLang) opt.onLang(lang); };
     $('#spPlay').onclick = () => { if (st.value !== null) { st.value = null; held = false; t = 0; st.first = true; } setPlay(!playing); };
     $('nav').onclick = (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+    host.addEventListener('click', (e) => { if (order[cur] === 'hello' && !e.target.closest('button')) next(); });
     $('.stage').onclick = (e) => { const b = e.target.closest('[data-stop]'); if (b && def().stops) { setPlay(false); jump(+b.dataset.stop); } };
     $('#spAmount').oninput = (e) => { st.value = (e.target.value / 1000) ** 2 * st.top; if (calm) { paint(); return; } held = true; setPlay(false); };
     host.addEventListener('keydown', (e) => {

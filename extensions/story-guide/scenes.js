@@ -1,6 +1,6 @@
 /* The pictures of the story. No words and no amounts live here: they come from the story code (see sample.js).
  *
- *   StoryScenes.make(story, lang)  → { limit, opening, request, tiers, checks, approval, endings, crowd, tour, words }
+ *   StoryScenes.make(story, lang)  → { hello, limit, opening, request, tiers, checks, approval, endings, crowd, tour, words }
  *
  * Every scene has draw(), which returns the SVG, and tick(t, q, state), which puts the picture in the state of second t.
  * Play, pause, going back and "no motion" all use that one function.
@@ -84,6 +84,12 @@
     columns: (x, y, w, h) => { const n = 26; const cw = (w - 22) / n; return box(x, y, w, h, head(x, y, w) + [...Array(n)].map((_, i) => { const k = (h - 24) * (0.42 + 0.5 * Math.abs(Math.sin(i * 0.8 + 1))); return `<rect x="${x + 12 + i * cw}" y="${y + h - 6 - k}" width="${cw * 0.75}" height="${k}" rx="1.500" fill="${GREY}"/><rect x="${x + 12 + i * cw}" y="${y + h - 6 - k * 0.22}" width="${cw * 0.75}" height="${k * 0.22}" fill="${C.coral}"/>`; }).join('')); }
   };
 
+  // the pieces around the greeting: kind, middle, size
+  const HELLO = [['lines', 330, 210, 190, 104, {}], ['ring', 235, 345, 130, 112, { v: 0.35 }], ['bars', 400, 355, 120, 92, {}], ['columns', 870, 210, 190, 104, {}], ['table', 975, 345, 160, 112, { rows: 5 }], ['bars', 805, 355, 110, 92, { v: [0.4, 0.8, 0.6] }]];
+
+  // confetti: where it falls, when, and its color
+  const PAPER = [...Array(26)].map((_, i) => [130 + ((i * 367) % 960), ((i * 7) % 10) / 13, [C.coral, C.amber, C.green, C.slate, C.navy][i % 5]]);
+
   /* ================================================================ the scenes */
   function make (story, lang) {
     const S = story.text[lang]; const A = story.amounts; const L = { ...S, limit: S.chapters.limit }; const rtl = S.dir === 'rtl';
@@ -95,6 +101,20 @@
     const blink = (q, id, t) => { if (q[id + 'Eyes']) q[id + 'Eyes']('scaleAt', 2, -110, 1, (t % 3.1) > 2.95 ? 0.1 : 1); };
     const small = A.small; const tiers = story.tiers.map((r) => ({ ...r, to: r.to || 1e15 }));
     const scenes = {
+      // a short welcome: the main character waves, and pieces of a dashboard fly in with some confetti
+      hello: { dur: 3.2, still: 1.8, sky: '#FFE0C2', view: [150, 86, 940, 390], draw: () => `
+          ${sun(600, 300, 190, '#FFEFDC')}${cloud('cl', 150, 170, 1)}${cloud('cl2', 930, 130, 0.8)}${ground()}
+          ${HELLO.map(([k, x, y, w, h, o], i) => g('card' + i, `<rect x="${-w / 2 - 7}" y="${-h / 2 - 7}" width="${w + 14}" height="${h + 14}" rx="12" fill="${C.navy}" opacity=".12"/>${TILE[k](-w / 2, -h / 2, w, h, o)}`)).join('')}
+          ${PAPER.map(([, , c], i) => g('bit' + i, `<rect x="-6" y="-4" width="12" height="8" rx="2" fill="${c}"/>`)).join('')}
+          ${hero('hero', 600, { z: 1.9 })}${g('arm', `<path d="M0 0 V-74" stroke="${story.hero === 'thobe' ? '#B8C2D3' : C.coralD}" stroke-width="37" stroke-linecap="round"/><circle cx="0" cy="-112" r="17" fill="${C.skin}"/><path d="M-11 -118 l-9 -13 M-5 -124 l-4 -17 M4 -125 l2 -17 M11 -120 l9 -13" stroke="${C.skin}" stroke-width="8" stroke-linecap="round"/><path d="M0 0 V-74" stroke="${story.hero === 'thobe' ? '#fff' : C.coral}" stroke-width="32" stroke-linecap="round"/><path d="M-16 -86 H16" stroke="${story.hero === 'thobe' ? '#D5DCE8' : C.coralD}" stroke-width="7" stroke-linecap="round"/>`)}`,
+      tick (t, q) {
+        const up = p(t, 0.15, 0.7, back); const hop = Math.abs(Math.sin(t * 2.2)) * 5; q.hero('translate', 600, GY - hop, 1.9); blink(q, 'hero', t);
+        q.arm.raw(`translate(651 ${GY - 128 - hop}) rotate(${mix(150, 34, up) + (t > 0.7 ? Math.sin((t - 0.7) * 8) * 17 : 0)})`);
+        HELLO.forEach(([, x, y], i) => { const k = p(t, 0.15 + i * 0.1, 0.75 + i * 0.1, back); q['card' + i].raw(`translate(${mix(600, x, k)} ${mix(330, y, k) + Math.sin(t * 1.3 + i * 1.7) * 5}) scale(${Math.max(0.001, k)})`); });
+        PAPER.forEach(([x, wait], i) => { const u = (t - 0.3 - wait) / 2.4; q['bit' + i].raw(`translate(${x + Math.sin(t * 2 + i) * 14} ${70 + clamp(u) * 380}) rotate(${i * 40 + t * 160}) scale(1 ${Math.cos(t * 5 + i)})`); q['bit' + i].op(clamp(u * 12) * clamp((1 - u) * 6)); });
+        q.cl('translate', 150 + t * 6, 170); q.cl2('translate', 930 + t * 4, 130, 0.8);
+      } },
+
       limit: { dur: 12, still: 5, sky: '#FFD8C8', view: [150, 86, 940, 390], draw: () => `
           ${sun(1010, 120, 70, '#FFEDE4')}${cloud('cl', 130, 190, 1)}${cloud('cl2', 820, 90, 0.7)}${city(860, '#F7B9A3')}${ground()}
           ${post(505, 210)}${small.map((v, i) => crate('box' + i, [36, 46, 58][i], short(v), { fs: [11, 13, 15][i] })).join('')}${post(765, 210)}${bar('bar', 635, 260, money(A.first))}
@@ -232,10 +252,21 @@
     const art = (id) => { const s = scenes[id]; flip = rtl && !s.keep; const body = s.draw(); const html = flip ? `<g transform="translate(1200 0) scale(-1 1)">${body}</g>` : body; const v = s.view; const view = flip ? [1200 - v[0] - v[2], v[1], v[2], v[3]] : v; flip = false; return { html, view: view.join(' ') }; };
     return { scenes, art };
   }
-  // {name} in the words becomes the name of the main character, and {total}, {to}... the numbers (see numbers.js)
-  function named (story, names = {}, numbers = null) {
-    const text = {}; Object.keys(story.text).forEach((l) => { const n = names[l] || (story.names || {})[l] || Object.values(story.names || {})[0] || ''; const words = { name: n, ...StoryNumbers.tokens(numbers || story.numbers, l) }; text[l] = JSON.parse(JSON.stringify(story.text[l]), (k, v) => (typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (all, k) => words[k] ?? all) : v)); });
+  // the welcome before the first chapter. Every story has it; one with its own words for it (chapters.hello) keeps them
+  const GREETING = {
+    en: { short: 'Welcome', title: 'Welcome {viewer}!', text: '' },
+    ar: { short: 'الترحيب', title: 'مرحبًا {viewer}!', text: '' }
+  };
+  function greeted (story) {
+    const text = {}; Object.keys(story.text).forEach((l) => { const S = story.text[l]; text[l] = S.chapters.hello ? S : { ...S, chapters: { hello: { ...(GREETING[l] || GREETING.en) }, ...S.chapters } }; }); return { ...story, text };
+  }
+  // {name} in the words becomes the name of the main character, {viewer} the name of the person who watches, and {total}, {to}... the
+  // numbers (see numbers.js). Without a viewer, {viewer} leaves with the space or comma before it. The two marks around the
+  // name keep an English name in an Arabic line, and the other way round, in its place.
+  function named (raw, names = {}, numbers = null, viewer = '') {
+    const story = greeted(raw);
+    const text = {}; Object.keys(story.text).forEach((l) => { const n = names[l] || (story.names || {})[l] || Object.values(story.names || {})[0] || ''; const words = { name: n, ...StoryNumbers.tokens(numbers || story.numbers, l) }; text[l] = JSON.parse(JSON.stringify(story.text[l]), (k, v) => (typeof v === 'string' ? v.replace(/[\s,،]*\{viewer\}/g, (all) => (viewer ? all.replace('{viewer}', () => `\u2068${viewer}\u2069`) : '')).replace(/\{(\w+)\}/g, (all, k) => words[k] ?? all) : v)); });
     return { ...story, text };
   }
-  window.StoryScenes = { make, named, ORDER: ['limit', 'opening', 'request', 'tiers', 'checks', 'approval', 'endings', 'crowd', 'tour', 'words'] };
+  window.StoryScenes = { make, named, greeted, ORDER: ['hello', 'limit', 'opening', 'request', 'tiers', 'checks', 'approval', 'endings', 'crowd', 'tour', 'words'] };
 })();

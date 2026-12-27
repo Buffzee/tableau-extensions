@@ -12,6 +12,13 @@
 .sp .cap{position:relative;z-index:3;padding:clamp(18px,3.4vh,34px) clamp(18px,4vw,48px) 0;min-height:clamp(112px,18vh,144px);animation:spCap .6s cubic-bezier(.2,.8,.2,1) both}
 .sp h2{margin:0;margin-block-end:8px;padding-inline-end:170px;font-size:clamp(25px,3.3vw,40px);line-height:1.08;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
 .sp .cap p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:1.45;max-width:76ch}
+/* the welcome: a big line in the middle; a click goes on */
+.sp.hello{cursor:pointer}
+.sp.hello .cap{text-align:center}
+.sp.hello h2{padding-inline:clamp(0px,9vw,130px);font-size:clamp(32px,4.8vw,58px);overflow-wrap:anywhere;animation:spHello .7s .1s cubic-bezier(.2,1.5,.4,1) both}
+.sp.hello .cap p{margin-inline:auto}
+.sp.hello .ctl>button:not(.next),.sp.hello nav{visibility:hidden}
+@keyframes spHello{from{opacity:0;transform:scale(.7)}}
 @keyframes spCap{from{opacity:0;transform:translateY(12px)}}
 .sp .stage{position:relative;flex:1;min-height:0;z-index:1}
 .sp .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:inherit;animation:spIn .7s cubic-bezier(.65,0,.25,1) both}
@@ -59,4 +66,6 @@
 .sp.slim h2{padding-inline-end:140px}.sp.slim .lang{padding:0 14px;font-size:15px}.sp.slim nav span{display:none}.sp.slim nav{gap:4px}
 .sp.slim .ctl{gap:8px}.sp.slim .ctl>.next{padding:0 16px}
 .sp.slim .sl{gap:10px;font-size:14px;padding-bottom:4px}
+/* room for the two buttons above the name */
+.sp.slim.hello .cap{padding-top:72px}.sp.slim.hello h2{padding-inline:0;font-size:clamp(28px,7vw,40px)}
 @media(prefers-reduced-motion:reduce){.sp *,.sp{animation:none!important;transition:none!important}}

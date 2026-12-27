@@ -1,7 +1,8 @@
 /* The live numbers of a story. When somebody opens it, one sheet of the dashboard is read once: a row for every day (and
  * kind), with a date, a number and, if wanted, a text that tells the kinds apart.
- *   StoryNumbers.read(dashboard, live)   live = { sheet, value, part } → { total, part, from, to }, or an Error that says why not
- *   StoryNumbers.tokens(numbers, lang)   → what {total}, {part}, {in10}, {from} and {to} become
+ *   StoryNumbers.table(dashboard, name, ms)   → { columns, rows } of one sheet, or an Error that says why not
+ *   StoryNumbers.sum(columns, rows, live)     live = { value, part } → { total, part, from, to }, or an Error
+ *   StoryNumbers.tokens(numbers, lang)        → what {total}, {part}, {in10}, {from} and {to} become
  */
 (function () {
   'use strict';
@@ -25,17 +26,18 @@
     if (!out.total) throw new Error('the sheet has no rows'); if (live.part && !kinds) throw new Error(`no row says ${live.part}`);
     return out;
   }
-  async function load (dashboard, live) {
-    const sheet = dashboard.worksheets.find((w) => same(w.name, live.sheet)); if (!sheet) throw new Error(`the sheet ${live.sheet} is not on this dashboard`);
+  async function load (dashboard, name) {
+    const sheet = dashboard.worksheets.find((w) => same(w.name, name)); if (!sheet) throw new Error(`the sheet ${name} is not on this dashboard`);
     const reader = await sheet.getSummaryDataReaderAsync(undefined, { ignoreSelection: true }); const rows = []; let columns = [];
     try {
       if (reader.totalRowCount > MAX_ROWS) throw new Error('the sheet has too many rows: one for every day is enough');
       for (let i = 0; i < reader.pageCount; i++) { const page = await reader.getPageAsync(i); columns = page.columns; rows.push(...page.data); }
     } finally { await reader.releaseAsync().catch(() => {}); }
-    return sum(columns, rows, live);
+    return { columns, rows };
   }
   // a slow server must not keep the story closed
-  const read = (dashboard, live, ms = 4000) => Promise.race([load(dashboard, live), new Promise((resolve, reject) => { setTimeout(() => reject(new Error('the sheet took too long')), ms); })]);
+  const late = () => new Error('the sheet took too long');
+  const table = (dashboard, name, ms) => (ms <= 0 ? Promise.reject(late()) : Promise.race([load(dashboard, name), new Promise((resolve, reject) => { setTimeout(() => reject(late()), ms); })]));
 
   const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
   function tokens (n, lang) {
@@ -43,5 +45,5 @@
     const f = (v) => Math.round(v).toLocaleString('en-US');
     return { total: f(n.total), part: f(n.part || 0), in10: String(Math.round((n.part || 0) / n.total * 10)), from: text(n.from, n.from.slice(0, 4) !== n.to.slice(0, 4)), to: text(n.to, true) };
   }
-  window.StoryNumbers = { read, sum, tokens };
+  window.StoryNumbers = { table, sum, tokens };
 })();

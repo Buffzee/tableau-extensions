@@ -7,7 +7,7 @@
  *   chiefs     'suit' or 'bisht'
  *   map        a small copy of the dashboard for the tour: tiles by kind (cards, insights, filters, table, bars, ring, lines,
  *              columns) with their real place; s = the stop of the tour they belong to
- *   text       the words, by language
+ *   text       the words, by language. chapters.hello = own words for the welcome, where {viewer} is the name of the viewer (optional)
  */
 window.StorySample = {
   id: 'sample', hero: 'shirt', chiefs: 'suit', numbers: { total: 48210, part: 19300, from: '2026-01-05', to: '2026-03-29' }, names: { en: 'Sam', ar: 'سام' },

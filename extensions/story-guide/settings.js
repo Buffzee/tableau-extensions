@@ -10,7 +10,9 @@
     look: 'solid', // solid | outline | soft
     color: '#1f2a44', accent: '#e8503a', fontFamily: 'lato', textSize: 0, // 0 = follows the height of the button
     windowSize: 'large', // large | medium
-    liveSheet: '', livePart: '', liveValue: '' // the sheet with the numbers of the story; empty = the numbers written in the story
+    liveSheet: '', livePart: '', liveValue: '', // the sheet with the numbers of the story; empty = the numbers written in the story
+    viewerFrom: 'numbers', // whose name the greeting says: numbers = the sheet of the numbers | sheet = viewerSheet | none
+    viewerSheet: '', viewerField: '', viewerShow: 'full' // full | first
   };
   const SIZES = { large: { width: 1180, height: 760 }, medium: { width: 960, height: 640 } };
   function read (tableau) { try { return { ...DEFAULTS, ...JSON.parse(tableau.extensions.settings.get('config') || '{}') }; } catch (e) { return { ...DEFAULTS }; } }
