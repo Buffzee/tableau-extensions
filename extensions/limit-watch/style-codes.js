@@ -2,9 +2,9 @@
  * fields = what is on the shelves, names = names of the data that the settings use, words = free text and where it is in Format Extension */
 (function () {
   const fields = [['Day', 'Day (exact date)'], ['Limit Passed', 'Limit Passed'], ['Checked', 'SUM(Customers checked), SUM(Payments checked), SUM(Amount checked)'], ['Details', 'Time, Customer ID, Payment Reference, Payment Type, SUM(Amount), SUM(Total of the day), SUM(Cap at that time), SUM(Maximum at that time), SUM(Above by), Passed by']];
-  const base = { param: 'Limit View', findParam: 'Customer Search', who: 'customer', what: 'payment', maxNote: 'set by the provider', capNote: 'set lower by the customer in the app', checked: { 'Payments checked': { sub: 'without the ones taken back' }, 'Amount checked': { prefix: 'USD ', sub: 'all wallets of a customer, per day' } } };
+  const base = { param: 'Limit View', findParam: 'Customer Search', periodParam: 'Period', who: 'customer', what: 'payment', maxNote: 'set by the provider', capNote: 'set lower by the customer in the app', checked: { 'Payments checked': { sub: 'without the ones taken back' }, 'Amount checked': { prefix: 'USD ', sub: 'all wallets of a customer, per day' } } };
   const names = [['Payments checked', 'measure on Checked'], ['Amount checked', 'measure on Checked']];
-  const words = [{ at: ['param'], where: 'View → What the viewer chose' }, { at: ['findParam'], where: 'View → Search' }, { at: ['who'], where: 'Words → Who' }, { at: ['what'], where: 'Words → What' }, { at: ['maxNote'], where: 'Words → Upper limit: beside it' }, { at: ['capNote'], where: 'Words → Lower limit: beside it' }];
+  const words = [{ at: ['param'], where: 'View → What the viewer chose' }, { at: ['findParam'], where: 'View → Search' }, { at: ['periodParam'], where: 'View → Period' }, { at: ['who'], where: 'Words → Who' }, { at: ['what'], where: 'Words → What' }, { at: ['maxNote'], where: 'Words → Upper limit: beside it' }, { at: ['capNote'], where: 'Words → Lower limit: beside it' }];
   const code = (view, title, alt) => ({ title, image: `guide-images/${view}.png`, alt, fields, names, words, set: { view, ...base } });
   window.STYLE_CODES = { prefix: 'LW1', name: 'Limit Watch', codes: [
     code('verdict', 'Verdict', 'One line: 1 customer passed the maximum limit, and beside it the days, payments and amount that were checked.'),

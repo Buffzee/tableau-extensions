@@ -29,7 +29,7 @@ Needs Tableau 2024.2 or later.
 
 | Tab | What you set |
 |---|---|
-| View | Verdict, floors, calendar or details, with its options; the parameter that connects the sheets; the parameter of the search |
+| View | Verdict, floors, calendar or details, with its options; the parameters that connect the sheets, for the choice, the period and the search |
 | Words | Who and what is counted, names and examples of the floors, names of the limits |
 | Columns | Measures of the day, columns of the list (name, kind, order, hidden), which column is the total and which are the limits |
 | Look | Font, text size, corners, colors, background, title, Info text (ⓘ) |
@@ -39,6 +39,7 @@ Needs Tableau 2024.2 or later.
 
 - **Nothing found is an answer.** The list says it only when the days were really checked. A missing day is named, and the verdict turns amber.
 - **A choice is a parameter:** `Maximum`, `Cap`, `No breach`, or with a day: `Cap | 2027-01-16`. The sheets listen to it and do not read their data again.
+- **The period is a parameter too** (Last 30 days, This month, All days). The rows are on the sheet already, so nothing is read again, and new days can't fall outside a fixed range.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
 - **The CSV file** is made in the browser from the rows on the sheet.

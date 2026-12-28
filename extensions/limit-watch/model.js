@@ -26,7 +26,14 @@
   }
   const ROLES = { who: /customer|external|client|account|user|member|shop/i, total: /total/i, cap: /\bcap\b/i, max: /\bmax/i };
 
-  function build ({ rows, columns, more }, enc, cfg) {
+  // Last 30 days, Last 3 months, This month, Last month, This year; anything else (All days, empty) = every day. Counted back from yesterday, the last day that can be complete
+  function period (value) {
+    const s = String(value ?? '').toLowerCase(); const now = today(); const n = d(now); const y = n.getUTCFullYear(); const mo = n.getUTCMonth(); const m = s.match(/(\d+)\s*(day|week|month|year)/);
+    if (m) { const k = +m[1]; return { from: m[2] === 'month' ? Date.UTC(y, mo - k, n.getUTCDate()) : m[2] === 'year' ? Date.UTC(y - k, mo, n.getUTCDate()) : now - k * (m[2] === 'week' ? 7 : 1) * DAY, to: null }; }
+    if (/this month/.test(s)) return { from: Date.UTC(y, mo, 1), to: null }; if (/last month/.test(s)) return { from: Date.UTC(y, mo - 1, 1), to: Date.UTC(y, mo, 0) }; if (/this year/.test(s)) return { from: Date.UTC(y, 0, 1), to: null }; if (/yesterday/.test(s)) return { from: now - DAY, to: null }; return { from: null, to: null };
+  }
+
+  function build ({ rows, columns, more }, enc, cfg, range = { from: null, to: null }) {
     const names = columns.map((c) => c.fieldName); const f = (enc.day || [])[0]; if (!f) return { empty: true };
     const at = (q) => (q ? resolve(q.name, names) : null); const df = at(f); const kf = at((enc.kind || [])[0]); const typeOf = (n) => (columns.find((c) => c.fieldName === n) || {}).dataType;
     const checked = (enc.checked || []).map((q) => ({ name: cleanName(q.name), f: at(q) })).filter((x) => x.f);
@@ -42,8 +49,10 @@
     cases.forEach((c) => { const x = days.get(c.t) || { t: c.t, checked: checked.map(() => null), rows: [], max: 0, cap: 0 }; x[c.k]++; days.set(c.t, x); });
     const timeCol = cols.find((c) => c.type === 'time'); const clock = (c) => (timeCol ? timeText(c.cells[timeCol.name]) : '');
     cases.forEach((c) => { c.clock = clock(c); }); cases.sort((a, b) => b.t - a.t || (a.clock < b.clock ? 1 : a.clock > b.clock ? -1 : 0));
-    const list = [...days.values()].sort((a, b) => a.t - b.t); const missing = []; if (list.length) for (let t = list[0].t; t < list[list.length - 1].t; t += DAY) if (!days.has(t)) missing.push(t);
-    return { days: list, byDay: days, missing, first: list.length ? list[0].t : null, last: list.length ? list[list.length - 1].t : null, cases, checked, cols, role, timeCol, bad, more };
+    const every = [...days.values()].sort((a, b) => a.t - b.t); const missing = []; if (every.length) for (let t = every[0].t; t < every[every.length - 1].t; t += DAY) if (!days.has(t)) missing.push(t);
+    // the period: a missing day at its edge still counts as missing
+    const inside = (t) => (range.from === null || t >= range.from) && (range.to === null || t <= range.to); const list = every.filter((x) => inside(x.t)); const gaps = missing.filter(inside); const all = [...list.map((x) => x.t), ...gaps];
+    return { days: list, byDay: new Map(list.map((x) => [x.t, x])), missing: list.length ? gaps : [], first: list.length ? Math.min(...all) : null, last: list.length ? Math.max(...all) : null, cases: cases.filter((c) => inside(c.t)), checked, cols, role, timeCol, bad, more, cut: range.to !== null, lastEver: every.length ? every[every.length - 1].t : null };
   }
   const people = (l) => new Set(l.map((c) => c.who).filter(Boolean)).size;
   // 2026-12-24 21:14:08 → 21:14:08
@@ -53,5 +62,5 @@
   const WORD = { max: 'Maximum', cap: 'Cap', ok: 'No breach' };
   function read (value) { const [a, b] = String(value ?? '').split('|'); return { floor: kindOf(a) || (/no|ok|none|clean/i.test(a) ? 'ok' : 'max'), day: parseIso((b || '').trim()) }; }
   const write = (s) => WORD[s.floor] + (s.day === null || s.day === undefined ? '' : ` | ${iso(s.day)}`);
-  window.LimitModel = { build, people, timeText, today, read, write, short, long, weekday, span, iso, DAY, MON };
+  window.LimitModel = { build, period, people, timeText, today, read, write, short, long, weekday, span, iso, DAY, MON };
 })();

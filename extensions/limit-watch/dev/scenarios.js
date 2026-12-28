@@ -17,8 +17,8 @@
     for (let i = days - 1; i >= 0; i--) { const back = last + i; const t = TODAY - back * DAY; const c = Math.round(2100 + r() * 700); const p = Math.round(c * (2 + r() * 0.3)); if (skip.includes(back)) continue; data.push([D(M, t), S(M, null), N(M, c), N(M, p), N(M, Math.round(p * (95 + r() * 60))), ...COLS.slice(5).map((x, j) => (TYPES[j + 5] === 'string' ? S(M, null) : N(M, null)))]); }
     cases.filter((c) => c[0] < last + days).forEach(([back, k, time, cu, ref, type, a, total, cap, max]) => data.push([D(M, TODAY - back * DAY), S(M, k), N(M, null), N(M, null), N(M, null), S(M, time), S(M, `CUSTOMER-${String(cu).padStart(3, '0')}`), S(M, `PAY-${String(ref).padStart(5, '0')}`), S(M, type), N(M, a), N(M, total), N(M, cap), N(M, max), N(M, total - (k === 'Maximum' ? max : cap)), S(M, a > (k === 'Maximum' ? max : cap) ? 'This payment alone' : 'Total of the day')]));
     const enc = (id, a, b) => COLS.slice(a, b).map((n) => ({ id, field: M.field(n) }));
-    return { columns: COLS, types: TYPES, data, encodings: [...enc('day', 0, 1), ...enc('kind', 1, 2), ...enc('checked', 2, 5), ...enc('details', 5, 15)], params: params || [{ name: 'Limit View', value: M.param('Limit View', 'Maximum') }, { name: 'Customer Search', value: '' }], filters,
-      config: { findParam: 'Customer Search', what: 'payment', checked: { 'Payments checked': { sub: 'without the ones taken back' }, 'Amount checked': { prefix: 'USD ', sub: 'all wallets of a customer, per day' } }, maxNote: 'set by the provider', capNote: 'set lower by the customer in the app', ...config } };
+    return { columns: COLS, types: TYPES, data, encodings: [...enc('day', 0, 1), ...enc('kind', 1, 2), ...enc('checked', 2, 5), ...enc('details', 5, 15)], params: params || [{ name: 'Limit View', value: M.param('Limit View', 'Maximum') }, { name: 'Customer Search', value: '' }, { name: 'Period', value: 'Last 30 days', list: ['Last 7 days', 'Last 30 days', 'Last month', 'All days'] }], filters,
+      config: { findParam: 'Customer Search', periodParam: 'Period', what: 'payment', checked: { 'Payments checked': { sub: 'without the ones taken back' }, 'Amount checked': { prefix: 'USD ', sub: 'all wallets of a customer, per day' } }, maxNote: 'set by the provider', capNote: 'set lower by the customer in the app', ...config } };
   }
   const VIEWS = ['floors', 'verdict', 'calendar', 'details'];
   VIEWS.forEach((view) => { MockTableau.scenario(view, (M) => sheet(M, { config: { view } })); });
@@ -26,8 +26,8 @@
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (a day is missing)', (M) => sheet(M, { days: 12, cases: [], skip: [5, 6], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (last days missing)', (M) => sheet(M, { days: 12, last: 5, cases: [], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (no rows)', (M) => ({ ...sheet(M, { config: { view } }), data: [] })); });
-  MockTableau.scenario('calendar (long)', (M) => sheet(M, { days: 120, config: { view: 'calendar' } }));
-  MockTableau.scenario('details (many)', (M) => sheet(M, { days: 60, cases: Array.from({ length: 900 }, (_, i) => [1 + (i % 50), i % 3 ? 'Cap' : 'Maximum', `${String(8 + (i % 12)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}:10`, i % 140, 1000 + i, 'Transfer', 200 + (i % 9) * 100, 5100 + (i % 9) * 100, 1000, 5000]), config: { view: 'details' } }));
+  MockTableau.scenario('calendar (long)', (M) => sheet(M, { days: 120, config: { view: 'calendar', periodParam: '' } }));
+  MockTableau.scenario('details (many)', (M) => sheet(M, { days: 60, cases: Array.from({ length: 900 }, (_, i) => [1 + (i % 50), i % 3 ? 'Cap' : 'Maximum', `${String(8 + (i % 12)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}:10`, i % 140, 1000 + i, 'Transfer', 200 + (i % 9) * 100, 5100 + (i % 9) * 100, 1000, 5000]), config: { view: 'details', periodParam: '' } }));
   MockTableau.scenario('no parameter', (M) => sheet(M, { params: [], config: { view: 'floors' } }));
   MockTableau.scenario('first look', (M) => ({ ...sheet(M, {}), config: undefined }));
   MockTableau.scenario('empty', () => ({ columns: [], data: [], encodings: [] }));

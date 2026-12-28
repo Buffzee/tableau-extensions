@@ -8,7 +8,7 @@
 
 (function () {
   const DEFAULTS = {
-    view: 'floors', param: 'Limit View', findParam: '',
+    view: 'floors', param: 'Limit View', findParam: '', periodParam: '',
     title: 'Limit Watch', showTitle: false, titleSize: 16, headRoom: 0, info: '', infoColor: '#6b6a66', infoFill: false, note: '',
     maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
@@ -20,15 +20,16 @@
     fontFamily: 'lato', textSize: 100, background: 'transparent', bgColor: '#ffffff'
   };
   const $ = (id) => document.getElementById(id); const { esc } = VizSheet; const box = $('view');
-  let state = { floor: 'max', day: null }; let find = ''; let page = 0; let shown = 200; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
+  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let page = 0; let shown = 200; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
 
   // ================================================================ the choice, shared by a parameter
   const nameIs = (p, n) => !!n && p.name.trim().toLowerCase() === String(n).trim().toLowerCase();
   async function params (listen) {
     let l = []; try { l = await sheet.worksheet.getParametersAsync(); } catch (e) { /* none */ }
-    const c = sheet.cfg; const p = l.find((x) => nameIs(x, c.param)); const q = l.find((x) => nameIs(x, c.findParam)); noParam = !p;
+    const c = sheet.cfg; const p = l.find((x) => nameIs(x, c.param)); const q = l.find((x) => nameIs(x, c.findParam)); const r = l.find((x) => nameIs(x, c.periodParam)); noParam = !p;
     if (p) state = LimitModel.read(p.currentValue.value); find = q ? String(q.currentValue.value ?? '').trim() : ''; if (/^(all|\(all\)|null|%null%)$/i.test(find)) find = '';
-    if (listen !== false) [p, q].forEach((x) => { if (!x || heard.has(x.name)) return; heard.add(x.name); try { x.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { await params(false); sheet.render(); }); } catch (e) { /* not in this version */ } });
+    const was = period; period = r ? String(r.currentValue.value ?? '') : ''; if (was !== period) { page = 0; if (sheet.data) sheet.model = build(sheet.data, sheet.enc, c); } // the days are here already: a period needs no new query
+    if (listen !== false) [p, q, r].forEach((x) => { if (!x || heard.has(x.name)) return; heard.add(x.name); try { x.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { await params(false); sheet.render(); }); } catch (e) { /* not in this version */ } });
   }
   async function choose (next) {
     state = { ...state, ...next }; shown = 200; sheet.render(); // at once here; the other sheets follow through the parameter
@@ -37,11 +38,11 @@
 
   // ================================================================ data
   function build (data, enc, cfg) {
-    const m = LimitModel.build(data, enc, cfg); m.missing = m.missing || []; m.open = true; m.late = 0; if (m.days && m.days.length) checkEnd(m); return m;
+    const m = LimitModel.build(data, enc, cfg, LimitModel.period(period)); m.missing = m.missing || []; m.open = !m.cut; m.late = 0; if (m.days && m.days.length) checkEnd(m); return m;
   }
   // is the last day on the sheet the last one that was checked, or did a filter cut the period? Without an answer nothing is reported as late
   async function checkEnd (m) {
-    let open = false;
+    if (m.cut) return; let open = false;
     try {
       const l = await sheet.worksheet.getFiltersAsync(); const f = l.filter((x) => VizSheet.same(VizSheet.cleanName(x.fieldName), VizSheet.cleanName((sheet.enc.day[0] || {}).name))); const end = LimitModel.today() - LimitModel.DAY;
       open = f.every((x) => { if (/relative/i.test(x.filterType)) return /curr|lastn|todate/i.test(String(x.rangeType).replace(/[^a-z]/gi, '')); if (/range/i.test(x.filterType)) { const v = x.maxValue && (x.maxValue.value ?? x.maxValue.nativeValue); const t = v instanceof Date ? v.getTime() : Date.parse(v); return !(t < Math.min(end, m.last + LimitModel.DAY)); } return !!x.isAllSelected; });
@@ -89,7 +90,7 @@
   const sheet = VizSheet.start({ defaults: DEFAULTS, needs: (enc) => (enc.day || []).length, build, render, dialog: { width: 640, height: 780 },
     context: (m) => ({ checked: (m.checked || []).map((x) => x.name), cols: (m.cols || []).map((x) => ({ name: x.name, type: x.type })), roles: Object.fromEntries(Object.entries(m.role || {}).map(([k, v]) => [k, v ? v.name : ''])) }) });
   // the settings can name another parameter
-  let named = ''; const again = async () => { const n = sheet.cfg.param + '|' + sheet.cfg.findParam; if (n === named) return; named = n; await params(); drawn = ''; sheet.render(); };
+  let named = ''; const again = async () => { const n = [sheet.cfg.param, sheet.cfg.findParam, sheet.cfg.periodParam].join('|'); if (n === named) return; named = n; await params(); drawn = ''; sheet.render(); };
   sheet.ready.then(() => { again(); try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* none */ } });
   box.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

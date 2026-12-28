@@ -4,16 +4,16 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Limit Watch (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.1.0"></script>
-  <script src="../../shared/member-colors.js?v=1.1.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
-  <script src="../../shared/row-order.js?v=1.1.0" defer></script>
-  <script src="./format.js?v=1.1.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/member-colors.js?v=1.2.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
+  <script src="../../shared/row-order.js?v=1.2.0" defer></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -59,6 +59,7 @@
           <h2>Parameters</h2>
           <p class="fx-hint">Text parameters of the workbook. They connect the sheets: write the same names on each.</p>
           <label class="fx-field">What the viewer chose <input type="text" name="param" maxlength="60" /></label>
+          <label class="fx-field">Period <small>(optional: with values such as Last 30 days, This month, All days)</small><input type="text" name="periodParam" maxlength="60" /></label>
           <label class="fx-field">Search <small>(optional: the list shows only what holds this text)</small><input type="text" name="findParam" maxlength="60" /></label>
         </section>
       </div>
