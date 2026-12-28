@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Limit Watch</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
+  <script src="../../shared/copy-text.js?v=1.0.0"></script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
+  <script src="../../shared/row-order.js?v=1.0.0" defer></script>
+  <script src="./format.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Limit Watch</h1>
+      <p>Changes preview live on the sheet.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="view" class="on">View</button>
+        <button type="button" data-tab="words">Words</button>
+        <button type="button" data-tab="columns">Columns</button>
+        <button type="button" data-tab="look">Look</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="view">
+        <section>
+          <h2>What this sheet shows</h2>
+          <label class="fx-field">View <select name="view"><option value="verdict">Verdict: the result in one line</option><option value="floors">Floors: three buttons</option><option value="calendar">Calendar: every checked day</option><option value="details">Details: the list</option></select></label>
+          <div data-for="verdict">
+            <label class="fx-check"><input type="checkbox" name="showFacts" /> What was checked, beside the result</label>
+            <label class="fx-field" id="factsAtField">It starts at <small>(% of the width)</small><input type="range" name="factsAt" min="30" max="80" step="0.5" /></label>
+          </div>
+          <div data-for="floors">
+            <label class="fx-check"><input type="checkbox" name="showLines" /> Lines with the names of the limits</label>
+            <label class="fx-check"><input type="checkbox" name="showExamples" /> Examples</label>
+            <label class="fx-check"><input type="checkbox" name="showPills" /> Button texts <small>(Show list, Shown below)</small></label>
+          </div>
+          <div data-for="calendar">
+            <div class="fx-grid">
+              <label class="fx-field">Week starts on <select name="weekStart"><option value="0">Sunday</option><option value="1">Monday</option><option value="6">Saturday</option></select></label>
+              <label class="fx-field">Weeks shown <select name="weeks"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+            </div>
+            <label class="fx-check"><input type="checkbox" name="showLegend" /> Legend</label>
+            <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can click a day <small>(the list then shows that day)</small></label>
+          </div>
+          <div data-for="details">
+            <label class="fx-check"><input type="checkbox" name="showBar" /> Bars</label>
+            <label class="fx-check"><input type="checkbox" name="showSave" /> Download button</label>
+          </div>
+        </section>
+        <section>
+          <h2>Parameters</h2>
+          <p class="fx-hint">Text parameters of the workbook. They connect the sheets: write the same names on each.</p>
+          <label class="fx-field">What the viewer chose <input type="text" name="param" maxlength="60" /></label>
+          <label class="fx-field">Search <small>(optional: the list shows only what holds this text)</small><input type="text" name="findParam" maxlength="60" /></label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="words" hidden>
+        <section>
+          <h2>What is counted</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Who <small>(one)</small><input type="text" name="who" maxlength="30" /></label>
+            <label class="fx-field">What <small>(one)</small><input type="text" name="what" maxlength="30" /></label>
+          </div>
+        </section>
+        <section>
+          <h2>The three floors</h2>
+          <div class="fx-grid"><label class="fx-field">Top <input type="text" name="maxTitle" dir="auto" maxlength="40" /></label><label class="fx-field">Its example <input type="text" name="maxExample" dir="auto" maxlength="90" /></label></div>
+          <div class="fx-grid"><label class="fx-field">Middle <input type="text" name="capTitle" dir="auto" maxlength="40" /></label><label class="fx-field">Its example <input type="text" name="capExample" dir="auto" maxlength="90" /></label></div>
+          <div class="fx-grid"><label class="fx-field">Bottom <input type="text" name="okTitle" dir="auto" maxlength="40" /></label><label class="fx-field">Its example <input type="text" name="okExample" dir="auto" maxlength="90" /></label></div>
+        </section>
+        <section>
+          <h2>The two limits</h2>
+          <div class="fx-grid"><label class="fx-field">Upper limit <input type="text" name="maxName" dir="auto" maxlength="30" /></label><label class="fx-field">Beside it <input type="text" name="maxNote" dir="auto" maxlength="60" /></label></div>
+          <div class="fx-grid"><label class="fx-field">Lower limit <input type="text" name="capName" dir="auto" maxlength="30" /></label><label class="fx-field">Beside it <input type="text" name="capNote" dir="auto" maxlength="60" /></label></div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="columns" hidden>
+        <section>
+          <h2>Checked</h2>
+          <p class="fx-hint">The measures on Checked. Numbers of the days are added up, so leave out the ones where that is wrong, e.g. customers who come back on another day.</p>
+          <div id="checked"></div>
+          <div class="fx-grid"><label class="fx-field">Name of the number of days <input type="text" name="daysLabel" maxlength="40" /></label></div>
+        </section>
+        <section>
+          <h2>Columns of the list</h2>
+          <div id="cols"></div>
+          <div class="fx-grid"><label class="fx-field">Name of the day <input type="text" name="dayLabel" maxlength="40" /></label><label class="fx-field">Name of the bar <input type="text" name="barLabel" maxlength="60" /></label></div>
+        </section>
+        <section>
+          <h2>Which column is which</h2>
+          <p class="fx-hint">Found by their names. Choose another one when the guess is wrong.</p>
+          <div class="fx-grid" id="roles"></div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="look" hidden>
+        <section>
+          <h2>Look</h2>
+          <div class="fx-grid">
+            <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
+            <label class="fx-field">Text size <select name="textSize"><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="120">120%</option><option value="135">135%</option></select></label>
+            <label class="fx-field">Corners <select name="corners"><option value="square">Square</option><option value="soft">Slightly rounded</option><option value="round">Round</option></select></label>
+          </div>
+          <div class="fx-grid">
+            <label class="fx-color"><input type="color" name="maxColor" /> Above the upper limit</label>
+            <label class="fx-color"><input type="color" name="capColor" /> Above the lower limit</label>
+            <label class="fx-color"><input type="color" name="okColor" /> No breach</label>
+            <label class="fx-color"><input type="color" name="navy" /> Chosen, with nothing on it</label>
+            <label class="fx-color"><input type="color" name="accent" /> Download button</label>
+          </div>
+          <label class="fx-check"><input type="checkbox" name="animate" /> Short motion when the sheet opens</label>
+          <div class="fx-grid">
+            <label class="fx-field">Background <select name="background"><option value="transparent">Transparent</option><option value="white">White</option><option value="custom">Custom color</option></select></label>
+            <label class="fx-color" id="bgColorField">Background <input type="color" name="bgColor" /></label>
+          </div>
+        </section>
+        <section>
+          <h2>Title</h2>
+          <label class="fx-check"><input type="checkbox" name="showTitle" /> Title</label>
+          <div class="fx-grid">
+            <label class="fx-field">Title <input type="text" name="title" dir="auto" maxlength="80" /></label>
+            <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
+          </div>
+          <label class="fx-field">Info text <small>(optional: shows ⓘ, this text on hover)</small><textarea name="info" rows="3" dir="auto"></textarea></label>
+          <div class="fx-grid">
+            <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>
+            <label class="fx-check"><input type="checkbox" name="infoFill" /> Filled ⓘ <small>(easier to see)</small></label>
+          </div>
+          <label class="fx-field">Line under it <small>(optional)</small><input type="text" name="note" dir="auto" maxlength="240" /></label>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Ready-made looks</h2>
+          <div class="looks" id="looks"></div>
+        </section>
+        <section>
+          <h2>Use this setup on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds everything, the view too. After pasting it on a copy of the sheet, choose the other view.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>

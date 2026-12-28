@@ -1,0 +1,19 @@
+{
+  "name": "Limit Watch",
+  "manifestName": "LimitWatch",
+  "version": "1.0.0",
+  "description": "A daily check of limits as a small app: a verdict in one line, three floors that work as buttons, a calendar of the checked days, and a list that says why it is empty.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "formatDialog": true,
+  "previewPages": ["index.html", "format.html"],
+  "encodings": [
+    { "id": "day", "name": "Day", "maxCount": 1, "icon": "letter-x", "roles": ["discrete-dimension", "continuous-dimension"], "tooltip": "The day that was checked, as an exact date. Every checked day has a row, also when nothing was found." },
+    { "id": "kind", "name": "Limit Passed", "maxCount": 1, "roles": ["discrete-dimension"], "tooltip": "Which limit was passed: Maximum or Cap. Empty in the row of the day itself." },
+    { "id": "checked", "name": "Checked", "dataType": "numeric", "maxCount": 4, "icon": "metric", "roles": ["continuous-measure"], "tooltip": "What was checked that day, e.g. the number of orders and their amount." },
+    { "id": "details", "name": "Details", "maxCount": 20, "icon": "grid", "tooltip": "What the list shows about each case: time, account, number, amounts, both limits." }
+  ],
+  "summary": "Did anyone pass a limit, and was every day checked? A verdict in one line, three floors that work as buttons, a calendar of the checked days, and a list that says why it is empty.",
+  "image": "guide-images/floors.png",
+  "imageAlt": "Three floors, one above the other: above the maximum, above the cap only and no breach, each with its number and a button"
+}

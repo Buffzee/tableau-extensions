@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Limit Watch</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Limit Watch</h1>
+    <p class="lead">A daily check of limits that feels like a small app: did anyone pass a limit, was every day checked, and who was it? When nothing was found, it says so. The pictures use a made-up wallet app.</p>
+    <img class="w760" src="guide-images/floors.png" width="760" alt="Three floors, one above the other: above the maximum, above the cap only and no breach, each with its number and a button." />
+    <p class="cap"><a href="#code">Copy the style code of the pictures</a></p>
+    <nav class="toc"><a href="#views">1. Four views</a><a href="#data">2. The data</a><a href="#add">3. Add it</a><a href="#connect">4. Connect the sheets</a><a href="#empty">5. When it is empty</a><a href="#words">6. Words and columns</a><a href="#search">7. Search</a><a href="#code">Style code</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="views">1. Four views of one sheet</h2>
+    <p>Make one sheet, duplicate it, and choose another view on each copy: <b>Format Extension</b> → <b>View</b>.</p>
+    <h3>Verdict</h3>
+    <img class="w760" src="guide-images/verdict.png" width="760" alt="One line: 1 customer passed the maximum limit, and beside it the days, payments and amount that were checked." />
+    <p>The result in one line. Green: nobody passed the upper limit. Red: somebody did. Amber: a day was not checked, so nobody can be sure.</p>
+    <h3>Floors</h3>
+    <p>The picture at the top. Each floor is a button for the list. A chosen floor with a 0 stays dark blue, so a zero never looks like an alarm.</p>
+    <h3>Calendar</h3>
+    <img class="w760" src="guide-images/calendar.png" width="760" alt="A calendar of the checked days: green with a tick, amber and red with the number of cases." />
+    <p>One tile per day. Hover shows what was checked, a click shows that day in the list, and a second click shows all days again. After more weeks than fit, arrows appear.</p>
+    <h3>Details</h3>
+    <img class="w760" src="guide-images/details.png" width="760" alt="The list of the payments above the maximum, each with a bar against both limits." />
+    <p>One row per case. The bar is the total of the day, the thin mark the lower limit, the thick mark the upper limit. The button at the top right saves the list as a CSV file.</p>
+
+    <h2 id="data">2. What the data looks like</h2>
+    <p>Two kinds of rows in one table. The first kind is what makes "nothing found" trustworthy:</p>
+    <div class="tbl"><table>
+      <tr><th>Day</th><th>Limit Passed</th><th>Payments checked</th><th>Customer ID</th><th>Total of the day</th><th>Means</th></tr>
+      <tr><td>24 Jan</td><td></td><td>5,310</td><td></td><td></td><td>This day was checked</td></tr>
+      <tr><td>24 Jan</td><td>Maximum</td><td></td><td>CUSTOMER-001</td><td>5,600</td><td>One case above the upper limit</td></tr>
+      <tr><td>24 Jan</td><td>Cap</td><td></td><td>CUSTOMER-002</td><td>1,250</td><td>One case above the lower limit only</td></tr>
+    </table></div>
+    <ol class="n">
+      <li>Write a row for <b>every checked day</b>, also when nothing was found. Leave Limit Passed empty there.</li>
+      <li>Write a row for each case, with <b>Maximum</b> or <b>Cap</b> in Limit Passed.</li>
+      <li>A day without any row counts as <b>not checked</b>.</li>
+    </ol>
+
+    <h2 id="add">3. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/LimitWatch.trex" download>download LimitWatch.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the places to click in Tableau, numbered 1 to 5." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>LimitWatch.trex</code> and allow it.</li>
+      <li>Drag the day to <b>Day</b>. Right-click the pill and choose <b>Exact Date</b>.</li>
+      <li>Drag Limit Passed to <b>Limit Passed</b>, the numbers of the day to <b>Checked</b>, and the columns of a case to <b>Details</b>.</li>
+    </ol>
+    <p>Put an ID of the case on Details. Without it, Tableau adds similar cases into one row.</p>
+
+    <h2 id="connect">4. Connect the sheets</h2>
+    <p>A click is kept in a text parameter, so all four sheets agree and Tableau doesn't have to read the data again.</p>
+    <ol class="n">
+      <li>Create a parameter: data type <b>String</b>, allowable values <b>All</b>, name <code>Limit View</code>, value <code>Maximum</code>.</li>
+      <li>In Format Extension → View, <b>What the viewer chose</b> holds the same name on every sheet.</li>
+      <li>Put the sheets on a dashboard. You don't need a dashboard action.</li>
+    </ol>
+    <img src="guide-images/format-view.png" width="560" alt="Format window, View tab: the view, its options, and the two parameters." />
+
+    <h2 id="empty">5. When nothing was found</h2>
+    <p>An empty table looks broken. This one says why it is empty:</p>
+    <img class="w760" src="guide-images/empty.png" width="760" alt="A green shield: No payment passed the maximum limit, and every day in this period was checked." />
+    <p>It only says that after counting the days. When some are missing, it names them, and the verdict turns amber:</p>
+    <img class="w760" src="guide-images/missing.png" width="760" alt="An amber line: no customer passed the maximum limit on the checked days, two days were not checked." />
+
+    <h2 id="words">6. Words and columns</h2>
+    <div class="split"><img src="guide-images/format-columns.png" width="560" alt="Format window, Columns tab: the measures, and the columns with their names, kinds and an eye." />
+      <ol class="n">
+        <li><b>Words</b>: who and what is counted (customer, payment), the names of the floors and limits, the examples.</li>
+        <li><b>Columns</b>: name, order, kind, and an eye to hide one.</li>
+        <li><b>Which column is which</b>: found by the names. Choose another one if the bar is missing or wrong.</li>
+      </ol></div>
+    <p>Names are filled in automatically. A measure with customers in its name stays out of the verdict: over several days, one customer would count more than once.</p>
+
+    <h2 id="search">7. Search for one customer</h2>
+    <p>Create a second text parameter, e.g. <code>Customer Search</code>, and write its name under View → <b>Search</b>. Show it as a box with the <a href="../filter-bar/guide.html">Filter Bar</a> or as a parameter control. The list then shows only rows that hold the text. The other views keep the whole picture.</p>
+
+    <h2 id="code">Style code: get the look of the pictures</h2>
+    <ol class="n">
+      <li>Put your fields on the shelves first (step 3). A code brings the look, not the data.</li>
+      <li>Copy a code below. For your own names, open <b>Put your own names in</b>: the code changes while you type.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <p class="cap">On a sheet you have changed before, press <b>Reset to defaults</b> at the bottom of the window first. A code only changes the settings it holds.</p>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address and full data access:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/limit-watch/</code></p>
+    <p>The page loads from GitHub Pages and runs inside Tableau. It sends your data nowhere: its code makes no network calls.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>The field on Day is not an exact date</td><td>Right-click the pill on Day and choose Exact Date.</td></tr>
+      <tr><td>A click changes only its own sheet</td><td>The parameter is missing, or its name is written differently on one of the sheets (section 4).</td></tr>
+      <tr><td>Days are "not checked" although they were</td><td>The data has no row for them (section 2). A filter on another field can also take the rows of the days away, because those rows have no customer: use the search instead.</td></tr>
+      <tr><td>Fewer cases than expected</td><td>Put the ID of the case on Details, so Tableau doesn't add rows together.</td></tr>
+      <tr><td>No bar against the limits</td><td>Columns → Which column is which. The total and at least one limit must be numbers.</td></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.0.0"></script>
+  <script src="../../shared/copy-text.js?v=1.0.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.0"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

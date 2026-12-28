@@ -1,0 +1,48 @@
+# Limit Watch for Tableau
+
+Did anyone pass a limit, and was every day checked? A verdict in one line, three floors that work as buttons, a calendar of the checked days, and a list that says why it is empty.
+
+![Three floors, one above the other: above the maximum, above the cap only and no breach](guide-images/floors.png)
+
+**[Download the .trex](https://buffzee.github.io/tableau-extensions/)** · **[How to use, with pictures](https://buffzee.github.io/tableau-extensions/extensions/limit-watch/guide.html)** · **[Try it in the browser](https://buffzee.github.io/tableau-extensions/extensions/limit-watch/dev/preview.html)**
+
+## Quick start
+
+Needs Tableau 2024.2 or later.
+
+1. Open the [home page](https://buffzee.github.io/tableau-extensions/) and press **Download .trex**.
+2. In a worksheet: Marks card → mark type → **Viz Extensions → Add Extension → Access Local Viz Extensions**, and pick the file.
+3. Drag the day (exact date) to **Day**, the name of the limit to **Limit Passed**, the numbers of the day to **Checked**, the columns of a case to **Details**.
+4. Create a text parameter named `Limit View`.
+5. Duplicate the sheet and choose another view on each copy.
+
+## Shelves
+
+| Shelf | What it does |
+|---|---|
+| Day | The checked day. Every checked day needs a row, also when nothing was found |
+| Limit Passed | `Maximum` or `Cap` in the row of a case, empty in the row of the day |
+| Checked | Up to 4 measures of the day, e.g. payments and their amount |
+| Details | Up to 20 columns of a case: time, IDs, amounts, both limits |
+
+## Settings
+
+| Tab | What you set |
+|---|---|
+| View | Verdict, floors, calendar or details, with its options; the parameter that connects the sheets; the parameter of the search |
+| Words | Who and what is counted, names and examples of the floors, names of the limits |
+| Columns | Measures of the day, columns of the list (name, kind, order, hidden), which column is the total and which are the limits |
+| Look | Font, text size, corners, colors, background, title, Info text (ⓘ) |
+| Presets | Ready-made looks, and a style code to copy the setup to another sheet |
+
+## How it works
+
+- **Nothing found is an answer.** The list says it only when the days were really checked. A missing day is named, and the verdict turns amber.
+- **A choice is a parameter:** `Maximum`, `Cap`, `No breach`, or with a day: `Cap | 2027-01-16`. The sheets listen to it and do not read their data again.
+- **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
+- **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
+- **The CSV file** is made in the browser from the rows on the sheet.
+
+## Files
+
+`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks.
