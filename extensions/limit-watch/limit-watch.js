@@ -66,7 +66,7 @@
   function render (m, cfg) {
     style(cfg); InfoText.hide(); tip(); $('empty').hidden = true; if (!m) return; const view = ROOM[cfg.view] ? cfg.view : 'floors';
     // with a strip on top the sheet can lie over a title of the dashboard: the buttons then stand beside that title
-    const t = $('title'); const strip = +cfg.headRoom || 0; const saves = view === 'details' && strip > 0 && cfg.showSave && m.days && m.days.length > 0; t.hidden = !(cfg.showTitle || cfg.info || strip); t.classList.toggle('strip', strip > 0); t.style.height = strip ? strip + 'px' : '';
+    const t = $('title'); const strip = +cfg.headRoom || 0; const saves = view === 'details' && strip > 0 && cfg.showSave && m.days && LimitViews.listed(m, state, find) > 0; t.hidden = !(cfg.showTitle || cfg.info || strip); t.classList.toggle('strip', strip > 0); t.style.height = strip ? strip + 'px' : '';
     if (!t.hidden) { t.innerHTML = `${cfg.showTitle ? `<span dir="auto">${esc(cfg.title || DEFAULTS.title)}</span>` : ''}${strip ? '<span class="sp"></span>' : ''}${saves ? LimitViews.saveButton() : ''}${InfoText.icon(cfg.title, cfg.info)}`; InfoText.wire(t, cfg.title, cfg.info); }
     const warn = noParam && ExtMenu.authoring() && view !== 'verdict' ? `The workbook has no text parameter named "${cfg.param}": a click works on this sheet only.` : ''; $('note').hidden = !(cfg.note || warn); $('note').textContent = warn || cfg.note;
     if (m.error) { say('<b>Could not read the data.</b><br>' + esc(m.error)); return; }
@@ -99,5 +99,5 @@
   $('title').addEventListener('click', (e) => { if (e.target.closest('[data-save]')) save(); });
   box.addEventListener('pointermove', (e) => { const x = e.target.closest('[data-day], [data-gap]'); if (x && sheet.model && sheet.model.byDay) tip(LimitViews.dayTip(sheet.model, sheet.cfg, +(x.dataset.day || x.dataset.gap)), e); else tip(); }); box.addEventListener('pointerleave', () => tip());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.day !== null) choose({ day: null }); });
-  ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, state.day !== null && { label: 'Show all days', icon: 'clear', action: () => choose({ day: null }) }, sheet.cfg.view === 'details' && sheet.model && sheet.model.days && { label: 'Download this list', icon: 'download', action: save }]);
+  ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, state.day !== null && { label: 'Show all days', icon: 'clear', action: () => choose({ day: null }) }, sheet.cfg.view === 'details' && sheet.model && sheet.model.days && LimitViews.listed(sheet.model, state, find) > 0 && { label: 'Download this list', icon: 'download', action: save }]);
 })();

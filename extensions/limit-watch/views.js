@@ -112,6 +112,7 @@
     const shownCols = m.checked.map((x, i) => ({ ...x, i, o: checkedOf(c, x.name) })).filter((x) => x.o.table !== 'no'); const by = shownCols.find((x) => c.dayBar && same(x.name, c.dayBar)) || shownCols.find((x) => inVerdict(c, x)); const top = by ? Math.max(...m.days.map((d) => d.checked[by.i] || 0)) || 1 : 1; const lab = (x) => (x.o.label || pretty(x.name)) + (x.o.prefix ? ` (${x.o.prefix.trim()})` : '');
     return head(`${name}  ·  ${esc(many(l.length, 'day'))}, newest first. One row = one day that was checked.${q ? ' The search works in the other two lists.' : ''}`, s, '', c.showSave) + `<div class="sc green" tabindex="-1"><table><thead><tr><th>${esc(c.dayLabel)}</th>${shownCols.map((x) => `<th class="e" dir="auto">${esc(lab(x))}</th>`).join('')}${by && c.showBar ? `<th dir="auto">${esc(by.o.label || pretty(by.name))}, compared by day</th>` : ''}<th>Result</th></tr></thead><tbody>${l.slice(0, shown).map((d, i) => `<tr style="--i:${i}"><td class="s">${esc(L.weekday(d.t))}, ${esc(long(d.t))}</td>${shownCols.map((x) => `<td class="e">${d.checked[x.i] === null ? '–' : esc(big(d.checked[x.i]))}</td>`).join('')}${by && c.showBar ? `<td style="width:30%"><div class="bu plain"><i style="width:${((d.checked[by.i] || 0) / top * 100).toFixed(1)}%"></i></div></td>` : ''}<td><span class="tag">Checked, no breach</span></td></tr>`).join('')}</tbody></table>${l.length > shown ? '<button type="button" class="more" data-more>Show more days</button>' : ''}</div>`;
   }
+  const listed = (m, s, find) => (s.floor === 'ok' ? m.days.filter((d) => !d.max && !d.cap && (s.day === null || d.t === s.day)).length : filterCases(m, s, find).length);
   // the list as a file: the same rows, columns and order as on the screen, all of them
   function csv (m, c, s, find) {
     // text that a spreadsheet would read as a formula gets an apostrophe in front; the byte order mark keeps Arabic readable in Excel
@@ -120,5 +121,5 @@
     else { const cols = columns(m, c).filter((x) => x.type !== 'bar'); rows = [cols.map((x) => x.label), ...filterCases(m, s, find).map((x) => cols.map((y) => (y.type === 'day' ? L.iso(x.t) : y.type === 'time' ? L.timeText(x.cells[y.name]) : x.cells[y.name].v ?? x.cells[y.name].t)))]; }
     return '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
   }
-  window.LimitViews = { saveButton, verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
+  window.LimitViews = { listed, saveButton, verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
 })();
