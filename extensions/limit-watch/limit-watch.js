@@ -9,7 +9,7 @@
 (function () {
   const DEFAULTS = {
     view: 'floors', param: 'Limit View', findParam: '',
-    title: 'Limit Watch', showTitle: false, titleSize: 16, info: '', infoColor: '#6b6a66', infoFill: false, note: '',
+    title: 'Limit Watch', showTitle: false, titleSize: 16, headRoom: 0, info: '', infoColor: '#6b6a66', infoFill: false, note: '',
     maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
     who: 'customer', what: 'transaction', daysLabel: 'Days checked', dayLabel: 'Date', barLabel: 'Total against the two limits',
@@ -64,12 +64,14 @@
   function say (html) { $('empty').innerHTML = `<div>${html}</div>`; $('empty').hidden = false; box.innerHTML = ''; drawn = ''; }
   function render (m, cfg) {
     style(cfg); InfoText.hide(); tip(); $('empty').hidden = true; if (!m) return; const view = ROOM[cfg.view] ? cfg.view : 'floors';
-    const t = $('title'); t.hidden = !(cfg.showTitle || cfg.info); if (!t.hidden) { t.innerHTML = `${cfg.showTitle ? `<span dir="auto">${esc(cfg.title || DEFAULTS.title)}</span>` : ''}${InfoText.icon(cfg.title, cfg.info)}`; InfoText.wire(t, cfg.title, cfg.info); }
+    // with a strip on top the sheet can lie over a title of the dashboard: the buttons then stand beside that title
+    const t = $('title'); const strip = +cfg.headRoom || 0; const saves = view === 'details' && strip > 0 && cfg.showSave && m.days && m.days.length > 0; t.hidden = !(cfg.showTitle || cfg.info || strip); t.classList.toggle('strip', strip > 0); t.style.height = strip ? strip + 'px' : '';
+    if (!t.hidden) { t.innerHTML = `${cfg.showTitle ? `<span dir="auto">${esc(cfg.title || DEFAULTS.title)}</span>` : ''}${strip ? '<span class="sp"></span>' : ''}${saves ? LimitViews.saveButton() : ''}${InfoText.icon(cfg.title, cfg.info)}`; InfoText.wire(t, cfg.title, cfg.info); }
     const warn = noParam && ExtMenu.authoring() && view !== 'verdict' ? `The workbook has no text parameter named "${cfg.param}": a click works on this sheet only.` : ''; $('note').hidden = !(cfg.note || warn); $('note').textContent = warn || cfg.note;
     if (m.error) { say('<b>Could not read the data.</b><br>' + esc(m.error)); return; }
     if (m.empty) { say('<b>Drag the day of the check onto Day</b><br>Then Limit Passed, Checked and Details.'); return; }
     if (m.bad && !m.days.length) { say('<b>The field on Day is not an exact date.</b><br>Right-click the pill and choose Exact Date.'); return; }
-    fit(cfg, view); const html = view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, cfg, state, find, shown) : LimitViews.floors(m, cfg, state);
+    fit(cfg, view); const html = view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown) : LimitViews.floors(m, cfg, state);
     if (html === drawn) return; const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : '');
     box.className = `lw v-${view}${!cfg.showFacts ? ' no-facts' : ''}${first && cfg.animate ? ' in' : ''}${cfg.animate && view === 'details' ? ' new' : ''}`; const on = (c) => (light(c) ? '#14171f' : '#fff');
     box.innerHTML = html; drawn = html; box.querySelectorAll('.fl').forEach((x) => { const c = x.classList.contains('calm') ? cfg.navy : cfg[{ max: 'maxColor', cap: 'capColor', ok: 'okColor' }[x.dataset.floor]]; x.style.setProperty('--on', on(MemberColors.hex(c) || '#1f2a44')); });
@@ -93,6 +95,7 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.floor) { if (d.floor !== state.floor || state.day !== null) choose({ floor: d.floor, day: null }); } else if (d.go) choose({ floor: d.go }); else if (d.clear) choose({ day: null }); else if (d.day) { const t = +d.day; const x = sheet.model.byDay.get(t); choose(state.day === t ? { day: null } : { day: t, floor: x.max ? 'max' : x.cap ? 'cap' : 'ok' }); } else if (d.page) { page = Math.max(0, page + +d.page); sheet.render(); } else if ('more' in d) { shown += 200; const s = box.querySelector('.sc').scrollTop; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; } else if ('save' in d) save(); else if (d.copy) { if (await copyText(d.copy)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); } }
   });
+  $('title').addEventListener('click', (e) => { if (e.target.closest('[data-save]')) save(); });
   box.addEventListener('pointermove', (e) => { const x = e.target.closest('[data-day], [data-gap]'); if (x && sheet.model && sheet.model.byDay) tip(LimitViews.dayTip(sheet.model, sheet.cfg, +(x.dataset.day || x.dataset.gap)), e); else tip(); }); box.addEventListener('pointerleave', () => tip());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.day !== null) choose({ day: null }); });
   ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, state.day !== null && { label: 'Show all days', icon: 'clear', action: () => choose({ day: null }) }, sheet.cfg.view === 'details' && sheet.model && sheet.model.days && { label: 'Download this list', icon: 'download', action: save }]);

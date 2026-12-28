@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Limit Watch</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.0.0"></script>
-  <script src="../../shared/copy-text.js?v=1.0.0"></script>
-  <script src="../../shared/member-colors.js?v=1.0.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
-  <script src="../../shared/row-order.js?v=1.0.0" defer></script>
-  <script src="./format.js?v=1.0.0" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.0"></script>
+  <script src="../../shared/copy-text.js?v=1.1.0"></script>
+  <script src="../../shared/member-colors.js?v=1.1.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
+  <script src="../../shared/row-order.js?v=1.1.0" defer></script>
+  <script src="./format.js?v=1.1.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -129,6 +129,7 @@
             <label class="fx-field">Title <input type="text" name="title" dir="auto" maxlength="80" /></label>
             <label class="fx-field">Title size <select name="titleSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
           </div>
+          <label class="fx-field">Empty strip at the top <small>(pixels; for a title of the dashboard behind the sheet: ⓘ and the download button move into it)</small><input type="number" name="headRoom" min="0" max="120" /></label>
           <label class="fx-field">Info text <small>(optional: shows ⓘ, this text on hover)</small><textarea name="info" rows="3" dir="auto"></textarea></label>
           <div class="fx-grid">
             <label class="fx-color">ⓘ color <input type="color" name="infoColor" /></label>

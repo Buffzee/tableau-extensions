@@ -7,7 +7,7 @@
   const TYPES = [['text', 'Text'], ['code', 'ID, with a copy button'], ['time', 'Time'], ['date', 'Date'], ['amount', 'Number'], ['above', 'Number in color']]; const ROLES = [['whoCol', 'who', 'Who'], ['totalCol', 'total', 'Total of the day'], ['capCol', 'cap', 'Lower limit'], ['maxCol', 'max', 'Upper limit']];
   const opt = (v, t, now) => `<option value="${esc(v)}" ${String(v) === String(now ?? '') ? 'selected' : ''}>${esc(t)}</option>`; const pretty = (n) => { const s = String(n).replace(/_/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
   const fd = FormatDialog.start({
-    prefix: 'LW1', name: 'Limit Watch', nums: ['titleSize', 'textSize', 'factsAt', 'weekStart', 'weeks'], byName: ['checked', 'cols'],
+    prefix: 'LW1', name: 'Limit Watch', nums: ['titleSize', 'headRoom', 'textSize', 'factsAt', 'weekStart', 'weeks'], byName: ['checked', 'cols'],
     looks: [
       { name: 'Traffic light', text: 'Red, amber and green', pv: 'linear-gradient(#e5484d 33%,#f0a43a 33% 66%,#22a35a 66%)', set: { maxColor: '#e5484d', capColor: '#f0a43a', okColor: '#22a35a', navy: '#1f2a44', accent: '#e8503a', corners: 'round' } },
       { name: 'Easy to tell apart', text: 'For viewers who mix up red and green', pv: 'linear-gradient(#c2410c 33%,#e0a100 33% 66%,#1d6fb8 66%)', set: { maxColor: '#c2410c', capColor: '#e0a100', okColor: '#1d6fb8', navy: '#1f2a44', accent: '#1d6fb8', corners: 'round' } },

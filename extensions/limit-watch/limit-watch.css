@@ -1,6 +1,8 @@
 /* Limit Watch. Page, title and messages are in shared/viz-sheet.css. Every size is in em: the script sets the text size of #view from the room the sheet has. */
 .vs-root { padding: 2px; }
 .lw { flex: 1; min-height: 0; position: relative; font-size: 16px; color: var(--ink-1); line-height: 1.25; }
+/* the strip on top, over a title of the dashboard */
+.vs-title.strip { padding: 0 8px; gap: 12px; } .strip .sp { flex: 1; } .strip .ext-info { font-size: 19px; } .strip .dl { width: 30px; height: 30px; color: var(--accent); font: inherit; } .strip .dl svg { display: block; width: 16px; height: 16px; } .dl:focus { outline: none; } .dl:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .lw button { font: inherit; color: inherit; } .lw svg { display: block; } .lw :focus { outline: none; } .lw :focus-visible { box-shadow: 0 0 0 .16em var(--accent); }
 .lw .num { font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1; }
 .ico { flex: none; display: grid; place-items: center; border-radius: 50%; } .ico svg { width: 52%; height: 52%; }

@@ -70,6 +70,7 @@
   }
 
   // ---------------------------------------------------------------- the list
+  const saveButton = () => `<button type="button" class="dl" data-save title="Download this list" aria-label="Download this list">${icon('down', 2.2)}</button>`;
   const none = (c, tone, ic, h, p, more = '') => `<div class="nothing ${tone}"><div class="ico">${icon(ic)}</div><h3 dir="auto">${esc(h)}</h3><p dir="auto">${esc(p)}</p>${more}</div>`;
   const nameOf = (m, c, x) => colOf(c, x.name).label || pretty(x.name);
   // the columns in the chosen order; the bar against both limits stands after the total
@@ -84,7 +85,7 @@
     return `<div class="bu" role="img" aria-label="${esc(`${N.format(v)} against ${[cap !== null && `${N.format(cap)}`, max !== null && N.format(max)].filter(Boolean).join(' and ')}`)}"><i style="width:${w(v)}"></i>${cap === null ? '' : `<u style="left:${w(cap)}"></u>`}${max === null ? '' : `<u class="m" style="left:${w(max)}"></u>`}</div>`;
   }
   function filterCases (m, s, find) { const q = String(find || '').trim().toLowerCase(); return m.cases.filter((x) => x.k === s.floor && (s.day === null || x.t === s.day) && (!q || m.cols.some((k) => x.cells[k.name].t.toLowerCase().includes(q)))); }
-  function head (left, s, find, dl) { return `<div class="dh"><span dir="auto">${left}</span>${s.day !== null ? `<button type="button" class="chip" data-clear="day" title="Show all days">${esc(short(s.day))} ${icon('x', 2.6)}</button>` : ''}${find ? `<span class="chip still">${icon('find', 2.4)} ${esc(find)}</span>` : ''}<span class="sp"></span>${dl ? `<button type="button" class="dl" data-save title="Download this list" aria-label="Download this list">${icon('down', 2.2)}</button>` : ''}</div>`; }
+  function head (left, s, find, dl) { return `<div class="dh"><span dir="auto">${left}</span>${s.day !== null ? `<button type="button" class="chip" data-clear="day" title="Show all days">${esc(short(s.day))} ${icon('x', 2.6)}</button>` : ''}${find ? `<span class="chip still">${icon('find', 2.4)} ${esc(find)}</span>` : ''}<span class="sp"></span>${dl ? saveButton() : ''}</div>`; }
   function details (m, c, s, find, shown) {
     if (!m.days.length) return none(c, 'calm', 'cal', 'No checked day in this period', 'Choose a longer period to see its list.');
     const name = `<b>${esc(title(c, s.floor))}</b>`; const q = String(find || '').trim(); if (s.floor === 'ok') return daysList(m, c, s, q, name, shown);
@@ -119,5 +120,5 @@
     else { const cols = columns(m, c).filter((x) => x.type !== 'bar'); rows = [cols.map((x) => x.label), ...filterCases(m, s, find).map((x) => cols.map((y) => (y.type === 'day' ? L.iso(x.t) : y.type === 'time' ? L.timeText(x.cells[y.name]) : x.cells[y.name].v ?? x.cells[y.name].t)))]; }
     return '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
   }
-  window.LimitViews = { verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
+  window.LimitViews = { saveButton, verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
 })();
