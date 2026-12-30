@@ -1,6 +1,7 @@
 /* Limit Watch: from the rows of the sheet to days and cases. No drawing here.
  * A row whose Limit Passed is empty (or says Day, None, No breach) stands for a checked day. A row with Maximum or Cap is one case.
  * A row whose Limit Passed is empty but that names a customer is a step: one transaction of a day with a case, for the list that opens under it.
+ * A row with Allowed (or Last FR) is a customer whose day was above an older limit while a higher one allowed it: not a case, a list of its own.
  */
 /* global VizSheet */
 (function () {
@@ -16,7 +17,7 @@
   }
   const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
   // Maximum, Above maximum, max → max;  Cap, Above the cap → cap;  anything else is a day without a case
-  const kindOf = (s) => (/\bmax/i.test(s) ? 'max' : /\bcap\b/i.test(s) ? 'cap' : '');
+  const kindOf = (s) => (/\bmax/i.test(s) ? 'max' : /\bcap\b/i.test(s) ? 'cap' : /\ballowed\b|\blast fr\b/i.test(s) ? 'fr' : '');
 
   // what a column of the list is, from its name and its type. A choice in the settings wins
   function guess (name, type) {
@@ -28,11 +29,15 @@
   const ROLES = { who: /customer|external|client|account|user|member|shop/i, run: /running|so far|cumulative/i, total: /^(?!.*(running|so far|cumulative)).*total/i, cap: /\bcap\b/i, max: /\bmax/i };
   // columns that only the steps need: the running total, the place in the day and the limit that a step passed
   const STEP = { no: /^((transaction|payment|order|step) )?no\.?$/i, hit: /^(limit|step) passed$/i };
+  // what the company itself had counted, and why a case is a case.  counter: its total after this transaction,  part: its amount for this transaction,  why: a few words,  story: one sentence
+  const WHY = { counter: /\b(bank|own|company|provider)\b.*\b(counter|total)\b/i, part: /\b(bank|own|company|provider)\b.*\bamount\b/i, story: /\breason text\b|\bexplanation\b|\bstory\b/i, why: /^(reason|why)$/i };
+  const CHANGED = /\bchanged\b/i; const AFTER = /checked after|days? after/i; const LEFT = /\bnot (checked|found|covered)\b/i; // on the rows of the days: how many days later a day was checked, and who was left out
+  const GROUP = /\bgroup\b|\bsegment\b/i; // a column that splits the customers, for a switch between the groups
   // how long the customer and the account exist, in days on the day of the case, and since when
   const AGE = /\bage\b/i; const SINCE = /\b(opened|opening|open date|since|joined|joining)\b/i; const PERSON = /customer|client|user|member|person|joined|joining/i;
   function agesOf (cols) {
     const plain = (c) => c.name.replace(/_/g, ' '); const kind = (c) => (PERSON.test(plain(c)) ? 'customer' : 'account'); const dates = cols.filter((c) => SINCE.test(plain(c)) && c.type !== 'amount');
-    return cols.filter((c) => AGE.test(plain(c)) && c.type === 'amount').map((c) => ({ col: c, kind: kind(c), since: dates.find((d) => kind(d) === kind(c)) || null }));
+    return cols.filter((c) => AGE.test(plain(c).replace(/ for$/, ' age')) && c.type === 'amount').map((c) => ({ col: c, kind: kind(c), since: dates.find((d) => kind(d) === kind(c)) || null }));
   }
 
   // Last 30 days, Last 3 months, This month, Last month, This year; anything else (All days, empty) = every day. Counted back from yesterday, the last day that can be complete
@@ -42,40 +47,46 @@
     if (/this month/.test(s)) return { from: Date.UTC(y, mo, 1), to: null }; if (/last month/.test(s)) return { from: Date.UTC(y, mo - 1, 1), to: Date.UTC(y, mo, 0) }; if (/this year/.test(s)) return { from: Date.UTC(y, 0, 1), to: null }; if (/yesterday/.test(s)) return { from: now - DAY, to: null }; return { from: null, to: null };
   }
 
-  function build ({ rows, columns, more }, enc, cfg, range = { from: null, to: null }) {
+  function build ({ rows, columns, more }, enc, cfg, range = { from: null, to: null }, group = '') {
     const names = columns.map((c) => c.fieldName); const f = (enc.day || [])[0]; if (!f) return { empty: true };
     const at = (q) => (q ? resolve(q.name, names) : null); const df = at(f); const kf = at((enc.kind || [])[0]); const typeOf = (n) => (columns.find((c) => c.fieldName === n) || {}).dataType;
-    const checked = (enc.checked || []).map((q) => ({ name: cleanName(q.name), f: at(q) })).filter((x) => x.f);
+    const measures = (enc.checked || []).map((q) => ({ name: cleanName(q.name), f: at(q) })).filter((x) => x.f); const isAfter = (x) => AFTER.test(x.name.replace(/_/g, ' ')); const after = measures.find(isAfter); const checked = measures.filter((x) => !isAfter(x));
     const cols = (enc.details || []).map((q) => { const c = at(q); const n = cleanName(q.name); return c && { name: n, f: c, type: guess(n.replace(/_/g, ' '), typeOf(c)) }; }).filter(Boolean);
-    const role = {}; Object.keys(ROLES).forEach((r) => { const own = cfg[r + 'Col'] && cols.find((c) => VizSheet.same(c.name, cfg[r + 'Col'])); role[r] = own || cols.find((c) => ROLES[r].test(c.name.replace(/_/g, ' ')) && (r === 'who' ? !/amount|above/i.test(c.name) && !AGE.test(c.name.replace(/_/g, ' ')) && !SINCE.test(c.name.replace(/_/g, ' ')) : c.type === 'amount')) || null; });
-    Object.keys(STEP).forEach((r) => { role[r] = cols.find((c) => STEP[r].test(c.name.replace(/_/g, ' ').trim())) || null; }); const cellsOf = (r) => { const o = {}; cols.forEach((q) => { const dv = r[q.f]; o[q.name] = { v: number(dv), t: text(dv), raw: dv }; }); return o; };
-    const days = new Map(); const cases = []; const steps = new Map(); let bad = 0;
+    const plain = (c) => c.name.replace(/_/g, ' ').trim(); const left = cols.filter((c) => c.type === 'amount' && LEFT.test(plain(c))); left.forEach((c) => cols.splice(cols.indexOf(c), 1)); const gi = cols.findIndex((c) => c.type !== 'amount' && GROUP.test(plain(c))); const groupCol = gi < 0 ? null : cols.splice(gi, 1)[0]; const groups = groupCol ? [...new Set(rows.map((r) => text(r[groupCol.f])).filter(Boolean))].sort() : []; const only = groupCol && group && !/^all\b/i.test(group) ? group.toLowerCase() : ''; const why = {}; Object.keys(WHY).forEach((r) => { why[r] = cols.find((c) => WHY[r].test(plain(c)) && (r === 'counter' || r === 'part' ? c.type === 'amount' : c.type !== 'amount') && !Object.values(why).includes(c)) || null; });
+    const role = {}; Object.keys(ROLES).forEach((r) => { const own = cfg[r + 'Col'] && cols.find((c) => VizSheet.same(c.name, cfg[r + 'Col'])); role[r] = own || cols.find((c) => !Object.values(why).includes(c) && ROLES[r].test(c.name.replace(/_/g, ' ')) && (r === 'who' ? !/amount|above/i.test(c.name) && !AGE.test(c.name.replace(/_/g, ' ')) && !SINCE.test(c.name.replace(/_/g, ' ')) : c.type === 'amount')) || null; });
+    Object.keys(STEP).forEach((r) => { role[r] = cols.find((c) => STEP[r].test(plain(c))) || null; });
+    why.changed = role.cap ? cols.find((c) => c.type !== 'amount' && CHANGED.test(plain(c))) || null : null; // since when the lower limit stands: said under that limit
+    // columns that follow from the others, so the sheet does not have to bring them: both ages from the dates, and how far above the limit
+    const made = []; cols.filter((c) => SINCE.test(plain(c)) && c.type !== 'amount').forEach((c) => { const kind = PERSON.test(plain(c)) ? 'customer' : 'account'; if (!cols.some((x) => AGE.test(plain(x)) && x.type === 'amount' && (PERSON.test(plain(x)) ? 'customer' : 'account') === kind)) made.push({ name: kind === 'customer' ? 'Customer age' : 'Account age', type: 'amount', of: (o, t) => { const d = parseIso(o[c.name].t); return d === null ? null : Math.round((t - d) / DAY); } }); });
+    if (role.total && (role.max || role.cap) && !cols.some((c) => c.type === 'above')) made.push({ name: 'Above by', type: 'above', of: (o, t, k) => { const lim = role[k === 'cap' ? 'cap' : 'max']; const a = o[role.total.name].v; const b = lim && o[lim.name].v; return !k || a === null || b === null || !lim ? null : Math.round((a - b) * 100) / 100; } });
+    const cellsOf = (r, t, k) => { const o = {}; cols.forEach((q) => { const dv = r[q.f]; o[q.name] = { v: number(dv), t: text(dv), raw: dv }; }); made.forEach((q) => { const v = q.of(o, t, k); o[q.name] = { v, t: v === null ? '' : String(v), raw: null }; }); return o; };
+    const days = new Map(); const cases = []; const allowed = []; const steps = new Map(); let bad = 0;
     rows.forEach((r, i) => {
-      const t = dayOf(r[df]); if (t === null) { bad++; return; } const k = kf ? kindOf(text(r[kf])) : ''; const who = role.who ? text(r[role.who.f]) : '';
-      if (!k && who) { const key = `${t}|${who}`; if (!steps.has(key)) steps.set(key, []); const cells = cellsOf(r); steps.get(key).push({ t, who, i, cells, k: role.hit ? kindOf(cells[role.hit.name].t) : '', no: role.no ? cells[role.no.name].v : null }); return; }
-      if (!k) { const x = days.get(t) || { t, checked: checked.map(() => 0), rows: [], max: 0, cap: 0 }; checked.forEach((c, j) => { x.checked[j] += number(r[c.f]) || 0; }); x.rows.push(i); days.set(t, x); return; }
-      cases.push({ t, k, i, who, cells: cellsOf(r) });
+      const t = dayOf(r[df]); if (t === null) { bad++; return; } if (only && text(r[groupCol.f]).toLowerCase() !== only) return; const k = kf ? kindOf(text(r[kf])) : ''; const who = role.who ? text(r[role.who.f]) : '';
+      if (!k && who) { const key = `${t}|${who}`; if (!steps.has(key)) steps.set(key, []); const cells = cellsOf(r, t, ''); steps.get(key).push({ t, who, i, cells, k: role.hit ? kindOf(cells[role.hit.name].t) : '', no: role.no ? cells[role.no.name].v : null }); return; }
+      if (!k) { const x = days.get(t) || { t, checked: checked.map(() => 0), rows: [], max: 0, cap: 0, after: null, left: left.map(() => null) }; checked.forEach((c, j) => { x.checked[j] += number(r[c.f]) || 0; }); if (after) { const v = number(r[after.f]); if (v !== null) x.after = x.after === null ? v : Math.min(x.after, v); } left.forEach((c, j) => { const v = number(r[c.f]); if (v !== null) x.left[j] = (x.left[j] || 0) + v; }); x.rows.push(i); days.set(t, x); return; }
+      (k === 'fr' ? allowed : cases).push({ t, k, i, who, cells: cellsOf(r, t, k) });
     });
     // a case proves that its day was read, even when the row of the day is missing
-    cases.forEach((c) => { const x = days.get(c.t) || { t: c.t, checked: checked.map(() => null), rows: [], max: 0, cap: 0 }; x[c.k]++; days.set(c.t, x); });
+    cases.forEach((c) => { const x = days.get(c.t) || { t: c.t, checked: checked.map(() => null), rows: [], max: 0, cap: 0, after: null, left: [] }; x[c.k]++; days.set(c.t, x); });
     const timeCol = cols.find((c) => c.type === 'time'); const clock = (c) => (timeCol ? timeText(c.cells[timeCol.name]) : '');
-    cases.forEach((c) => { c.clock = clock(c); }); steps.forEach((l) => { l.forEach((c) => { c.clock = clock(c); }); l.sort((a, b) => (a.no !== null && b.no !== null ? a.no - b.no : a.clock < b.clock ? -1 : a.clock > b.clock ? 1 : 0)); });
+    [...cases, ...allowed].forEach((c) => { c.clock = clock(c); }); steps.forEach((l) => { l.forEach((c) => { c.clock = clock(c); }); l.sort((a, b) => (a.no !== null && b.no !== null ? a.no - b.no : a.clock < b.clock ? -1 : a.clock > b.clock ? 1 : role.total ? (a.cells[role.total.name].v || 0) - (b.cells[role.total.name].v || 0) : 0)); });
     // without a column for the running total or the limit passed, both follow from the amounts and the cases
     const sumCol = cols.find((c) => c.type === 'amount' && /^amount/i.test(c.name)); steps.forEach((l, key) => {
       let sum = 0; const own = cases.filter((c) => `${c.t}|${c.who}` === key);
-      l.forEach((c) => { sum += (sumCol && c.cells[sumCol.name].v) || 0; c.run = role.run ? c.cells[role.run.name].v : sumCol ? Math.round(sum * 100) / 100 : null; if (role.hit) return; const x = own.find((o) => o.clock === c.clock && role.total && o.cells[role.total.name].v === c.run); if (x) c.k = x.k; });
-    }); cases.sort((a, b) => b.t - a.t || (a.clock < b.clock ? 1 : a.clock > b.clock ? -1 : 0));
+      l.forEach((c) => { sum += (sumCol && c.cells[sumCol.name].v) || 0; c.run = role.run ? c.cells[role.run.name].v : role.total && c.cells[role.total.name].v !== null ? c.cells[role.total.name].v : sumCol ? Math.round(sum * 100) / 100 : null; if (role.hit) return; const x = own.find((o) => o.clock === c.clock && role.total && o.cells[role.total.name].v === c.run); if (x) c.k = x.k; });
+    }); [cases, allowed].forEach((l) => l.sort((a, b) => b.t - a.t || (a.clock < b.clock ? 1 : a.clock > b.clock ? -1 : 0))); cols.push(...made.map((q) => ({ name: q.name, type: q.type, made: true })));
     const every = [...days.values()].sort((a, b) => a.t - b.t); const missing = []; if (every.length) for (let t = every[0].t; t < every[every.length - 1].t; t += DAY) if (!days.has(t)) missing.push(t);
     // the period: a missing day at its edge still counts as missing
     const inside = (t) => (range.from === null || t >= range.from) && (range.to === null || t <= range.to); const list = every.filter((x) => inside(x.t)); const gaps = missing.filter(inside); const all = [...list.map((x) => x.t), ...gaps];
-    return { days: list, byDay: new Map(list.map((x) => [x.t, x])), missing: list.length ? gaps : [], first: list.length ? Math.min(...all) : null, last: list.length ? Math.max(...all) : null, cases: cases.filter((c) => inside(c.t)), checked, cols, role, ages: agesOf(cols), steps, timeCol, bad, more, cut: range.to !== null, lastEver: every.length ? every[every.length - 1].t : null };
+    return { days: list, byDay: new Map(list.map((x) => [x.t, x])), missing: list.length ? gaps : [], first: list.length ? Math.min(...all) : null, last: list.length ? Math.max(...all) : null, cases: cases.filter((c) => inside(c.t)), allowed: allowed.filter((c) => inside(c.t)), why, groups, left: left.map((c) => c.name), hasAfter: !!after, checked, cols, role, ages: agesOf(cols), steps, timeCol, bad, more, cut: range.to !== null, lastEver: every.length ? every[every.length - 1].t : null };
   }
   const people = (l) => new Set(l.map((c) => c.who).filter(Boolean)).size;
   // 2026-12-24 21:14:08 → 21:14:08
   function timeText (cell) { const r = cell && cell.raw; const v = r && (r.value instanceof Date ? r.value.toISOString() : r.value); const m = String(v ?? '').match(/(?:^|[T ])(\d{1,2}:\d{2}(?::\d{2})?)/) || String(cell ? cell.t : '').match(/(\d{1,2}:\d{2}(?::\d{2})?(?: ?[AP]M)?)/i); return m ? m[1] : cell ? cell.t : ''; }
 
   // what the viewer chose lives in a text parameter, so the floors, the calendar and the list agree:  Maximum   Cap   No breach   Cap | 2027-01-16
-  const WORD = { max: 'Maximum', cap: 'Cap', ok: 'No breach' };
+  const WORD = { max: 'Maximum', cap: 'Cap', ok: 'No breach', fr: 'Allowed' };
   function read (value) { const [a, b] = String(value ?? '').split('|'); return { floor: kindOf(a) || (/no|ok|none|clean/i.test(a) ? 'ok' : 'max'), day: parseIso((b || '').trim()) }; }
   const write = (s) => WORD[s.floor] + (s.day === null || s.day === undefined ? '' : ` | ${iso(s.day)}`);
   window.LimitModel = { build, parseIso, period, people, timeText, today, read, write, short, long, weekday, span, iso, DAY, MON };

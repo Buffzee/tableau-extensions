@@ -8,28 +8,28 @@
 
 (function () {
   const DEFAULTS = {
-    view: 'floors', param: 'Limit View', findParam: '', periodParam: '',
+    view: 'floors', param: 'Limit View', findParam: '', periodParam: '', groupParam: '', scope: '',
     title: 'Limit Watch', showTitle: false, titleSize: 16, headRoom: 0, info: '', infoColor: '#6b6a66', infoFill: false, note: '',
-    maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
+    maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', frTitle: 'Allowed by a higher limit', frNote: 'customers passed an older limit, but a higher one allowed it', frList: 'Not a breach', frLimit: '', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
     who: 'customer', what: 'transaction', daysLabel: 'Days checked', dayLabel: 'Date', barLabel: 'Total against the two limits',
-    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account',
+    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account', showWhy: true, counterName: 'own counter', partName: 'counted', showAllowed: false, finalAfter: 0, waitNote: '', showGuide: true, guide: null, guideText: 'Guide',
     weekStart: 0, weeks: 6, dayBar: '', whoCol: '', totalCol: '', capCol: '', maxCol: '',
     checked: {}, cols: {}, colOrder: [], // { name: { label, sub, prefix, verdict, table } }   { name: { label, type, hide } }
     maxColor: '#e5484d', capColor: '#f0a43a', okColor: '#22a35a', navy: '#1f2a44', accent: '#e8503a', corners: 'round', animate: true,
     fontFamily: 'lato', textSize: 100, background: 'transparent', bgColor: '#ffffff'
   };
   const $ = (id) => document.getElementById(id); const { esc } = VizSheet; const box = $('view');
-  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let page = 0; let shown = 200; let open = null; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
+  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let group = ''; let page = 0; let shown = 200; let open = null; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
 
   // ================================================================ the choice, shared by a parameter
   const nameIs = (p, n) => !!n && p.name.trim().toLowerCase() === String(n).trim().toLowerCase();
   async function params (listen) {
     let l = []; try { l = await sheet.worksheet.getParametersAsync(); } catch (e) { /* none */ }
-    const c = sheet.cfg; const p = l.find((x) => nameIs(x, c.param)); const q = l.find((x) => nameIs(x, c.findParam)); const r = l.find((x) => nameIs(x, c.periodParam)); noParam = !p;
+    const c = sheet.cfg; const p = l.find((x) => nameIs(x, c.param)); const q = l.find((x) => nameIs(x, c.findParam)); const r = l.find((x) => nameIs(x, c.periodParam)); const g = l.find((x) => nameIs(x, c.groupParam)); noParam = !p;
     if (p) state = LimitModel.read(p.currentValue.value); find = q ? String(q.currentValue.value ?? '').trim() : ''; if (/^(all|\(all\)|null|%null%)$/i.test(find)) find = '';
-    const was = period; period = r ? String(r.currentValue.value ?? '') : ''; if (was !== period) { page = 0; if (sheet.data) sheet.model = build(sheet.data, sheet.enc, c); } // the days are here already: a period needs no new query
-    if (listen !== false) [p, q, r].forEach((x) => { if (!x || heard.has(x.name)) return; heard.add(x.name); try { x.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { await params(false); sheet.render(); }); } catch (e) { /* not in this version */ } });
+    const was = period + '|' + group; period = r ? String(r.currentValue.value ?? '') : ''; group = g ? String(g.currentValue.value ?? '').trim() : ''; if (was !== period + '|' + group) { page = 0; if (sheet.data) sheet.model = build(sheet.data, sheet.enc, c); } // the days are here already: a period needs no new query
+    if (listen !== false) [p, q, r, g].forEach((x) => { if (!x || heard.has(x.name)) return; heard.add(x.name); try { x.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { await params(false); sheet.render(); }); } catch (e) { /* not in this version */ } });
   }
   async function choose (next) {
     state = { ...state, ...next }; shown = 200; open = null; sheet.render(); // at once here; the other sheets follow through the parameter
@@ -38,7 +38,7 @@
 
   // ================================================================ data
   function build (data, enc, cfg) {
-    const m = LimitModel.build(data, enc, cfg, LimitModel.period(period)); m.missing = m.missing || []; m.open = !m.cut; m.late = 0; if (m.days && m.days.length) checkEnd(m); return m;
+    const m = LimitModel.build(data, enc, cfg, LimitModel.period(period), group); m.missing = m.missing || []; m.open = !m.cut; m.late = 0; if (m.days && m.days.length) checkEnd(m); return m;
   }
   // is the last day on the sheet the last one that was checked, or did a filter cut the period? Without an answer nothing is reported as late
   async function checkEnd (m) {
@@ -75,7 +75,7 @@
     fit(cfg, view); const html = view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown, open) : LimitViews.floors(m, cfg, state);
     if (html === drawn) return; const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : document.activeElement.dataset.open ? `.tw[data-open="${document.activeElement.dataset.open}"]` : '');
     box.className = `lw v-${view}${!cfg.showFacts ? ' no-facts' : ''}${first && cfg.animate ? ' in' : ''}${cfg.animate && view === 'details' ? ' new' : ''}`; const on = (c) => (light(c) ? '#14171f' : '#fff');
-    box.innerHTML = html; drawn = html; box.querySelectorAll('.fl').forEach((x) => { const c = x.classList.contains('calm') ? cfg.navy : cfg[{ max: 'maxColor', cap: 'capColor', ok: 'okColor' }[x.dataset.floor]]; x.style.setProperty('--on', on(MemberColors.hex(c) || '#1f2a44')); });
+    box.innerHTML = html; drawn = html; box.querySelectorAll('.fl').forEach((x) => { const c = x.classList.contains('calm') ? cfg.navy : cfg[{ max: 'maxColor', cap: 'capColor', ok: 'okColor', fr: 'navy' }[x.dataset.floor]]; x.style.setProperty('--on', on(MemberColors.hex(c) || '#1f2a44')); });
     if (focus) { const x = box.querySelector(focus); if (x) x.focus({ preventScroll: true }); } if (first) setTimeout(() => { first = false; box.classList.remove('in'); }, 1900);
   }
   function tip (html, ev) {
@@ -86,15 +86,22 @@
     const url = URL.createObjectURL(new Blob([LimitViews.csv(sheet.model, c, s, find)], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
+  // the guide opens in a window of its own; its numbers are here already, so nothing is read again
+  let reading = false; async function guide () {
+    if (reading) return; reading = true; const c = sheet.cfg; const o = { width: 1180, height: 780 }; if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; const hex = (n) => MemberColors.hex(c[n]) || DEFAULTS[n];
+    try { await tableau.extensions.ui.displayDialogAsync(new URL('guide-window.html' + location.search, location.href).href, JSON.stringify({ guide: c.guide, live: sheet.model && sheet.model.days ? LimitViews.live(sheet.model, c) : {}, font: c.fontFamily, colors: { max: hex('maxColor'), cap: hex('capColor'), ok: hex('okColor'), navy: hex('navy'), accent: hex('accent') } }), o); } catch (e) { if (!(tableau.ErrorCodes && e.errorCode === tableau.ErrorCodes.DialogClosedByUser)) console.error(e); }
+    reading = false;
+  }
+
   // ================================================================ start
   const sheet = VizSheet.start({ defaults: DEFAULTS, needs: (enc) => (enc.day || []).length, build, render, dialog: { width: 640, height: 780 },
     context: (m) => ({ checked: (m.checked || []).map((x) => x.name), cols: (m.cols || []).map((x) => ({ name: x.name, type: x.type })), roles: Object.fromEntries(Object.entries(m.role || {}).map(([k, v]) => [k, v ? v.name : ''])) }) });
   // the settings can name another parameter
-  let named = ''; const again = async () => { const n = [sheet.cfg.param, sheet.cfg.findParam, sheet.cfg.periodParam].join('|'); if (n === named) return; named = n; await params(); drawn = ''; sheet.render(); };
+  let named = ''; const again = async () => { const n = [sheet.cfg.param, sheet.cfg.findParam, sheet.cfg.periodParam, sheet.cfg.groupParam].join('|'); if (n === named) return; named = n; await params(); drawn = ''; sheet.render(); };
   sheet.ready.then(() => { again(); try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* none */ } });
   box.addEventListener('click', async (e) => {
     const row = e.target.closest('[data-open]'); const other = e.target.closest('button:not([data-open])'); if (row && !other && !String(getSelection())) { const s = box.querySelector('.sc').scrollTop; open = open === +row.dataset.open ? null : +row.dataset.open; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; return; }
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('guide' in d) { guide(); return; }
     if (d.floor) { if (d.floor !== state.floor || state.day !== null) choose({ floor: d.floor, day: null }); } else if (d.go) choose({ floor: d.go }); else if (d.clear) choose({ day: null }); else if (d.day) { const t = +d.day; const x = sheet.model.byDay.get(t); choose(state.day === t ? { day: null } : { day: t, floor: x.max ? 'max' : x.cap ? 'cap' : 'ok' }); } else if (d.page) { page = Math.max(0, page + +d.page); sheet.render(); } else if ('more' in d) { shown += 200; const s = box.querySelector('.sc').scrollTop; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; } else if ('save' in d) save(); else if (d.copy) { if (await copyText(d.copy)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); } }
   });
   $('title').addEventListener('click', (e) => { if (e.target.closest('[data-save]')) save(); });

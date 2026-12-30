@@ -26,12 +26,36 @@
     return { columns: COLS, types: TYPES, data, encodings: [...enc('day', 0, 1), ...enc('kind', 1, 2), ...enc('checked', 2, 5), ...enc('details', 5, 22)], params: params || [{ name: 'Limit View', value: M.param('Limit View', 'Maximum') }, { name: 'Customer Search', value: '' }, { name: 'Period', value: 'Last 30 days', list: ['Last 7 days', 'Last 30 days', 'Last month', 'All days'] }], filters,
       config: { findParam: 'Customer Search', periodParam: 'Period', what: 'payment', cols: { 'Customer age': { label: 'Customer for' }, 'Account age': { label: 'Account for' } }, checked: { 'Payments checked': { sub: 'without the ones taken back' }, 'Amount checked': { prefix: 'USD ', sub: 'all wallets of a customer, per day' } }, maxNote: 'set by the provider', capNote: 'set lower by the customer in the app', ...config } };
   }
+  // with reasons: what the provider itself had counted, days that can still change, customers whom a higher limit allowed it, and the guide
+  document.write('<script src="./sample-guide.js"><\/script>');
+  function reasons (M, view, config = {}) {
+    const cols = ['Day', 'Limit Passed', 'SUM(Customers checked)', 'SUM(Payments checked)', 'SUM(Amount checked)', 'SUM(Checked after days)', 'Time', 'Customer ID', 'Payment Reference', 'Payment Type', 'SUM(Amount)', 'SUM(Total of the day)', 'SUM(Cap at that time)', 'SUM(Maximum at that time)', 'Customer since', 'Account opened', 'Cap changed', 'SUM(Payment no.)', 'Step passed', 'SUM(Own counter)', 'SUM(Own amount)', 'Reason', 'Reason text', 'SUM(Graduates not checked)', 'SUM(Limit not found)'];
+    const types = cols.map((x) => (x === 'Day' ? 'date' : /^SUM/.test(x) ? 'float' : 'string')); const data = []; const r = rnd(41);
+    const put = (back, k, o) => data.push(cols.map((x, i) => (i === 0 ? D(M, TODAY - back * DAY) : i === 1 ? S(M, k) : (types[i] === 'string' ? S : N)(M, o[x.replace(/^SUM\((.*)\)$/, '$1')] ?? null))));
+    for (let b = 30; b >= 1; b--) { const c = Math.round(2100 + r() * 700); const p = Math.round(c * (2 + r() * 0.3)); put(b, null, { 'Customers checked': c, 'Payments checked': p, 'Amount checked': Math.round(p * (95 + r() * 60)), 'Checked after days': b, 'Graduates not checked': Math.round(300 + r() * 40), 'Limit not found': b % 9 ? 0 : 1 }); }
+    const who = (n) => ({ 'Customer ID': `CUSTOMER-${String(n).padStart(3, '0')}`, 'Customer since': M.iso(new Date(TODAY - (300 + n * 91) * DAY)), 'Account opened': M.iso(new Date(TODAY - (20 + n * 40) * DAY)), 'Cap changed': `${M.iso(new Date(TODAY - (35 + n) * DAY))} 11:03:52` });
+    [[2, 1, 4500, 5000, 'Maximum', 'Final amount higher', 'The provider had counted 4,948.00 of 5,000.00. A card payment was 310.00 when the customer paid and 402.50 in the end.', [['09:12:40', 'Bill payment', 638, 638], ['12:30:16', 'Card payment', 402.5, 310], ['17:48:55', 'Transfer', 3400, 3400], ['21:14:08', 'Transfer', 600, 600, 'Maximum']]],
+      [12, 2, 1000, 5000, 'Cap', 'Own counter above the limit too', 'The provider had counted 1,250.00 of 1,000.00, and the payment still passed.', [['08:15:10', 'Transfer', 400, 400], ['09:30:44', 'Card payment', 600, 600], ['10:02:51', 'Card payment', 250, 250, 'Cap']]]].forEach(([b, n, cap, max, k, why, text, l]) => { let sum = 0; let own = 0;
+      l.forEach(([t, type, a, o, hit], i) => { sum += a; own += o; const x = { ...who(n), Time: t, 'Payment Reference': `PAY-${String(b * 10 + i).padStart(5, '0')}`, 'Payment Type': type, Amount: a, 'Total of the day': sum, 'Cap at that time': cap, 'Payment no.': i + 1, 'Own amount': o, 'Step passed': hit }; put(b, null, x); if (hit) put(b, k, { ...x, 'Maximum at that time': max, 'Own counter': own, Reason: why, 'Reason text': text }); }); });
+    for (let i = 0; i < 14; i++) put(1 + i * 2, 'Allowed', { ...who(20 + i % 11), Time: `${10 + i % 9}:2${i % 10}:05`, 'Payment Type': 'Transfer', 'Total of the day': 5200 + i * 130, 'Cap at that time': 10000, 'Maximum at that time': 5000 });
+    const enc = (id, a, b) => cols.slice(a, b).map((n) => ({ id, field: M.field(n) })); const base = sheet(M, {});
+    return { ...base, columns: cols, types, data, encodings: [...enc('day', 0, 1), ...enc('kind', 1, 2), ...enc('checked', 2, 6), ...enc('details', 6, 25)], config: { ...base.config, view, cols: { 'Customer age': { label: 'Customer for' }, 'Account age': { label: 'Account for' }, 'Own counter': { label: 'Own counter' }, Reason: { label: 'Why' } }, finalAfter: 8, waitNote: 'Some card payments arrive a few days later.', showAllowed: true, frNote: 'customers passed an older limit, but a higher cap allowed it', frLimit: 'Older limit', counterName: 'own counter', guide: window.SAMPLE_GUIDE, ...config } };
+  }
+  // two groups of customers, and a parameter that switches between them
+  function groups (M, view) {
+    const a = reasons(M, view); const b = sheet(M, { days: 20 }); const i = (n) => b.columns.indexOf(n); const row = (r, g) => [...r, S(M, g)];
+    const other = b.data.map((r) => a.columns.map((n, j) => (n === 'SUM(Checked after days)' ? N(M, i(n) < 0 && !r[1].nativeValue && r[2].nativeValue ? 20 : null) : i(n) >= 0 ? r[i(n)] : (a.types[j] === 'string' ? S : N)(M, null))));
+    const gone = 'SUM(Payment no.)'; const enc = a.encodings.map((e) => (JSON.stringify(e.field).includes(gone) ? { id: 'details', field: M.field('Customer group') } : e));
+    return { ...a, columns: [...a.columns, 'Customer group'], types: [...a.types, 'string'], data: [...a.data.map((r) => row(r, 'Standard')), ...other.map((r) => row(r, 'Premium'))], encodings: enc, params: [...a.params, { name: 'Customer Group', value: M.param('Customer Group', 'Standard'), list: ['Standard', 'Premium', 'All customers'] }], config: { ...a.config, groupParam: 'Customer Group' } };
+  }
   const VIEWS = ['floors', 'verdict', 'calendar', 'details'];
   VIEWS.forEach((view) => { MockTableau.scenario(view, (M) => sheet(M, { config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (nothing found)', (M) => sheet(M, { days: 3, cases: [], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (a day is missing)', (M) => sheet(M, { days: 12, cases: [], skip: [5, 6], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (last days missing)', (M) => sheet(M, { days: 12, last: 5, cases: [], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (no rows)', (M) => ({ ...sheet(M, { config: { view } }), data: [] })); });
+  VIEWS.forEach((view) => { MockTableau.scenario(view + ' (with reasons)', (M) => reasons(M, view)); });
+  VIEWS.forEach((view) => { MockTableau.scenario(view + ' (two groups)', (M) => groups(M, view)); });
   MockTableau.scenario('calendar (long)', (M) => sheet(M, { days: 120, config: { view: 'calendar', periodParam: '' } }));
   MockTableau.scenario('details (many)', (M) => sheet(M, { days: 60, cases: Array.from({ length: 900 }, (_, i) => [1 + (i % 50), i % 3 ? 'Cap' : 'Maximum', `${String(8 + (i % 12)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}:10`, i % 140, 1000 + i, 'Transfer', 200 + (i % 9) * 100, 5100 + (i % 9) * 100, 1000, 5000]), config: { view: 'details', periodParam: '' } }));
   MockTableau.scenario('no parameter', (M) => sheet(M, { params: [], config: { view: 'floors' } }));

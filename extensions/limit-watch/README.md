@@ -21,7 +21,7 @@ Needs Tableau 2024.2 or later.
 | Shelf | What it does |
 |---|---|
 | Day | The checked day. Every checked day needs a row, also when nothing was found |
-| Limit Passed | `Maximum` or `Cap` in the row of a case, empty in the row of the day |
+| Limit Passed | `Maximum` or `Cap` in the row of a case, empty in the row of the day, `Allowed` for a customer whom a higher limit allowed it |
 | Checked | Up to 4 measures of the day, e.g. payments and their amount |
 | Details | Up to 20 columns of a case: time, IDs, amounts, both limits |
 
@@ -42,10 +42,13 @@ Needs Tableau 2024.2 or later.
 - **The period is a parameter too** (Last 30 days, This month, All days). The rows are on the sheet already, so nothing is read again, and new days can't fall outside a fixed range.
 - **A row opens its whole day** when the data has the other transactions of that customer: rows with a customer and an empty Limit Passed. They never count as cases or days.
 - **The age of a customer or an account** is a number of days on Details. An optional mark shows who is new.
+- **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
+- **Days that can still change** are striped when data arrives late.
+- **A guide** opens in a window from a button in the verdict. Its texts are a setting, in one language or two. `sample-guide.js` is a pattern.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
 - **The CSV file** is made in the browser from the rows on the sheet.
 
 ## Files
 
-`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks.
+`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks, `guide-window.*` is the window of the guide.
