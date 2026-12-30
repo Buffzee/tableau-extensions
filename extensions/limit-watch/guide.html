@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.1" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Limit Watch</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.1" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.0" />
 </head>
 <body>
   <main>
@@ -26,10 +26,12 @@
     <p>The picture at the top. Each floor is a button for the list. A chosen floor with a 0 stays dark blue, so a zero never looks like an alarm.</p>
     <h3>Calendar</h3>
     <img class="w760" src="guide-images/calendar.png" width="760" alt="A calendar of the checked days: green with a tick, amber and red with the number of cases." />
-    <p>One tile per day. Hover shows what was checked, a click shows that day in the list, and a second click shows all days again. After more weeks than fit, arrows appear.</p>
+    <p>One tile per day. Hover shows what was checked, a click shows that day in the list, and a second click shows all days again. A day with a breach also says how many customers it was. After more weeks than fit, arrows appear, with a dot when they lead to a breach.</p>
     <h3>Details</h3>
     <img class="w760" src="guide-images/details.png" width="760" alt="The list of the payments above the maximum, each with a bar against both limits." />
     <p>One row per case. The bar is the total of the day, the thin mark the lower limit, the thick mark the upper limit. The button at the top right saves the list as a CSV file.</p>
+    <p>A click on a row opens the <b>whole day</b> of that customer under it. The total grows from payment to payment until it passes the limit:</p>
+    <img class="w760" src="guide-images/day.png" width="760" alt="A row of the list is open: the five payments of that day in order, with a bar that grows and turns red at the payment that passed the maximum." />
 
     <h2 id="data">2. What the data looks like</h2>
     <p>Two kinds of rows in one table. The first kind is what makes "nothing found" trustworthy:</p>
@@ -44,6 +46,16 @@
       <li>Write a row for each case, with <b>Maximum</b> or <b>Cap</b> in Limit Passed.</li>
       <li>A day without any row counts as <b>not checked</b>.</li>
     </ol>
+    <h3>For the whole day under a row</h3>
+    <p>Add a third kind of row: every payment of a customer on a day with a breach, the breach included. Leave Limit Passed empty and fill in the customer. These rows are never counted as cases or days.</p>
+    <div class="tbl"><table>
+      <tr><th>Column on Details</th><th>What it does</th></tr>
+      <tr><td>Payment no.</td><td>The order in the day. Without it, the time decides</td></tr>
+      <tr><td>Running total</td><td>The total up to this payment. Without it, the amounts are added up</td></tr>
+      <tr><td>Step passed</td><td>Maximum or Cap in the payment that passed it. Without it, the cases decide</td></tr>
+    </table></div>
+    <h3>For the age of a customer or an account</h3>
+    <p>A number with <b>age</b> in its name (days on the day of the case) becomes a column such as "26 days". A date as text (2026-12-04) with <b>since</b>, <b>joined</b> or <b>opened</b> in its name shows on hover and in the open row. Names with customer or account keep the two apart. To mark new ones: View → <b>New for less than</b>, on Floors and on Details.</p>
 
     <h2 id="add">3. Add it to a worksheet</h2>
     <p>First, <a href="../../manifests/LimitWatch.trex" download>download LimitWatch.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
@@ -115,15 +127,16 @@
       <tr><td>A click changes only its own sheet</td><td>The parameter is missing, or its name is written differently on one of the sheets (section 4).</td></tr>
       <tr><td>Days are "not checked" although they were</td><td>The data has no row for them (section 2). A filter on another field can also take the rows of the days away, because those rows have no customer: use the search instead.</td></tr>
       <tr><td>Fewer cases than expected</td><td>Put the ID of the case on Details, so Tableau doesn't add rows together.</td></tr>
+      <tr><td>A click on a row opens nothing</td><td>The data has no rows for the other payments of that day (section 2), or View → A click on a row opens its whole day is off.</td></tr>
       <tr><td>No bar against the limits</td><td>Columns → Which column is which. The total and at least one limit must be numbers.</td></tr>
       <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
       <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./style-codes.js?v=1.2.1"></script>
-  <script src="../../shared/copy-text.js?v=1.2.1"></script>
-  <script src="../../shared/site/style-code.js?v=1.2.1"></script>
+  <script src="./style-codes.js?v=1.3.0"></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.3.0"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>

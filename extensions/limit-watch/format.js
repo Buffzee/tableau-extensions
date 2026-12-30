@@ -7,14 +7,14 @@
   const TYPES = [['text', 'Text'], ['code', 'ID, with a copy button'], ['time', 'Time'], ['date', 'Date'], ['amount', 'Number'], ['above', 'Number in color']]; const ROLES = [['whoCol', 'who', 'Who'], ['totalCol', 'total', 'Total of the day'], ['capCol', 'cap', 'Lower limit'], ['maxCol', 'max', 'Upper limit']];
   const opt = (v, t, now) => `<option value="${esc(v)}" ${String(v) === String(now ?? '') ? 'selected' : ''}>${esc(t)}</option>`; const pretty = (n) => { const s = String(n).replace(/_/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
   const fd = FormatDialog.start({
-    prefix: 'LW1', name: 'Limit Watch', nums: ['titleSize', 'headRoom', 'textSize', 'factsAt', 'weekStart', 'weeks'], byName: ['checked', 'cols'],
+    prefix: 'LW1', name: 'Limit Watch', nums: ['titleSize', 'headRoom', 'textSize', 'factsAt', 'weekStart', 'weeks', 'newDays'], byName: ['checked', 'cols'],
     looks: [
       { name: 'Traffic light', text: 'Red, amber and green', pv: 'linear-gradient(#e5484d 33%,#f0a43a 33% 66%,#22a35a 66%)', set: { maxColor: '#e5484d', capColor: '#f0a43a', okColor: '#22a35a', navy: '#1f2a44', accent: '#e8503a', corners: 'round' } },
       { name: 'Easy to tell apart', text: 'For viewers who mix up red and green', pv: 'linear-gradient(#c2410c 33%,#e0a100 33% 66%,#1d6fb8 66%)', set: { maxColor: '#c2410c', capColor: '#e0a100', okColor: '#1d6fb8', navy: '#1f2a44', accent: '#1d6fb8', corners: 'round' } },
       { name: 'Calm', text: 'Soft colors', pv: 'linear-gradient(#b4545c 33%,#c99a55 33% 66%,#5b8f7b 66%)', set: { maxColor: '#b4545c', capColor: '#c99a55', okColor: '#5b8f7b', navy: '#3b4664', accent: '#3b4664', corners: 'soft' } },
       { name: 'Sharp', text: 'Square corners', pv: 'linear-gradient(#e5484d 33%,#f0a43a 33% 66%,#22a35a 66%);border-radius:0', set: { corners: 'square' } }
     ],
-    refresh: (cfg) => { document.querySelectorAll('[data-for]').forEach((x) => { x.hidden = x.dataset.for !== cfg.view; }); $('bgColorField').hidden = cfg.background !== 'custom'; $('factsAtField').hidden = !cfg.showFacts; },
+    refresh: (cfg) => { document.querySelectorAll('[data-for]').forEach((x) => { x.hidden = !x.dataset.for.split(' ').includes(cfg.view); }); $('bgColorField').hidden = cfg.background !== 'custom'; $('factsAtField').hidden = !cfg.showFacts; $('newFromField').hidden = !(+cfg.newDays > 0); },
     fill: () => draw()
   });
   // every column of the list in its order, with the day and the bar that the extension adds itself

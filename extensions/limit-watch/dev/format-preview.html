@@ -4,16 +4,16 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.1" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Limit Watch (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.1" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.3.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.2.1"></script>
-  <script src="../../shared/member-colors.js?v=1.2.1"></script>
-  <script src="../../shared/format-dialog.js?v=1.2.1"></script>
-  <script src="../../shared/row-order.js?v=1.2.1" defer></script>
-  <script src="./format.js?v=1.2.1" defer></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/member-colors.js?v=1.3.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.3.0"></script>
+  <script src="../../shared/row-order.js?v=1.3.0" defer></script>
+  <script src="./format.js?v=1.3.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -47,13 +47,20 @@
               <label class="fx-field">Week starts on <select name="weekStart"><option value="0">Sunday</option><option value="1">Monday</option><option value="6">Saturday</option></select></label>
               <label class="fx-field">Weeks shown <select name="weeks"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
             </div>
+            <label class="fx-check"><input type="checkbox" name="showPeople" /> Number of customers in a day with a breach</label>
             <label class="fx-check"><input type="checkbox" name="showLegend" /> Legend</label>
             <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can click a day <small>(the list then shows that day)</small></label>
           </div>
           <div data-for="details">
+            <label class="fx-check"><input type="checkbox" name="openDay" /> A click on a row opens its whole day <small>(needs the rows of that day, see the guide)</small></label>
             <label class="fx-check"><input type="checkbox" name="showBar" /> Bars</label>
             <label class="fx-check"><input type="checkbox" name="showSave" /> Download button</label>
           </div>
+        </section>
+        <section data-for="floors details">
+          <h2>New customers or accounts</h2>
+          <p class="fx-hint">Marks who is new, from a column with the age in days. Write the same on Floors and Details. 0 = no mark.</p>
+          <div class="fx-grid"><label class="fx-field">New for less than <small>(days)</small><input type="number" name="newDays" min="0" max="3650" /></label><label class="fx-field" id="newFromField">Counted from <select name="newFrom"><option value="account">The account</option><option value="customer">The customer</option></select></label></div>
         </section>
         <section>
           <h2>Parameters</h2>

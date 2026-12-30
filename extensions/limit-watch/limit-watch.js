@@ -13,14 +13,14 @@
     maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
     who: 'customer', what: 'transaction', daysLabel: 'Days checked', dayLabel: 'Date', barLabel: 'Total against the two limits',
-    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true,
+    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account',
     weekStart: 0, weeks: 6, dayBar: '', whoCol: '', totalCol: '', capCol: '', maxCol: '',
     checked: {}, cols: {}, colOrder: [], // { name: { label, sub, prefix, verdict, table } }   { name: { label, type, hide } }
     maxColor: '#e5484d', capColor: '#f0a43a', okColor: '#22a35a', navy: '#1f2a44', accent: '#e8503a', corners: 'round', animate: true,
     fontFamily: 'lato', textSize: 100, background: 'transparent', bgColor: '#ffffff'
   };
   const $ = (id) => document.getElementById(id); const { esc } = VizSheet; const box = $('view');
-  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let page = 0; let shown = 200; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
+  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let page = 0; let shown = 200; let open = null; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
 
   // ================================================================ the choice, shared by a parameter
   const nameIs = (p, n) => !!n && p.name.trim().toLowerCase() === String(n).trim().toLowerCase();
@@ -32,7 +32,7 @@
     if (listen !== false) [p, q, r].forEach((x) => { if (!x || heard.has(x.name)) return; heard.add(x.name); try { x.addEventListener(tableau.TableauEventType.ParameterChanged, async () => { await params(false); sheet.render(); }); } catch (e) { /* not in this version */ } });
   }
   async function choose (next) {
-    state = { ...state, ...next }; shown = 200; sheet.render(); // at once here; the other sheets follow through the parameter
+    state = { ...state, ...next }; shown = 200; open = null; sheet.render(); // at once here; the other sheets follow through the parameter
     try { const l = await sheet.worksheet.getParametersAsync(); const p = l.find((x) => nameIs(x, sheet.cfg.param)); if (p) await p.changeValueAsync(LimitModel.write(state)); } catch (e) { console.warn('Could not set the parameter', e); }
   }
 
@@ -72,8 +72,8 @@
     if (m.error) { say('<b>Could not read the data.</b><br>' + esc(m.error)); return; }
     if (m.empty) { say('<b>Drag the day of the check onto Day</b><br>Then Limit Passed, Checked and Details.'); return; }
     if (m.bad && !m.days.length) { say('<b>The field on Day is not an exact date.</b><br>Right-click the pill and choose Exact Date.'); return; }
-    fit(cfg, view); const html = view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown) : LimitViews.floors(m, cfg, state);
-    if (html === drawn) return; const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : '');
+    fit(cfg, view); const html = view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown, open) : LimitViews.floors(m, cfg, state);
+    if (html === drawn) return; const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : document.activeElement.dataset.open ? `.tw[data-open="${document.activeElement.dataset.open}"]` : '');
     box.className = `lw v-${view}${!cfg.showFacts ? ' no-facts' : ''}${first && cfg.animate ? ' in' : ''}${cfg.animate && view === 'details' ? ' new' : ''}`; const on = (c) => (light(c) ? '#14171f' : '#fff');
     box.innerHTML = html; drawn = html; box.querySelectorAll('.fl').forEach((x) => { const c = x.classList.contains('calm') ? cfg.navy : cfg[{ max: 'maxColor', cap: 'capColor', ok: 'okColor' }[x.dataset.floor]]; x.style.setProperty('--on', on(MemberColors.hex(c) || '#1f2a44')); });
     if (focus) { const x = box.querySelector(focus); if (x) x.focus({ preventScroll: true }); } if (first) setTimeout(() => { first = false; box.classList.remove('in'); }, 1900);
@@ -93,6 +93,7 @@
   let named = ''; const again = async () => { const n = [sheet.cfg.param, sheet.cfg.findParam, sheet.cfg.periodParam].join('|'); if (n === named) return; named = n; await params(); drawn = ''; sheet.render(); };
   sheet.ready.then(() => { again(); try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* none */ } });
   box.addEventListener('click', async (e) => {
+    const row = e.target.closest('[data-open]'); const other = e.target.closest('button:not([data-open])'); if (row && !other && !String(getSelection())) { const s = box.querySelector('.sc').scrollTop; open = open === +row.dataset.open ? null : +row.dataset.open; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; return; }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.floor) { if (d.floor !== state.floor || state.day !== null) choose({ floor: d.floor, day: null }); } else if (d.go) choose({ floor: d.go }); else if (d.clear) choose({ day: null }); else if (d.day) { const t = +d.day; const x = sheet.model.byDay.get(t); choose(state.day === t ? { day: null } : { day: t, floor: x.max ? 'max' : x.cap ? 'cap' : 'ok' }); } else if (d.page) { page = Math.max(0, page + +d.page); sheet.render(); } else if ('more' in d) { shown += 200; const s = box.querySelector('.sc').scrollTop; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; } else if ('save' in d) save(); else if (d.copy) { if (await copyText(d.copy)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); } }
   });

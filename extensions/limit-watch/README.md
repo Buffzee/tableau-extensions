@@ -40,6 +40,8 @@ Needs Tableau 2024.2 or later.
 - **Nothing found is an answer.** The list says it only when the days were really checked. A missing day is named, and the verdict turns amber.
 - **A choice is a parameter:** `Maximum`, `Cap`, `No breach`, or with a day: `Cap | 2027-01-16`. The sheets listen to it and do not read their data again.
 - **The period is a parameter too** (Last 30 days, This month, All days). The rows are on the sheet already, so nothing is read again, and new days can't fall outside a fixed range.
+- **A row opens its whole day** when the data has the other transactions of that customer: rows with a customer and an empty Limit Passed. They never count as cases or days.
+- **The age of a customer or an account** is a number of days on Details. An optional mark shows who is new.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
 - **The CSV file** is made in the browser from the rows on the sheet.
