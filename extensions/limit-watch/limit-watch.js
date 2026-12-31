@@ -13,7 +13,7 @@
     maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', frTitle: 'Allowed by a higher limit', frNote: 'customers passed an older limit, but a higher one allowed it', frList: 'Not a breach', frLimit: '', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
     who: 'customer', what: 'transaction', daysLabel: 'Days checked', dayLabel: 'Date', barLabel: 'Total against the two limits',
-    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account', showWhy: true, counterName: 'own counter', partName: 'counted', showAllowed: false, finalAfter: 0, waitNote: '', showGuide: true, guide: null, guideText: 'Guide',
+    showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account', showWhy: true, counterName: 'own counter', partName: 'counted', showAllowed: false, finalAfter: 0, waitNote: '', showGuide: true, guide: null, guideText: 'Guide', showSplit: true, splitText: 'What is not checked, and why?',
     weekStart: 0, weeks: 6, dayBar: '', whoCol: '', totalCol: '', capCol: '', maxCol: '',
     checked: {}, cols: {}, colOrder: [], // { name: { label, sub, prefix, verdict, table } }   { name: { label, type, hide } }
     maxColor: '#e5484d', capColor: '#f0a43a', okColor: '#22a35a', navy: '#1f2a44', accent: '#e8503a', corners: 'round', animate: true,
@@ -87,9 +87,9 @@
   }
 
   // the guide opens in a window of its own; its numbers are here already, so nothing is read again
-  let reading = false; async function guide () {
+  let reading = false; async function guide (page) {
     if (reading) return; reading = true; const c = sheet.cfg; const o = { width: 1180, height: 780 }; if (tableau.DialogStyle) o.dialogStyle = tableau.DialogStyle.Modal; const hex = (n) => MemberColors.hex(c[n]) || DEFAULTS[n];
-    try { await tableau.extensions.ui.displayDialogAsync(new URL('guide-window.html' + location.search, location.href).href, JSON.stringify({ guide: c.guide, live: sheet.model && sheet.model.days ? LimitViews.live(sheet.model, c) : {}, font: c.fontFamily, colors: { max: hex('maxColor'), cap: hex('capColor'), ok: hex('okColor'), navy: hex('navy'), accent: hex('accent') } }), o); } catch (e) { if (!(tableau.ErrorCodes && e.errorCode === tableau.ErrorCodes.DialogClosedByUser)) console.error(e); }
+    try { await tableau.extensions.ui.displayDialogAsync(new URL('guide-window.html' + location.search, location.href).href, JSON.stringify({ guide: c.guide, live: sheet.model && sheet.model.days ? LimitViews.live(sheet.model, c) : {}, split: sheet.model && sheet.model.days ? LimitViews.split(sheet.model, c) : null, day: state.day === null ? '' : LimitModel.iso(state.day), page, font: c.fontFamily, colors: { max: hex('maxColor'), cap: hex('capColor'), ok: hex('okColor'), navy: hex('navy'), accent: hex('accent') } }), o); } catch (e) { if (!(tableau.ErrorCodes && e.errorCode === tableau.ErrorCodes.DialogClosedByUser)) console.error(e); }
     reading = false;
   }
 
@@ -101,7 +101,7 @@
   sheet.ready.then(() => { again(); try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* none */ } });
   box.addEventListener('click', async (e) => {
     const row = e.target.closest('[data-open]'); const other = e.target.closest('button:not([data-open])'); if (row && !other && !String(getSelection())) { const s = box.querySelector('.sc').scrollTop; open = open === +row.dataset.open ? null : +row.dataset.open; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; return; }
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('guide' in d) { guide(); return; }
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('guide' in d) { guide(+d.guide || 0); return; }
     if (d.floor) { if (d.floor !== state.floor || state.day !== null) choose({ floor: d.floor, day: null }); } else if (d.go) choose({ floor: d.go }); else if (d.clear) choose({ day: null }); else if (d.day) { const t = +d.day; const x = sheet.model.byDay.get(t); choose(state.day === t ? { day: null } : { day: t, floor: x.max ? 'max' : x.cap ? 'cap' : 'ok' }); } else if (d.page) { page = Math.max(0, page + +d.page); sheet.render(); } else if ('more' in d) { shown += 200; const s = box.querySelector('.sc').scrollTop; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; } else if ('save' in d) save(); else if (d.copy) { if (await copyText(d.copy)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); } }
   });
   $('title').addEventListener('click', (e) => { if (e.target.closest('[data-save]')) save(); });
