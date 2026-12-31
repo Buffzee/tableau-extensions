@@ -43,10 +43,14 @@ Needs Tableau 2024.2 or later.
 - **A row opens its whole day** when the data has the other transactions of that customer: rows with a customer and an empty Limit Passed. They never count as cases or days.
 - **The age of a customer or an account** is a number of days on Details. An optional mark shows who is new.
 - **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
+- **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit and another the payment where the two counts part.
+- **Our count / own count:** a switch above the list shows the same rows with the total of the company's own counter instead of ours. It has names of your own.
+- **A ? beside each column title** explains the column. Its text is a setting of the column.
 - **Days that can still change** are striped when data arrives late.
 - **A guide** opens in a window from a button in the verdict. Its texts are a setting, in one language or two. `sample-guide.js` is a pattern.
 - **What is not checked:** rows with `Not checked` in Limit Passed and the name of the group in Reason split a whole day into checked, not checked yet and nothing to check. A link under the amount opens that page of the guide. These rows never count as checked. Rows that also name a customer open as a list behind **Who are they?**
 - **Check it yourself** (the view Check) is a button for reviewers. Its window takes a case of the list, with its values to copy, and shows a query for each number of the row, filled in or with empty places. The queries are a setting and stay in your workbook. The extension runs nothing. `sample-guide.js` holds a sample.
+- **A customer with two limits** (one for transfers, one for bills): `Maximum: Transfer limit` in the detail column Limit passed names the limit, and the name alone stands on the other payments of that day. Each limit then has a day and a running total of its own. Words in brackets, `Maximum (Level 3, since 2027-01-10 06:05)`, stand under the amount of the limit. When that limit started during the day, or is lower than an older one that is still on record, the opened row says when each of them came, between the payments of the day.
 - **A block on the account** gets a mark in the list when it was there before the case.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
@@ -54,4 +58,4 @@ Needs Tableau 2024.2 or later.
 
 ## Files
 
-`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks, `guide-window.*` is the window of the guide, `check-window.*` the window with the queries.
+`model.js` turns rows into days and cases, `views.js` writes the HTML of the five views, `limit-watch.js` handles settings, parameters and clicks, `guide-window.*` is the window of the guide, `check-window.*` the window with the queries.

@@ -10,7 +10,7 @@
   const DEFAULTS = {
     view: 'floors', param: 'Limit View', findParam: '', periodParam: '', groupParam: '', scope: '',
     title: 'Limit Watch', showTitle: false, titleSize: 16, headRoom: 0, info: '', infoColor: '#6b6a66', infoFill: false, note: '',
-    maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', frTitle: 'Allowed by a higher limit', frNote: 'customers passed an older limit, but a higher one allowed it', frList: 'Not a breach', frLimit: '', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '',
+    maxTitle: 'Above the maximum', capTitle: 'Above the cap only', okTitle: 'No breach', frTitle: 'Allowed by a higher limit', frNote: 'customers passed an older limit, but a higher one allowed it', frList: 'Not a breach', frLimit: '', maxName: 'Maximum limit', capName: 'Cap', ownCap: '', maxNote: '', capNote: '', story: null, showWays: true, wayUs: 'Our count', wayUsNote: 'Final amounts, the whole day.', wayOwn: 'Own counter', wayOwnNote: 'Amounts at the moment of payment, from the start of the limit.', wayTotal: 'Total, own counter',
     maxExample: 'Example: maximum 5,000, spent 5,600 in one day', capExample: 'Example: cap 1,000, maximum 5,000, spent 1,250', okExample: 'Example: cap 1,000, maximum 5,000, spent 800',
     who: 'customer', what: 'transaction', daysLabel: 'Days checked', dayLabel: 'Date', barLabel: 'Total against the two limits',
     showFacts: true, factsAt: 56, showLines: true, showExamples: true, showPills: true, showLegend: true, showBar: true, showSave: true, canPick: true, showPeople: true, openDay: true, newDays: 0, newFrom: 'account', showWhy: true, counterName: 'own counter', partName: 'counted', showAllowed: false, finalAfter: 0, waitNote: '', showGuide: true, guide: null, guideText: 'Guide', showSplit: true, splitText: 'What is not checked, and why?', checks: null, checkText: 'Check it yourself',
@@ -20,7 +20,7 @@
     fontFamily: 'lato', textSize: 100, background: 'transparent', bgColor: '#ffffff'
   };
   const $ = (id) => document.getElementById(id); const { esc } = VizSheet; const box = $('view');
-  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let group = ''; let page = 0; let shown = 200; let open = null; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
+  let state = { floor: 'max', day: null }; let find = ''; let period = ''; let group = ''; let page = 0; let shown = 200; let open = null; let way = ''; let first = true; let drawn = ''; let noParam = false; const heard = new Set();
 
   // ================================================================ the choice, shared by a parameter
   const nameIs = (p, n) => !!n && p.name.trim().toLowerCase() === String(n).trim().toLowerCase();
@@ -72,12 +72,14 @@
     if (m.error) { say('<b>Could not read the data.</b><br>' + esc(m.error)); return; }
     if (m.empty) { say('<b>Drag the day of the check onto Day</b><br>Then Limit Passed, Checked and Details.'); return; }
     if (m.bad && !m.days.length) { say('<b>The field on Day is not an exact date.</b><br>Right-click the pill and choose Exact Date.'); return; }
-    fit(cfg, view); const html = view === 'check' ? LimitViews.check(cfg) : view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown, open) : LimitViews.floors(m, cfg, state);
-    if (html === drawn) return; const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : document.activeElement.dataset.open ? `.tw[data-open="${document.activeElement.dataset.open}"]` : '');
+    fit(cfg, view); const html = view === 'check' ? LimitViews.check(cfg) : view === 'verdict' ? LimitViews.verdict(m, cfg) : view === 'calendar' ? LimitViews.calendar(m, cfg, state, page) : view === 'details' ? LimitViews.details(m, { ...cfg, showSave: cfg.showSave && !strip }, state, find, shown, open, way) : LimitViews.floors(m, cfg, state);
+    if (html === drawn) { see(); return; } const focus = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.floor ? `[data-floor="${document.activeElement.dataset.floor}"]` : document.activeElement.dataset.day ? `[data-day="${document.activeElement.dataset.day}"]` : document.activeElement.dataset.open ? `.tw[data-open="${document.activeElement.dataset.open}"]` : '');
     box.className = `lw v-${view}${!cfg.showFacts ? ' no-facts' : ''}${first && cfg.animate ? ' in' : ''}${cfg.animate && view === 'details' ? ' new' : ''}`; const on = (c) => (light(c) ? '#14171f' : '#fff');
     box.innerHTML = html; drawn = html; box.querySelectorAll('.fl').forEach((x) => { const c = x.classList.contains('calm') ? cfg.navy : cfg[{ max: 'maxColor', cap: 'capColor', ok: 'okColor', fr: 'navy' }[x.dataset.floor]]; x.style.setProperty('--on', on(MemberColors.hex(c) || '#1f2a44')); });
-    if (focus) { const x = box.querySelector(focus); if (x) x.focus({ preventScroll: true }); } if (first) setTimeout(() => { first = false; box.classList.remove('in'); }, 1900);
+    see(); if (focus) { const x = box.querySelector(focus); if (x) x.focus({ preventScroll: true }); } if (first) setTimeout(() => { first = false; box.classList.remove('in'); }, 1900);
   }
+  const see = () => { const x = box.querySelector('.sc'); if (x) x.style.setProperty('--see', x.clientWidth + 'px'); }; // the story of an opened row is as wide as what can be seen
+  const word = (x) => `<b>${esc(x.dataset.name || x.closest('th').firstChild.textContent)}</b>${esc(x.dataset.tip)}`;
   function tip (html, ev) {
     const t = $('tip'); if (!html) { t.hidden = true; return; } t.innerHTML = html; t.hidden = false; const r = t.getBoundingClientRect(); const x = ev.clientX + 14; const y = ev.clientY + 16; t.style.left = Math.max(4, x + r.width > innerWidth - 4 ? ev.clientX - r.width - 10 : x) + 'px'; t.style.top = Math.max(4, y + r.height > innerHeight - 4 ? ev.clientY - r.height - 10 : y) + 'px';
   }
@@ -108,11 +110,12 @@
   sheet.ready.then(() => { again(); try { tableau.extensions.settings.addEventListener(tableau.TableauEventType.SettingsChanged, again); } catch (e) { /* none */ } });
   box.addEventListener('click', async (e) => {
     const row = e.target.closest('[data-open]'); const other = e.target.closest('button:not([data-open])'); if (row && !other && !String(getSelection())) { const s = box.querySelector('.sc').scrollTop; open = open === +row.dataset.open ? null : +row.dataset.open; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; return; }
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('check' in d) { byHand(); return; } if ('guide' in d) { guide(+d.guide || 0); return; }
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('way' in d) { way = d.way; sheet.render(); box.classList.remove('new'); box.querySelector(`[data-way="${way}"]`).focus(); return; } if ('check' in d) { byHand(); return; } if ('guide' in d) { guide(+d.guide || 0); return; }
     if (d.floor) { if (d.floor !== state.floor || state.day !== null) choose({ floor: d.floor, day: null }); } else if (d.go) choose({ floor: d.go }); else if (d.clear) choose({ day: null }); else if (d.day) { const t = +d.day; const x = sheet.model.byDay.get(t); choose(state.day === t ? { day: null } : { day: t, floor: x.max ? 'max' : x.cap ? 'cap' : 'ok' }); } else if (d.page) { page = Math.max(0, page + +d.page); sheet.render(); } else if ('more' in d) { shown += 200; const s = box.querySelector('.sc').scrollTop; sheet.render(); box.classList.remove('new'); box.querySelector('.sc').scrollTop = s; } else if ('save' in d) save(); else if (d.copy) { if (await copyText(d.copy)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); } }
   });
   $('title').addEventListener('click', (e) => { if (e.target.closest('[data-save]')) save(); });
-  box.addEventListener('pointermove', (e) => { const x = e.target.closest('[data-day], [data-gap]'); if (x && sheet.model && sheet.model.byDay) tip(LimitViews.dayTip(sheet.model, sheet.cfg, +(x.dataset.day || x.dataset.gap)), e); else tip(); }); box.addEventListener('pointerleave', () => tip());
+  box.addEventListener('focusin', (e) => { const w = e.target.closest('[data-tip]'); if (w) { const r = w.getBoundingClientRect(); tip(word(w), { clientX: r.left, clientY: r.bottom - 8 }); } }); box.addEventListener('focusout', () => tip());
+  box.addEventListener('pointermove', (e) => { const w = e.target.closest('[data-tip]'); if (w) { tip(word(w), e); $('tip').style.fontSize = Math.max(12, parseFloat(box.style.fontSize) * .95) + 'px'; return; } $('tip').style.fontSize = ''; const x = e.target.closest('[data-day], [data-gap]'); if (x && sheet.model && sheet.model.byDay) tip(LimitViews.dayTip(sheet.model, sheet.cfg, +(x.dataset.day || x.dataset.gap)), e); else tip(); }); box.addEventListener('pointerleave', () => tip());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.day !== null) choose({ day: null }); });
   ExtMenu.attach(() => [ExtMenu.authoring() && { label: 'Format Extension…', icon: 'format', action: sheet.openFormat }, state.day !== null && { label: 'Show all days', icon: 'clear', action: () => choose({ day: null }) }, sheet.cfg.view === 'details' && sheet.model && sheet.model.days && LimitViews.listed(sheet.model, state, find) > 0 && { label: 'Download this list', icon: 'download', action: save }]);
 })();
