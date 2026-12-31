@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.8.1" />
+  <meta name="ext-version" content="1.9.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Limit Watch</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.8.1" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.9.0" />
 </head>
 <body>
   <main>
@@ -29,7 +29,7 @@
     <p>One tile per day. Hover shows what was checked, a click shows that day in the list, and a second click shows all days again. A day with a breach also says how many customers it was. After more weeks than fit, arrows appear, with a dot when they lead to a breach.</p>
     <h3>Details</h3>
     <img class="w760" src="guide-images/details.png" width="760" alt="The list of the payments above the maximum, each with a bar against both limits." />
-    <p>One row per case. The bar is the total of the day, the thin mark the lower limit, the thick mark the upper limit. The button at the top right saves the list as a CSV file.</p>
+    <p>One row for a customer on a day, at the payment that passed the limit. Later payments of that day are in the open row, marked as already above. For one row per case: View → <b>One row for a customer on a day</b> off. The bar is the total of the day, the thin mark the lower limit, the thick mark the upper limit. The button at the top right saves the list as a CSV file.</p>
     <p>A click on a row opens the <b>whole day</b> of that customer under it. The total grows from payment to payment until it passes the limit:</p>
     <img class="w760" src="guide-images/day.png" width="760" alt="A row of the list is open: the five payments of that day in order, with a bar that grows and turns red at the payment that passed the maximum." />
 
@@ -40,6 +40,7 @@
       <tr><td>24 Jan</td><td></td><td>5,310</td><td></td><td></td><td>This day was checked</td></tr>
       <tr><td>24 Jan</td><td>Maximum</td><td></td><td>CUSTOMER-001</td><td>5,600</td><td>One case above the upper limit</td></tr>
       <tr><td>24 Jan</td><td>Cap</td><td></td><td>CUSTOMER-002</td><td>1,250</td><td>One case above the lower limit only</td></tr>
+      <tr><td>24 Jan</td><td>To be checked</td><td></td><td>CUSTOMER-003</td><td>5,040</td><td>Perhaps a case. Shown apart, never counted</td></tr>
     </table></div>
     <ol class="n">
       <li>Write a row for <b>every checked day</b>, also when nothing was found. Leave Limit Passed empty there.</li>
@@ -70,10 +71,14 @@
       <tr><td>Checked after days <small>(on Checked)</small></td><td>Day</td><td>Days between the day and its check. Below View → <b>Final after</b>, the day is striped: it can still change</td></tr>
     </table></div>
     <h3>The story of a row</h3>
-    <p>With an own counter, or with the start of the limit in the data, the open row says what happened step by step, with the times. A blue line stands where a new limit started, an amber line at the payment where the two counts part.</p>
+    <p>With an own counter, or with the start of the limit in the data, the open row says what happened step by step, with the times. A blue line stands where a new limit started. How far the total is above the limit stands on top.</p>
     <h3>Our count, or the own count</h3>
     <img class="w760" src="guide-images/own-count.png" width="760" alt="The same list with the switch on the own count: the totals are the ones of the own counter, and they are below the limit." />
-    <p>The switch above the list shows the same rows with the total of the own counter. So everybody sees why one side finds a breach and the other does not. Its names and the sentence beside it are under View → <b>Switch between our count and the own counter</b>. It appears only when the data has an own counter.</p>
+    <p>The switch above the list shows the same rows with the total of the own counter. So everybody sees why one side finds a breach and the other does not. The ? beside it shows both counts as two bars with their numbers. Its names and hover texts are under View → <b>Switch between our count and the own counter</b>. It appears only when the data has an own counter. <b>Who chooses</b> sets one count for everybody and hides the switch.</p>
+    <h3>To be checked: not sure yet, so not counted</h3>
+    <p>Some cases are above the limit only because of a final amount that may hold a payment of another day. Write <b>To be checked</b> in Limit Passed. They never count as a case. They get a quiet line under the floors and a list of their own. No such rows in the data? Write the reason under View → <b>Reasons that mean to be checked</b>, the same on every sheet.</p>
+    <h3>Short names for long codes</h3>
+    <p>View → <b>Short names for the kinds</b> puts a column Type beside a long one. One line per name: <code>*_ATM_* = ATM</code>. A line with + adds a small word: <code>+ *VISA* = Visa</code>.</p>
     <h3>A ? beside the column titles</h3>
     <p>Columns → open a column → <b>What it means</b>. The text shows when somebody stands on the ?.</p>
     <img class="w760" src="guide-images/calendar-soon.png" width="760" alt="A calendar whose last seven days are striped, because they can still change." />
@@ -178,10 +183,10 @@
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./sample-guide.js?v=1.8.1"></script>
-  <script src="./style-codes.js?v=1.8.1"></script>
-  <script src="../../shared/copy-text.js?v=1.8.1"></script>
-  <script src="../../shared/site/style-code.js?v=1.8.1"></script>
+  <script src="./sample-guide.js?v=1.9.0"></script>
+  <script src="./style-codes.js?v=1.9.0"></script>
+  <script src="../../shared/copy-text.js?v=1.9.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.9.0"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>

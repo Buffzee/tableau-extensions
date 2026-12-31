@@ -21,7 +21,7 @@ Needs Tableau 2024.2 or later.
 | Shelf | What it does |
 |---|---|
 | Day | The checked day. Every checked day needs a row, also when nothing was found |
-| Limit Passed | `Maximum` or `Cap` in the row of a case, empty in the row of the day, `Allowed` for a customer whom a higher limit allowed it, `Not checked` for a part of the day that the check left out |
+| Limit Passed | `Maximum` or `Cap` in the row of a case, empty in the row of the day, `Allowed` for a customer whom a higher limit allowed it, `To be checked` for a case that is not sure yet, `Not checked` for a part of the day that the check left out |
 | Checked | Up to 4 measures of the day, e.g. payments and their amount |
 | Details | Up to 20 columns of a case: time, IDs, amounts, both limits |
 
@@ -43,8 +43,11 @@ Needs Tableau 2024.2 or later.
 - **A row opens its whole day** when the data has the other transactions of that customer: rows with a customer and an empty Limit Passed. They never count as cases or days.
 - **The age of a customer or an account** is a number of days on Details. An optional mark shows who is new.
 - **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
-- **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit and another the payment where the two counts part.
-- **Our count / own count:** a switch above the list shows the same rows with the total of the company's own counter instead of ours. It has names of your own.
+- **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit.
+- **One row for a customer on a day,** at the payment that passed the limit. The later ones are in the open row, marked as already above. A setting brings back one row per case.
+- **To be checked:** rows that are above a limit only because of an amount that is not sure. They have a line and a list of their own and never count. A list of reasons can do the same for data without such rows.
+- **Short names:** a column Type beside a long code (`*_ATM_* = ATM`).
+- **Our count / own count:** a switch above the list shows the same rows with the total of the company's own counter instead of ours. It has names of your own, a ? that shows both numbers as bars, and it can be fixed to one count.
 - **A ? beside each column title** explains the column. Its text is a setting of the column.
 - **Days that can still change** are striped when data arrives late.
 - **A guide** opens in a window from a button in the verdict. Its texts are a setting, in one language or two. `sample-guide.js` is a pattern.

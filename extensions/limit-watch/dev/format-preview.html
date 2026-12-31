@@ -4,16 +4,16 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.8.1" />
+  <meta name="ext-version" content="1.9.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Limit Watch (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.8.1" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.9.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.8.1"></script>
-  <script src="../../shared/member-colors.js?v=1.8.1"></script>
-  <script src="../../shared/format-dialog.js?v=1.8.1"></script>
-  <script src="../../shared/row-order.js?v=1.8.1" defer></script>
-  <script src="./format.js?v=1.8.1" defer></script>
+  <script src="../../shared/copy-text.js?v=1.9.0"></script>
+  <script src="../../shared/member-colors.js?v=1.9.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.9.0"></script>
+  <script src="../../shared/row-order.js?v=1.9.0" defer></script>
+  <script src="./format.js?v=1.9.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -51,6 +51,7 @@
             <label class="fx-check"><input type="checkbox" name="showLines" /> Lines with the names of the limits</label>
             <label class="fx-check"><input type="checkbox" name="showExamples" /> Examples</label>
             <label class="fx-check"><input type="checkbox" name="showPills" /> Button texts <small>(Show list, Shown below)</small></label>
+            <div class="fx-grid"><label class="fx-field">Line for rows with To be checked <input type="text" name="checkNote" dir="auto" maxlength="80" /></label><label class="fx-field">Said on hover <input type="text" name="checkTip" dir="auto" maxlength="160" /></label></div>
             <label class="fx-check"><input type="checkbox" name="showAllowed" /> Line for customers whom a higher limit allowed it <small>(rows with Allowed in Limit Passed)</small></label>
           </div>
           <div data-for="calendar">
@@ -63,11 +64,14 @@
             <label class="fx-check"><input type="checkbox" name="canPick" /> Viewers can click a day <small>(the list then shows that day)</small></label>
           </div>
           <div data-for="details">
+            <label class="fx-check"><input type="checkbox" name="oneRow" /> One row for a customer on a day <small>(also when several transactions came while above the limit; use the same on every sheet)</small></label>
             <label class="fx-check"><input type="checkbox" name="openDay" /> A click on a row opens its whole day <small>(needs the rows of that day, see the guide)</small></label>
             <label class="fx-check"><input type="checkbox" name="showBar" /> Bars</label>
             <label class="fx-check"><input type="checkbox" name="showWhy" /> Reasons and own counter <small>(when the sheet has them)</small></label>
             <label class="fx-check"><input type="checkbox" name="showWays" /> Switch between our count and the own counter</label>
             <div class="fx-grid"><label class="fx-field">Our count <input type="text" name="wayUs" dir="auto" maxlength="30" /></label><label class="fx-field">The other count <input type="text" name="wayOwn" dir="auto" maxlength="30" /></label></div>
+            <div class="fx-grid"><label class="fx-field">Said on hover, our count <input type="text" name="wayUsNote" dir="auto" maxlength="160" /></label><label class="fx-field">Said on hover, the other <input type="text" name="wayOwnNote" dir="auto" maxlength="160" /></label></div>
+            <label class="fx-field">Who chooses <select name="wayFix"><option value="">The viewer, with the switch</option><option value="us">Always our count, no switch</option><option value="own">Always the other count, no switch</option></select></label>
             <label class="fx-check"><input type="checkbox" name="showSave" /> Download button</label>
           </div>
         </section>
@@ -75,6 +79,16 @@
           <h2>Days that can still change</h2>
           <p class="fx-hint">For data that arrives late. Needs a measure on Checked with the number of days between the day and its check. Write the same on Verdict and Calendar. 0 = every day is final.</p>
           <div class="fx-grid"><label class="fx-field">Final after <small>(days)</small><input type="number" name="finalAfter" min="0" max="365" /></label><label class="fx-field">Said on hover <input type="text" name="waitNote" dir="auto" maxlength="120" /></label></div>
+        </section>
+        <section data-for="verdict floors calendar details check">
+          <h2>Rows that are not sure yet</h2>
+          <p class="fx-hint">Rows with To be checked in Limit Passed are never counted. Here a reason can do the same. Write the same on every sheet.</p>
+          <label class="fx-field">Reasons that mean to be checked <small>(one per line, as in the data)</small><textarea name="checkWhy" dir="auto" rows="2" maxlength="600"></textarea></label>
+        </section>
+        <section data-for="details">
+          <h2>Short names for the kinds</h2>
+          <p class="fx-hint">Column with short names, beside the long one. <code>*_ATM_* = ATM</code> gives the name, a line with + adds a small word: <code>+ *VISA* = Visa</code>. Empty = no column. A name without a line gets no short name.</p>
+          <label class="fx-field"><textarea name="types" dir="auto" rows="5" maxlength="3000" aria-label="Short names for the kinds"></textarea></label>
         </section>
         <section data-for="floors details">
           <h2>New customers or accounts</h2>
