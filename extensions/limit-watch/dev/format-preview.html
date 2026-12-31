@@ -4,16 +4,16 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.6.0" />
+  <meta name="ext-version" content="1.7.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Limit Watch (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.6.0" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.7.0" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.6.0"></script>
-  <script src="../../shared/member-colors.js?v=1.6.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.6.0"></script>
-  <script src="../../shared/row-order.js?v=1.6.0" defer></script>
-  <script src="./format.js?v=1.6.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.7.0"></script>
+  <script src="../../shared/member-colors.js?v=1.7.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.7.0"></script>
+  <script src="../../shared/row-order.js?v=1.7.0" defer></script>
+  <script src="./format.js?v=1.7.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -32,7 +32,7 @@
       <div class="fx-tab" data-pane="view">
         <section>
           <h2>What this sheet shows</h2>
-          <label class="fx-field">View <select name="view"><option value="verdict">Verdict: the result in one line</option><option value="floors">Floors: three buttons</option><option value="calendar">Calendar: every checked day</option><option value="details">Details: the list</option></select></label>
+          <label class="fx-field">View <select name="view"><option value="verdict">Verdict: the result in one line</option><option value="floors">Floors: three buttons</option><option value="calendar">Calendar: every checked day</option><option value="details">Details: the list</option><option value="check">Check: a button for reviewers</option></select></label>
           <div data-for="verdict">
             <label class="fx-check"><input type="checkbox" name="showFacts" /> What was checked, beside the result</label>
             <label class="fx-field" id="factsAtField">It starts at <small>(% of the width)</small><input type="range" name="factsAt" min="30" max="80" step="0.5" /></label>
@@ -42,6 +42,10 @@
             <label class="fx-check" id="showSplitField"><input type="checkbox" name="showSplit" /> Link to what is not checked <small>(under the amount; opens that page of the guide)</small></label>
             <label class="fx-field" id="splitTextField">Text of the link <input type="text" name="splitText" dir="auto" maxlength="40" /></label>
             <p class="fx-hint" id="guideHint"></p>
+          </div>
+          <div data-for="check">
+            <label class="fx-field">Text of the button <input type="text" name="checkText" dir="auto" maxlength="28" /></label>
+            <p class="fx-hint" id="checkHint"></p>
           </div>
           <div data-for="floors">
             <label class="fx-check"><input type="checkbox" name="showLines" /> Lines with the names of the limits</label>

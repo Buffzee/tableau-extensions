@@ -57,6 +57,8 @@
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (last days missing)', (M) => sheet(M, { days: 12, last: 5, cases: [], config: { view } })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (no rows)', (M) => ({ ...sheet(M, { config: { view } }), data: [] })); });
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (with reasons)', (M) => reasons(M, view)); });
+  MockTableau.scenario('check (with reasons)', (M) => reasons(M, 'check', { checks: window.SAMPLE_CHECKS }));
+  MockTableau.scenario('check (nothing found)', (M) => sheet(M, { days: 3, cases: [], config: { view: 'check', checks: window.SAMPLE_CHECKS } }));
   VIEWS.forEach((view) => { MockTableau.scenario(view + ' (two groups)', (M) => groups(M, view)); });
   MockTableau.scenario('calendar (long)', (M) => sheet(M, { days: 120, config: { view: 'calendar', periodParam: '' } }));
   MockTableau.scenario('details (many)', (M) => sheet(M, { days: 60, cases: Array.from({ length: 900 }, (_, i) => [1 + (i % 50), i % 3 ? 'Cap' : 'Maximum', `${String(8 + (i % 12)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}:10`, i % 140, 1000 + i, 'Transfer', 200 + (i % 9) * 100, 5100 + (i % 9) * 100, 1000, 5000]), config: { view: 'details', periodParam: '' } }));

@@ -15,6 +15,7 @@
     code('calendar', 'Calendar', 'A calendar of the checked days: green with a tick, amber and red with the number of cases.'),
     code('details', 'Details', 'The list of the payments above the maximum, each with a bar against both limits.'),
     why('details', 'Details with reasons', 'reasons', 'An open row: one sentence says why the total is above the limit, and the payments of that day stand under it.'),
-    why('verdict', 'Verdict with a guide', 'verdict-guide', 'The verdict with a link to what is not checked, and the button Guide at its end.', { guide: window.SAMPLE_GUIDE })
+    why('verdict', 'Verdict with a guide', 'verdict-guide', 'The verdict with a link to what is not checked, and the button Guide at its end.', { guide: window.SAMPLE_GUIDE }),
+    why('check', 'Check it yourself', 'check-window', 'A window with the values of one case, each with a button to copy it, and a query with the number that must come out.', { checks: window.SAMPLE_CHECKS })
   ] };
 })();

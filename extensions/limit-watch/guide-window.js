@@ -3,7 +3,7 @@
  * Blocks:  day { h, p, unit, cap, max, capName, maxName, steps: [[time, what, amount]], end }     two { yes: { h, items: [[name, note]] }, no: { … } }
  *          words { items: [[word, meaning, example]] }     cases { ours, own, limit, items: [[title, text, ours, own, limit]] }
  *          split { of, line, foot, soon, none, cards: [{ tone, h, p, items: [[name, note, group]] }], other }: one day split into what was checked (tone ok), what still could be (cap)
- *                and what has no limit (calm). A group is the name on the rows Not checked. {n} in a note = its customers. When the data names them, a button opens their list. Without such rows the cards show no numbers
+ *                and what has no limit (calm). A group is the name on the rows Not checked; a 1 behind it = shown only on a day that has it. {n} in a note = its customers. When the data names them, a button opens their list. Without such rows the cards show no numbers
  *          pick { items: [[what, amount, 1 when it counts]], total }: a small sum of what counts
  *          screen { items: [[title, text]] }     cards { items: [[title, text]] }     live { h, items: [[key, label, note]] }     note { p }
  */
@@ -34,7 +34,7 @@
     pick (b) { return `<div class="pick">${b.items.map(([w, a, on]) => `<div class="${on ? 'on' : ''}"><span>${esc(w)}</span><b>${N.format(a)}</b></div>`).join('')}<div class="sum"><span>${esc(b.total)}</span><b>${N.format(b.items.reduce((s, x) => s + (x[2] ? x[1] : 0), 0))}</b></div></div>`; },
     split (b) {
       const l = load.split || []; const d0 = l[day]; const x = d0 && Object.keys(d0.out).length ? d0 : null; const got = x ? x.out : {}; /* no such rows: not added up yet, and the cards show no numbers */ const known = new Set(b.cards.flatMap((c) => c.items.map((i) => i[2]).filter(Boolean))); const rest = Object.keys(got).filter((n) => !known.has(n)); const val = (n) => (got[n] ? got[n][0] : 0); const num = (v) => `<bdi dir="ltr">${esc(big(v))}</bdi>`;
-      const items = (c, i) => (i === b.cards.length - 1 ? [...c.items, ...rest.map((n) => [n, '', n])] : c.items); const sum = (c, i) => (c.tone === 'ok' ? x.v : items(c, i).reduce((s, q) => s + (q[2] ? val(q[2]) : 0), 0)); const sums = x ? b.cards.map(sum) : [];
+      const items = (c, i) => { const l = c.items.filter((q) => !q[3] || got[q[2]]); return i === b.cards.length - 1 ? [...l, ...rest.map((n) => [n, '', n])] : l; }; const sum = (c, i) => (c.tone === 'ok' ? x.v : items(c, i).reduce((s, q) => s + (q[2] ? val(q[2]) : 0), 0)); const sums = x ? b.cards.map(sum) : [];
       const people = (g) => (x && x.who ? x.who.filter((q) => q.group === g) : []); const note = (t, g) => { const k = got[g] ? got[g][1] : x ? 0 : null; return !/\{n\}/.test(t) ? t : k || k === 0 ? t.replace('{n}', N.format(k)) : t.replace(/\s*[^.]*\{n\}[^.]*\.?/, ''); };
       const card = (c, i) => `<section class="${c.tone}"><header><i>${{ ok: YES, cap: WAIT }[c.tone] || NO}</i><h3>${esc(c.h)}</h3>${x ? `<b>${num(sums[i])}</b>` : ''}</header><p>${esc(c.p)}</p><ul>${items(c, i).map(([n, t, g]) => `<li><div><b>${esc(n)}</b>${t && note(t, g) ? `<span>${esc(note(t, g))}</span>` : ''}${g && people(g).length ? `<button type="button" class="who" data-list="${esc(g)}">${esc(b.who || (lang === 'ar' ? 'من هم؟' : 'Who are they?'))}</button>` : ''}</div>${x && g ? `<em>${num(val(g))}</em>` : ''}</li>`).join('')}</ul></section>`;
       const ar = lang === 'ar'; let when = ''; if (d0) {

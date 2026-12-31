@@ -46,6 +46,7 @@ Needs Tableau 2024.2 or later.
 - **Days that can still change** are striped when data arrives late.
 - **A guide** opens in a window from a button in the verdict. Its texts are a setting, in one language or two. `sample-guide.js` is a pattern.
 - **What is not checked:** rows with `Not checked` in Limit Passed and the name of the group in Reason split a whole day into checked, not checked yet and nothing to check. A link under the amount opens that page of the guide. These rows never count as checked. Rows that also name a customer open as a list behind **Who are they?**
+- **Check it yourself** (the view Check) is a button for reviewers. Its window takes a case of the list, with its values to copy, and shows a query for each number of the row, filled in or with empty places. The queries are a setting and stay in your workbook. The extension runs nothing. `sample-guide.js` holds a sample.
 - **A block on the account** gets a mark in the list when it was there before the case.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
@@ -53,4 +54,4 @@ Needs Tableau 2024.2 or later.
 
 ## Files
 
-`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks, `guide-window.*` is the window of the guide.
+`model.js` turns rows into days and cases, `views.js` writes the HTML of the four views, `limit-watch.js` handles settings, parameters and clicks, `guide-window.*` is the window of the guide, `check-window.*` the window with the queries.

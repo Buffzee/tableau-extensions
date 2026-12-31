@@ -4,6 +4,7 @@
   'use strict';
   const { esc, same } = VizSheet; const L = LimitModel; const { short, long, span, DAY } = L; const N = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   const P = {
+    code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/>',
     shield: '<path d="M12 3 4.8 5.8v5.4c0 4.6 3 8 7.2 9.8 4.2-1.8 7.2-5.2 7.2-9.8V5.8Z"/><path d="m8.8 12 2.3 2.3 4.2-4.5"/>', warn: '<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.4M12 17v.01"/>', person: '<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/>',
     dots: '<circle cx="12" cy="12" r="9" stroke-dasharray="2.6 3.050"/><path d="m8.2 12.3 2.6 2.6 5-5.3"/>', book: '<path d="M12 6.500C10 5 7.500 4.500 4 4.500v13.500c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V4.500c-3.500 0-6 .5-8 2ZM12 6.500V20"/>', check: '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.3"/>', gap: '<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.200M12 16v.01"/>', cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.500v4M15.5 3.500v4"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', go: '<path d="m9 5.500 6.500 6.500-6.500 6.500"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'
   };
@@ -158,5 +159,17 @@
     else { const cols = columns(m, c, true).filter((x) => x.type !== 'bar'); rows = [cols.map((x) => x.label), ...filterCases(m, s, find).map((x) => cols.map((y) => (y.type === 'day' ? L.iso(x.t) : y.type === 'time' ? L.timeText(x.cells[y.name]) : x.cells[y.name].v ?? x.cells[y.name].t)))]; }
     return '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
   }
-  window.LimitViews = { live, split, listed, saveButton, verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
+  // ---------------------------------------------------------------- the check by hand: a button, and what its window needs
+  const hasChecks = (c) => !!(c.checks && (c.checks.steps || []).length);
+  const check = (c) => (hasChecks(c) ? `<button type="button" class="gd" data-check>${icon('code', 2.2)}<span dir="auto">${esc(c.checkText)}</span></button>` : `<div class="scope">No queries yet: they come with a style code.</div>`);
+  // the cases of the list on the screen, newest first; without one there, all of the period
+  function checks (m, c, s, find) {
+    const own = m && m.days && m.days.length ? filterCases(m, s, find) : []; const l = (s.floor === 'max' || s.floor === 'cap') && own.length ? own : (m && m.cases) || []; const col = (n) => m.cols.find((x) => same(x.name, n));
+    const value = (x, n) => { const y = col(n); return y && x.cells[y.name] ? x.cells[y.name] : null; }; const used = [...new Set(c.checks.steps.map((q) => q.col).filter(Boolean))];
+    return l.slice(0, 500).map((x) => ({ k: x.k, title: title(c, x.k), day: L.iso(x.t), time: x.clock, who: x.who, soon: waits(c, m.byDay.get(x.t) || {}),
+      values: Object.fromEntries((c.checks.values || []).map((q) => [q.key, q.key === 'day' ? L.iso(x.t) : q.key === 'time' ? x.clock : (value(x, q.col) || {}).t || ''])),
+      must: Object.fromEntries(used.map((n) => { const v = value(x, n); return [n, v ? (v.v !== null ? money(v.v) : v.t) : '']; })) }));
+  }
+  const checkLabels = (m, c) => Object.fromEntries([...c.checks.steps.map((q) => q.col), ...(c.checks.values || []).map((q) => q.col)].filter(Boolean).map((n) => [n, colOf(c, n).label || pretty(n)]));
+  window.LimitViews = { check, checks, checkLabels, hasChecks, live, split, listed, saveButton, verdict, floors, calendar, details, dayTip, csv, columns, title, pretty, inVerdict };
 })();
