@@ -30,7 +30,7 @@
   const AMOUNT = /amount|value|\bsum\b/i; const amountAt = (m) => { const i = m.checked.findIndex((x) => AMOUNT.test(x.name.replace(/_/g, ' '))); return i; };
   function split (m, c) {
     const a = amountAt(m); const i = a < 0 ? 0 : a; const p = m.checked.findIndex((x) => /customer|client|people|user|account/i.test(x.name) && !AMOUNT.test(x.name)); if (!m.split || !m.split.length) return null;
-    return m.split.slice(-92).map((x) => ({ day: L.iso(x.t), soon: waits(c, m.byDay.get(x.t) || {}), v: x.checked[i], out: Object.fromEntries(Object.entries(x.out).map(([n, l]) => [n, [l[i], p < 0 ? null : l[p]]])) }));
+    return m.split.slice(-92).map((x) => ({ day: L.iso(x.t), soon: waits(c, m.byDay.get(x.t) || {}), v: x.checked[i], out: Object.fromEntries(Object.entries(x.out).map(([n, l]) => [n, [l[i], p < 0 ? null : l[p]]])), who: x.who.slice().sort((q, z) => (z.v || 0) - (q.v || 0)).slice(0, 50) }));
   }
   // the numbers that the guide can show
   function live (m, c) {

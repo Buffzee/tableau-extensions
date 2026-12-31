@@ -1,7 +1,7 @@
 {
   "name": "Limit Watch",
   "manifestName": "LimitWatch",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "A daily check of limits as a small app: a verdict in one line, three floors that work as buttons, a calendar of the checked days, and a list that says why it is empty.",
   "entry": "index.html",
   "icon": "icon.png",

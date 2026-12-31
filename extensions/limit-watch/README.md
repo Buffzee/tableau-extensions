@@ -45,7 +45,7 @@ Needs Tableau 2024.2 or later.
 - **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
 - **Days that can still change** are striped when data arrives late.
 - **A guide** opens in a window from a button in the verdict. Its texts are a setting, in one language or two. `sample-guide.js` is a pattern.
-- **What is not checked:** rows with `Not checked` in Limit Passed and the name of the group in Reason split a whole day into checked, not checked yet and nothing to check. A link under the amount opens that page of the guide. These rows never count as checked.
+- **What is not checked:** rows with `Not checked` in Limit Passed and the name of the group in Reason split a whole day into checked, not checked yet and nothing to check. A link under the amount opens that page of the guide. These rows never count as checked. Rows that also name a customer open as a list behind **Who are they?**
 - **A block on the account** gets a mark in the list when it was there before the case.
 - **Late days** are reported when the last checked day is more than two days ago and no filter on Day ends earlier.
 - **Each bar has its own scale,** with the upper limit always at the same place, so rows with different limits can be compared.
