@@ -38,7 +38,9 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const idOf = (it) => (it.param ? 'parameter\n' : '') + [it.field, ...it.leads].join('\n');
-  const labelOf = (it) => it.label || it.field;
+  // a name straight from the database (order_date, city) is written as people write it: Order Date, City. A chosen name, or one with capitals, stays
+  const neat = (t) => (/^[a-z0-9]+(_+[a-z0-9]+)*$/.test(t) ? t.replace(/_+/g, ' ').replace(/(^| )([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bId\b/g, 'ID') : t);
+  const labelOf = (it) => it.label || neat(String(it.field));
 
   // ================================================================ start
   async function init () {
