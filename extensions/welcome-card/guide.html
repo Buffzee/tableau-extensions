@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to use Welcome Card</title>
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+</head>
+<body>
+  <main>
+    <p class="msg"><a href="../../">All extensions</a></p>
+    <h1>How to use Welcome Card</h1>
+    <p class="lead">Two questions every reader has: am I in the right place, and how fresh is this? The card greets the person by name, and shows the last day in the data and the last refresh. Green means on time, amber means late.</p>
+    <img class="w760" src="guide-images/hero.png" width="760" alt="Two cards: a green refresh of today, and the same card in amber, refreshed 2 days ago." />
+    <p class="cap"><a href="#code">Copy the style code of the picture</a></p>
+    <nav class="toc"><a href="#fields">1. Three fields</a><a href="#add">2. Add it</a><a href="#code">Style code</a><a href="#late">3. On time or late</a><a href="#photos">4. Photos</a><a href="#place">5. On every dashboard</a><a href="#settings">Settings</a><a href="#server">Tableau Server</a><a href="#help">Problems</a></nav>
+
+    <h2 id="fields">1. Make the fields</h2>
+    <p>The card reads the time of the refresh from your data. If your data source is a query, add one column to it:</p>
+    <pre><code>now() AT TIME ZONE 'Europe/Berlin' AS refreshed_at</code></pre>
+    <p>That is PostgreSQL, with the time zone of your readers. Then make these calculated fields:</p>
+    <div class="tbl"><table>
+      <tr><th>Name</th><th>Calculation</th></tr>
+      <tr><td><code>Viewer Name</code></td><td><code>FULLNAME()</code></td></tr>
+      <tr><td><code>Data Until</code></td><td><code>STR(MAX([Order Date]))</code></td></tr>
+      <tr><td><code>Last Refresh</code></td><td><code>STR(MAX([refreshed_at]))</code></td></tr>
+      <tr><td><code>Viewer User</code> (only for photos)</td><td><code>USERNAME()</code></td></tr>
+    </table></div>
+    <p><code>STR</code> sends the time as text, so no computer can move it to another time zone. <code>MAX</code> is also right when the extract is refreshed in parts.</p>
+
+    <h2 id="add">2. Add it to a worksheet</h2>
+    <p>First, <a href="../../manifests/WelcomeCard.trex" download>download WelcomeCard.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
+    <img src="guide-images/add-in-tableau.svg" alt="Drawing of the three places to click in Tableau, numbered 1 to 6." />
+    <p class="cap">A drawing, not a screenshot: names and layout can differ a little between Tableau versions.</p>
+    <ol class="n">
+      <li>On the Marks card, open the mark type list.</li>
+      <li>Under Viz Extensions, choose <b>Add Extension</b>.</li>
+      <li>Choose <b>Access Local Viz Extensions</b>, pick <code>WelcomeCard.trex</code> and allow it.</li>
+      <li>Drag <code>Viewer Name</code> to <b>Name</b>.</li>
+      <li>Drag <code>Data Until</code> to <b>Data until</b>.</li>
+      <li>Drag <code>Last Refresh</code> to <b>Last refresh</b>.</li>
+    </ol>
+    <p>Leave out what you do not need: a part without a field is not shown. Put no filters on this sheet, and keep dashboard filters away from it, or the last day would follow them.</p>
+
+    <h2 id="code">Style code: get the look of the picture</h2>
+    <ol class="n">
+      <li>Put your fields on the shelves first. A code brings the look, not the data.</li>
+      <li>Copy the code below.</li>
+      <li>In Tableau: <b>Format Extension</b> → <b>Presets</b> → <b>Paste style code…</b>, paste it, press <b>Apply code</b>, then <b>OK</b>.</li>
+    </ol>
+    <div id="codes"><noscript>The codes need JavaScript.</noscript></div>
+
+    <h2 id="late">3. On time or late</h2>
+    <div class="split">
+      <img src="guide-images/format-card.png" width="520" alt="Format window, Card tab, with the settings of the last refresh at the bottom." />
+      <div><p><b>Late after</b> is the time by which the refresh of the day must be there, such as <code>08:00</code>. Before it, the refresh of yesterday is still on time. Empty means from midnight.</p>
+      <p><b>The times are in</b> is the time zone of the column, so that Today is right for a reader anywhere.</p></div>
+    </div>
+
+    <h2 id="photos">4. Photos (optional)</h2>
+    <div class="split">
+      <img src="guide-images/format-photos.png" width="520" alt="Format window, Photos tab, with one drawn portrait in the list." />
+      <div><p>Without a photo the circle shows the first letters of the first two names. To add one, drag <code>Viewer User</code> to <b>User</b>, then open <b>Photos</b>, write the user name as Tableau has it, and choose a picture.</p>
+      <p>The picture is made small (128 by 128, a few KB) and kept in the settings of the sheet, inside the workbook. It is never uploaded anywhere. Anyone who can download the workbook can take it out, so ask the person first.</p></div>
+    </div>
+
+    <h2 id="place">5. On every dashboard</h2>
+    <p>One sheet can stand on many dashboards, so you set it up once. For dashboards on another data source, make a second sheet on that source and bring the look over with a style code (Presets → <b>Copy style code</b>). The code carries the photos too: do not share it outside your company.</p>
+    <p>The card grows and shrinks with its place. 490 by 72 pixels is a good start.</p>
+
+    <h2 id="settings">Settings</h2>
+    <div class="tbl"><table>
+      <tr><th>Tab</th><th>What you set</th></tr>
+      <tr><td>Card</td><td>Show or hide each part, the words, first or full name, when a refresh is late</td></tr>
+      <tr><td>Photos</td><td>A photo per user name</td></tr>
+      <tr><td>Look</td><td>The white bar, colors, side, font, background, Info text</td></tr>
+      <tr><td>Presets</td><td>Ready-made looks, and a style code for another sheet</td></tr>
+    </table></div>
+
+    <h2 id="server">Tableau Server and Tableau Cloud</h2>
+    <p>An administrator has to allow the extension once, under Settings → Extensions, with this address:</p>
+    <p><code id="ext">https://buffzee.github.io/tableau-extensions/extensions/welcome-card/</code></p>
+    <p>Viewers need the permission Download Summary Data. The name is shown and forgotten: it is never stored, logged or sent.</p>
+
+    <h2 id="help">Problems</h2>
+    <div class="tbl"><table>
+      <tr><th>You see</th><th>Do this</th></tr>
+      <tr><td>Welcome, without a name</td><td>The account has no readable name, such as <i>guest</i> or a name with numbers in it. In Tableau Desktop it is the name of the computer's user until you sign in to the Server.</td></tr>
+      <tr><td>“Not a date”</td><td>The field on Data until or Last refresh holds other text. Only the author sees this line.</td></tr>
+      <tr><td>The time is some hours off</td><td>The query has no <code>AT TIME ZONE</code>, or another zone than <b>The times are in</b>.</td></tr>
+      <tr><td>A white box behind it on a dashboard</td><td>That is Tableau's shading. On the sheet: Format → Shading → Worksheet: None. On the dashboard: select the sheet, then Layout → Background: None.</td></tr>
+      <tr><td>Works on Desktop, blocked on Server</td><td>Ask the administrator to allow the address above.</td></tr>
+    </table></div>
+    <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
+  </main>
+  <script src="./style-codes.js?v=1.0.0"></script>
+  <script src="../../shared/copy-text.js?v=1.0.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.0.0"></script>
+  <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>

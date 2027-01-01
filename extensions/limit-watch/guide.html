@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.9.1" />
+  <meta name="ext-version" content="1.9.3" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Limit Watch</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.9.1" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.9.3" />
 </head>
 <body>
   <main>
@@ -76,7 +76,7 @@
     <img class="w760" src="guide-images/own-count.png" width="760" alt="The same list with the switch on the own count: the totals are the ones of the own counter, and they are below the limit." />
     <p>The switch above the list shows the same rows with the total of the own counter. So everybody sees why one side finds a breach and the other does not. The ? beside it shows both counts as two bars with their numbers. Its names and hover texts are under View → <b>Switch between our count and the own counter</b>. It appears only when the data has an own counter. <b>Who chooses</b> sets one count for everybody and hides the switch.</p>
     <h3>To be checked: not sure yet, so not counted</h3>
-    <p>Some cases are above the limit only because of a final amount that may hold a payment of another day. Write <b>To be checked</b> in Limit Passed. They never count as a case. They get a quiet line under the floors and a list of their own. No such rows in the data? Write the reason under View → <b>Reasons that mean to be checked</b>, the same on every sheet.</p>
+    <p>Some cases are above the limit only because of a final amount that may hold a payment of another day. Write <b>To be checked</b> in Limit Passed. They never count as a case. Nobody sees them at first. Tick View → <b>Cases to be checked</b> on the floors, and they get a quiet line and a list of their own. The same tick on the calendar adds them to the text of a day. No such rows in the data? Write the reason under View → <b>Reasons that mean to be checked</b>, the same on every sheet. As soon as the data has such rows, these reasons are not used any more.</p>
     <h3>Short names for long codes</h3>
     <p>View → <b>Short names for the kinds</b> puts a column Type beside a long one. One line per name: <code>*_ATM_* = ATM</code>. A line with + adds a small word: <code>+ *VISA* = Visa</code>.</p>
     <h3>A ? beside the column titles</h3>
@@ -90,7 +90,7 @@
     <h3>What is not checked, and why?</h3>
     <p>A page of the guide can split a whole day: what was checked, what is not checked yet, and what has no limit at all. A link under the amount opens it. The day chosen on the screen is shown, otherwise the newest final one, and the arrows lead to the other days.</p>
     <img class="w760" src="guide-images/split.png" width="760" alt="Three cards: daily limit and checked, other limit and not checked yet, not part of the daily limit. Each has its kinds of payments and their amounts, and above them stands the share that was checked." />
-    <p>The data needs one more row for each day and group: <b>Not checked</b> in Limit Passed, the name of the group in <b>Reason</b>, and its numbers in the measures on Checked. These rows never count as checked. To say who is behind a group, add one row for each customer: the same two texts, the customer, and on Details the amount, the type, the IBAN or a sentence in Reason text. Then <b>Who are they?</b> opens the list. These rows add nothing to the group. The page itself is a block of the type <b>split</b> in the texts of the guide; <code>sample-guide.js</code> shows one.</p>
+    <p>The data needs one more row for each day and group: <b>Not checked</b> in Limit Passed, the name of the group in <b>Reason</b>, and its numbers in the measures on Checked. These rows never count as checked. To say who is behind a group, add one row for each customer: the same two texts, the customer, and on Details the amount, the type, the IBAN or a sentence in Reason text. Then <b>Who are they?</b> opens the list. These rows add nothing to the group. Is a part only late? End its name with <b>not checked yet</b>, for example "Premium customers: not checked yet". The verdict then names the days and the calendar marks them with a <b>!</b>. The page itself is a block of the type <b>split</b> in the texts of the guide; <code>sample-guide.js</code> shows one.</p>
     <p>The Verdict can hold a button that opens a window: what is counted, what is not, and what the words mean. The numbers in it come from the sheet. The texts come with a style code, so they stay in your workbook. Copy <b>Verdict with a guide</b> below to start from the sample. The file <code>sample-guide.js</code> shows how a guide is written, in one language or in two.</p>
 
     <h2 id="check">Check it yourself: a button for reviewers</h2>
@@ -183,10 +183,10 @@
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./sample-guide.js?v=1.9.1"></script>
-  <script src="./style-codes.js?v=1.9.1"></script>
-  <script src="../../shared/copy-text.js?v=1.9.1"></script>
-  <script src="../../shared/site/style-code.js?v=1.9.1"></script>
+  <script src="./sample-guide.js?v=1.9.3"></script>
+  <script src="./style-codes.js?v=1.9.3"></script>
+  <script src="../../shared/copy-text.js?v=1.9.3"></script>
+  <script src="../../shared/site/style-code.js?v=1.9.3"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>
