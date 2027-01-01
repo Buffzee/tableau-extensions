@@ -20,7 +20,7 @@ A **dashboard** extension.
 | Tab | What you set |
 |---|---|
 | Data | The data sheet, the style code with your fields and words, size and languages of the window, the explaining pages, the copy and Excel buttons |
-| Send | The message buttons (button text, who gets it, Slack link, first line, the lines for each request), the link added to the message, whether the numbers of the signs go with it |
+| Send | The message buttons (button text, who gets it, Slack team ID and Member ID or Slack link, first line, the lines for each request), the link added to the message, whether the numbers of the signs go with it |
 | Rule | The number from which each sign is on, whether it is enough on its own, how many of the others are needed, how long a request lives |
 | Card | Title, info text on hover, the line with the two groups, the dots, the label, the second half and its title, style, color, font, text size |
 
@@ -47,6 +47,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.3.1**: Slack team ID and each person's Member ID in **Format → Send** build the link that opens the chat itself.
 - **1.3.0**: Message buttons: a ready message about one or more requests, copied, and Slack opened for the person.
 - **1.2.0**: A second list of requests that ran out of time, as the second half of the card and a third tab of the window.
 - **1.1.0**: Facts about the customer in the details and in the exported list. The list can be saved as an Excel file.

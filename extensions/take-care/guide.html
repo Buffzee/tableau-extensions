@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.3.0" />
+  <meta name="ext-version" content="1.3.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Take Care</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.3.1" />
 </head>
 <body>
   <main>
@@ -41,9 +41,9 @@
     <p>A buyer has two days left and you are not the one who decides. Add a button for Sam under <b>Format Extension → Send</b>: tick the buyer, or open the row, and press <b>Message Sam</b>. The message is copied, Slack opens, and you paste it and send it.</p>
     <img class="w760" src="guide-images/send.png" width="760" alt="A row is ticked, two buttons offer to message Sam or Noor, and a box shows the copied message." />
     <ul>
-      <li><b>Everything on a button is yours to change:</b> its text, who gets it, the Slack link, the first line and the lines for each request, with an Arabic text for the name, the button and the first line if you want one. Add or remove buttons there. In the lines, <code>{request}</code> <code>{type}</code> <code>{amount}</code> <code>{customer}</code> <code>{waiting}</code> <code>{left}</code> <code>{ends}</code> are filled in.</li>
+      <li><b>Everything on a button is yours to change:</b> its text, who gets it, the Member ID or Slack link, the first line and the lines for each request, with an Arabic text for the name, the button and the first line if you want one. Add or remove buttons there. In the lines, <code>{request}</code> <code>{type}</code> <code>{amount}</code> <code>{customer}</code> <code>{waiting}</code> <code>{left}</code> <code>{ends}</code> are filled in.</li>
       <li><b>Nothing is sent by the extension.</b> It has no key to your Slack. You see the message before you send it.</li>
-      <li><b>The link:</b> in Slack, open the person's profile, choose ⋮ and <b>Copy link to profile</b>. Only Slack links are opened.</li>
+      <li><b>To open the chat itself:</b> give the <b>Slack team ID</b> once and each person's <b>Member ID</b> (profile, ⋮, <b>Copy member ID</b>; the team ID is the part that starts with T in the address when Slack is open in a browser). A pasted Slack link works too. Only Slack links are opened.</li>
       <li><b>What goes in it:</b> the number of the request, what was asked, the customer's name or number, the time left, and your link. The numbers of the signs only if you tick them.</li>
     </ul>
 
@@ -112,9 +112,9 @@
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
-  <script src="./sample.js?v=1.3.0"></script>
-  <script src="./style-codes.js?v=1.3.0"></script>
-  <script src="../../shared/copy-text.js?v=1.3.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.3.0"></script>
+  <script src="./sample.js?v=1.3.1"></script>
+  <script src="./style-codes.js?v=1.3.1"></script>
+  <script src="../../shared/copy-text.js?v=1.3.1"></script>
+  <script src="../../shared/site/style-code.js?v=1.3.1"></script>
 </body>
 </html>

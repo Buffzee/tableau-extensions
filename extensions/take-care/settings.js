@@ -16,7 +16,7 @@
     pastHalf: true, pastTitle: 'Go back to them', // the second half of the card: whose request ran out of time
     windowSize: 'large', // large | medium
     steps: true, copy: true, // the three pages that explain the list, and the copy buttons
-    send: true, people: [], // the message buttons, each { button, name, link, say, row, buttonAr, nameAr, sayAr }; none, no buttons
+    send: true, people: [], team: '', // the message buttons, each { button, name, member, link, say, row, buttonAr, nameAr, sayAr }; none, no buttons
     shareLink: '', sendSigns: false // a link to add to the message; and whether the numbers of the signs go with it
   };
   // the lines a message has for each request, until a button has its own. A part between dots is left out when it has nothing to say
@@ -44,6 +44,10 @@
   // only a link into Slack is ever opened
   const chatLink = (s) => { const t = String(s || '').trim(); return /^(https:\/\/([a-z0-9-]+\.)*slack\.com\/|slack:\/\/)/i.test(t) ? t : ''; };
 
+  // The team ID and a member ID make the link that opens that person's chat; otherwise the pasted Slack link is used
+  const slackId = (s, first) => { const t = String(s || '').trim(); return new RegExp(`^[${first}][A-Z0-9]{5,}$`, 'i').test(t) ? t : ''; };
+  const linkOf = (person, cfg) => { const team = slackId(cfg.team, 'T'); const member = slackId(person.member, 'UW'); return team && member ? `slack://user?team=${team}&id=${member}` : chatLink(person.link); };
+
   // {v} is the number; {v|year|years} also picks the word. Arabic has four: one, two, 3 to 10, more. One and two are said without the number
   function fill (text, o, ar) {
     return String(text).replace(/\{(\w)(?:\|([^{}]*))?\}/g, (_, k, forms) => {
@@ -65,5 +69,5 @@
       asks: (n) => (ar ? (n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : n > 10 ? `${iso(n)} طلبًا` : `${iso(n)} طلبات`) : `${n} request${n === 1 ? '' : 's'}`)
     };
   }
-  window.TakeCare = { DEFAULTS, SIZES, read, guideOf, memory, key, same, sort, people, fill, words, chatLink, ROW, row };
+  window.TakeCare = { DEFAULTS, SIZES, read, guideOf, memory, key, same, sort, people, fill, words, chatLink, slackId, linkOf, ROW, row };
 })();

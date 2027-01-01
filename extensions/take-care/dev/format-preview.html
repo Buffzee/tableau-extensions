@@ -4,16 +4,16 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.3.0" />
+  <meta name="ext-version" content="1.3.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Take Care (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.3.0" />
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.3.1" />
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.3.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.3.0"></script>
-  <script src="./sample.js?v=1.3.0"></script>
-  <script src="./settings.js?v=1.3.0"></script>
-  <script src="./format.js?v=1.3.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.3.1"></script>
+  <script src="../../shared/format-dialog.js?v=1.3.1"></script>
+  <script src="./sample.js?v=1.3.1"></script>
+  <script src="./settings.js?v=1.3.1"></script>
+  <script src="./format.js?v=1.3.1" defer></script>
   <style>.person { margin: 10px 0; padding: 4px 12px 10px; border: 1px solid #e1e5ec; border-radius: 10px; }</style>
 </head>
 <body>
@@ -104,6 +104,8 @@
           <h2>Message buttons</h2>
           <p class="fx-hint">Each button is for one person. It copies a message about the request and opens Slack; the reader pastes it and sends it. Nothing is sent by this page.</p>
           <label class="fx-check"><input type="checkbox" name="send" /> Message buttons in the list</label>
+          <label class="fx-field">Slack team ID, the same for everyone <input type="text" name="team" maxlength="20" placeholder="T…" /></label>
+          <p class="fx-hint">With the team ID and a person's Member ID, the button opens that person's chat. Member ID: in Slack, open the profile, then ⋮ and Copy member ID. Team ID: open Slack in a browser; it is the part that starts with T in the address.</p>
           <div id="people"></div>
           <button type="button" id="addPerson" class="fx-btn ghost add">Add a button</button>
         </section>

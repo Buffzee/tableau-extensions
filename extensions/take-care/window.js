@@ -70,7 +70,7 @@
   const buttons = (what, n) => PEOPLE.map((p, i) => `<button type="button" class="btn ink" data-send="${what}:${i}">${label(p)}${n > 1 ? ` (${W.iso(n)})` : ''}</button>`).join('');
   async function send (data) {
     const [what, i] = data.split(':'); const person = PEOPLE[+i]; const cases = what === 'sel' ? EVERY.filter((c, k) => picked.has(k)) : [EVERY[+what]]; if (!cases.length) return;
-    const text = message(cases, person); const link = TakeCare.chatLink(person.link); const copied = copyText(text); // both at once, while the click still counts
+    const text = message(cases, person); const link = TakeCare.linkOf(person, cfg); const copied = copyText(text); // both at once, while the click still counts
     if (link) { const w = window.open(link, '_blank'); if (w) try { w.opener = null; } catch (e) { /* another address */ } }
     const ok = await copied; const box = $('sent'); box.hidden = false;
     box.innerHTML = `<p><b>${ok ? L('Copied.', 'تم النسخ.') : L('Select the message and press Ctrl + C.', 'حدد الرسالة واضغط Ctrl + C.')}</b> ${L(`Paste it in Slack to <bdi>${esc(who(person))}</bdi> and send it. Nothing was sent from here.`, `الصقها في Slack إلى <bdi>${esc(who(person))}</bdi> ثم أرسلها. لم يُرسل شيء من هنا.`)}</p><pre dir="auto">${esc(text)}</pre><div class="seg">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${L('Open Slack', 'افتح Slack')}</a>` : ''}<button type="button" class="btn" data-shut="1">${L('Done', 'تم')}</button></div>`;
