@@ -1,6 +1,8 @@
 /* What the card, the window and the Format dialog share: the settings, and the rule that decides who is on the list.
- *   TakeCare.sort(cases, guide, now)  → { list, rest, gone }   list = the valuable ones, the first to end on top of its group
- *   a case: { id, ask, end, v: [a number per sign], more, flag }; sort adds on (per sign), group (0 = enough alone, 1 = by the other signs, -1), days and part
+ *   TakeCare.sort(cases, guide, now)  → { live, list, rest, gone, past: { list, rest } }
+ *                                        list = the valuable ones that wait, the first to end on top of its group
+ *                                        past = the requests that ran out of time, the latest on top of its group
+ *   a case: { id, ask, end, past, tried, late, v: [a number per sign], more, flag }; sort adds on (per sign), group (0 = enough alone, 1 = by the other signs, -1), days and part
  */
 (function () {
   'use strict';
@@ -11,6 +13,7 @@
     title: 'Take care', hint: 'Valuable customers whose request is waiting for an answer', dots: true, button: true, split: true,
     look: 'solid', // solid | soft | outline
     accent: '#c93a26', fontFamily: 'lato', textSize: 0, // 0 = follows the size of the card
+    pastHalf: true, pastTitle: 'Go back to them', // the second half of the card: whose request ran out of time
     windowSize: 'large', // large | medium
     steps: true, copy: true // the three pages that explain the list, and the copy buttons
   };
@@ -23,10 +26,14 @@
 
   const isOn = (v, s) => typeof v === 'number' && v >= s.from;
   function groupOf (on, guide) { if (guide.signs.some((s, i) => s.alone && on[i])) return 0; const n = guide.signs.filter((s, i) => !s.alone && on[i]).length; return n && n >= (+guide.need || 1) ? 1 : -1; }
+  const ranOut = (c) => c.past !== null && c.past !== undefined;
   function sort (cases, guide, now = Date.now()) {
-    const all = cases.map((c) => { const on = guide.signs.map((s, i) => isOn(c.v[i], s)); const part = c.end === null ? null : (c.end - now) / DAY; return { ...c, on, group: groupOf(on, guide), part, days: part === null ? null : Math.floor(part) }; });
+    const marked = cases.map((c) => { const on = guide.signs.map((s, i) => isOn(c.v[i], s)); const part = c.end === null ? null : (c.end - now) / DAY; return { ...c, on, group: groupOf(on, guide), part, days: part === null ? null : Math.floor(part) }; });
+    const old = marked.filter(ranOut).map((c) => ({ ...c, ago: Math.max(0, Math.floor((now - c.past) / DAY)) })).sort((a, b) => b.past - a.past || (b.v[0] || 0) - (a.v[0] || 0) || (a.id < b.id ? -1 : 1));
+    const past = { list: [...old.filter((c) => c.group === 0), ...old.filter((c) => c.group === 1)], rest: old.filter((c) => c.group < 0) };
+    const all = marked.filter((c) => !ranOut(c));
     const live = all.filter((c) => c.part === null || c.part > 0).sort((a, b) => (a.end ?? Infinity) - (b.end ?? Infinity) || (b.v[0] || 0) - (a.v[0] || 0) || (a.id < b.id ? -1 : 1));
-    return { live, list: [...live.filter((c) => c.group === 0), ...live.filter((c) => c.group === 1)], rest: live.filter((c) => c.group < 0), gone: all.length - live.length };
+    return { live, list: [...live.filter((c) => c.group === 0), ...live.filter((c) => c.group === 1)], rest: live.filter((c) => c.group < 0), gone: all.length - live.length, past };
   }
   const people = (l) => new Set(l.map((c) => c.id)).size; // one customer can have two requests
 
@@ -46,6 +53,7 @@
       iso, pick: (p) => (Array.isArray(p) ? p[ar ? 1 : 0] || p[0] || '' : p || ''),
       days: (n) => (ar ? (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n > 10 ? `${iso(n)} يومًا` : `${iso(n)} أيام`) : n === 1 ? '1 day' : `${n} days`),
       left (c) { return c.days === null ? (ar ? 'بدون موعد نهاية' : 'No end date') : c.days < 1 ? (ar ? 'باقٍ أقل من يوم' : 'Less than a day left') : ar ? `باقٍ ${this.days(c.days)}` : `${this.days(c.days)} left`; },
+      ago (n) { return n < 1 ? (ar ? 'اليوم' : 'today') : ar ? `منذ ${n === 2 ? 'يومين' : this.days(n)}` : `${this.days(n)} ago`; },
       who: (n) => (ar ? `${n === 1 ? 'واحد' : n === 2 ? 'اثنان' : iso(n)} من كبار العملاء` : `${n} valuable customer${n === 1 ? '' : 's'}`),
       asks: (n) => (ar ? (n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : n > 10 ? `${iso(n)} طلبًا` : `${iso(n)} طلبات`) : `${n} request${n === 1 ? '' : 's'}`)
     };

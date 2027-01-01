@@ -7,9 +7,10 @@
   const $ = (id) => document.getElementById(id); let P = {}; try { P = JSON.parse(await tableau.extensions.initializeDialogAsync() || '{}'); } catch (e) { P = { problem: 'request|' }; }
   const cfg = TakeCare.read(tableau); const guide = TakeCare.guideOf(cfg); const { memory, people } = TakeCare; const langs = cfg.langs === 'both' ? ['en', 'ar'] : [cfg.langs]; const LIFE = Math.max(1, Math.round(+guide.life) || 7);
   let lang = langs.includes(memory.get('lang')) ? memory.get('lang') : langs.includes(cfg.firstLang) ? cfg.firstLang : langs[0]; let W = TakeCare.words(lang === 'ar');
-  const M = TakeCare.sort(P.cases || [], guide); const S = { step: 3, all: false, open: -1 };
+  const M = TakeCare.sort(P.cases || [], guide); const two = !!(cfg.pastHalf && P.hasPast); const S = { step: 3, view: two && P.open === 'past' ? 'past' : 'list', open: -1 };
+  const EVERY = [...M.live, ...M.past.list]; const OLD = guide.past || {}; const DAYS = Math.round(+OLD.days) || 30; // every row that can be opened
   const lit = (c) => c.on.filter(Boolean).length; const A = [...M.list].sort((a, b) => lit(b) - lit(a))[0]; const B = [...M.rest].sort((a, b) => lit(a) - lit(b) || (a.v[0] ?? 0) - (b.v[0] ?? 0))[0]; const canExplain = cfg.steps && A && B;
-  if (canExplain && memory.get('seen') !== '1') S.step = 0;
+  if (canExplain && S.view !== 'past' && memory.get('seen') !== '1') S.step = 0;
 
   // ---------------------------------------------------------------- words and numbers
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); const ar = () => lang === 'ar'; const L = (e, a) => (ar() ? a : e); const T = (p) => W.pick(p); const E = (p) => esc(T(p));
@@ -19,10 +20,15 @@
   const MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
   const when = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]}${L(', ', '، ')}${W.iso(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))}`; };
   const day = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]} ${W.iso(d.getFullYear())}`; }; const p2 = (n) => String(n).padStart(2, '0');
-  const tone = (c) => (c.days === null ? '' : c.days < 2 ? 'hot' : c.days < 4 ? 'mid' : 'ok'); const isNew = (c) => c.v.every((v) => v === null || v === 0) && c.v.some((v) => v === null);
+  const short_ = (t) => { const d = new Date(t); return `${W.iso(d.getDate())} ${MON[lang][d.getMonth()]}`; };
+  const isOld = (c) => c.ago !== undefined; const expired = (c) => L(`Expired ${W.ago(c.ago)}`, `انتهى ${W.ago(c.ago)}`);
+  const after = (c) => [c.late && OLD.late ? T(OLD.late.say) : '', c.tried && OLD.tried ? T(OLD.tried.say) : ''].filter(Boolean); // what happened, in the guide's words
+  const tone = (c) => (isOld(c) ? (c.ago < 7 ? 'hot' : 'mid') : c.days === null ? '' : c.days < 2 ? 'hot' : c.days < 4 ? 'mid' : 'ok'); const isNew = (c) => c.v.every((v) => v === null || v === 0) && c.v.some((v) => v === null);
   function sentence (c) {
     const known = guide.signs.map((s, i) => ({ s, v: c.v[i] })).filter((x) => x.v !== null && (x.v > 0 || x.s.alone)); const facts = known.map(({ s, v }) => fill(s.say, { v: full(s, v) })); const text = facts.length > 1 && !ar() ? `${facts.slice(0, -1).join(', ')} and ${facts[facts.length - 1]}` : facts.join('، و');
-    return `${L('Customer', 'العميل')} ${W.iso(c.id)}${c.ask === null ? '' : ` ${T(guide.ask.name)} ${money(c.ask)}`}. ${isNew(c) || !text ? L('A new customer, with no history yet.', 'عميل جديد، وليس له تاريخ بعد.') : L(`This customer ${text}.`, `${text}.`)}${c.end === null ? '' : ` ${W.left(c)}${L(` (ends ${when(c.end)}).`, ` (ينتهي ${when(c.end)}).`)}`}`;
+    const head = `${L('Customer', 'العميل')} ${W.iso(c.id)}${c.ask === null ? '' : ` ${T(isOld(c) ? OLD.asked || guide.ask.name : guide.ask.name)} ${money(c.ask)}`}. ${isNew(c) || !text ? L('A new customer, with no history yet.', 'عميل جديد، وليس له تاريخ بعد.') : L(`This customer ${text}.`, `${text}.`)}`;
+    if (isOld(c)) return `${head} ${L(`The request expired on ${day(c.past)}, ${W.ago(c.ago)}.`, `انتهى الطلب يوم ${day(c.past)}، ${W.ago(c.ago)}.`)}${after(c).map((t) => ` ${t}.`).join('')}`;
+    return `${head}${c.end === null ? '' : ` ${W.left(c)}${L(` (ends ${when(c.end)}).`, ` (ينتهي ${when(c.end)}).`)}`}`;
   }
 
   // ---------------------------------------------------------------- pieces
@@ -30,7 +36,7 @@
   const tiles = (c) => `<span class="tiles" style="--n:${guide.signs.length}">${guide.signs.map((s, i) => `<span class="tile${c.on[i] ? ' on' : ''}"><small>${E(s.name)}</small><b>${esc(tile(s, c.v[i]))}</b></span>`).join('')}</span>`;
   const factText = (f, x) => (x.day ? day(x.day) : typeof x.n === 'number' ? fill(f.show || '{v}', { v: W.iso(nf(x.n)) }) : x.s || '–');
   const facts = (c) => { const l = (guide.facts || []).map((f, i) => ({ f, x: (c.facts || [])[i] })).filter((o) => o.x); return l.length ? `<p class="s fh">${L('About the customer. Not part of the rule.', 'عن العميل. لا يدخل في القاعدة.')}</p><div class="tiles facts" style="--n:${Math.min(4, l.length)}">${l.map(({ f, x }) => `<span class="tile"><small>${E(f.name)}</small><b><bdi>${esc(factText(f, x))}</bdi></b></span>`).join('')}</div>` : ''; };
-  const ask = (c) => (c.ask === null ? '' : `${E(guide.ask.name)} ${esc(W.iso(short(c.ask)))}`);
+  const ask = (c) => (c.ask === null ? '' : `${E(isOld(c) ? OLD.asked || guide.ask.name : guide.ask.name)} ${esc(W.iso(short(c.ask)))}`);
   const rule = () => { const one = guide.signs.filter((s) => s.alone); const rest = guide.signs.filter((s) => !s.alone); const li = (s) => `<li>${esc(fill(s.full || s.name, { v: full(s, s.from) }))}</li>`; const need = Math.min(+guide.need || 1, rest.length);
     return `${one.length ? `<div><h3>${L('Enough on its own', 'تكفي وحدها')}</h3><ul>${one.map(li).join('')}</ul></div>` : ''}${rest.length ? `<div><h3>${one.length ? L(`Or at least ${need} of these ${rest.length}`, `أو ${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`) : L(`At least ${need} of these ${rest.length}`, `${W.iso(need)} على الأقل من هذه الـ ${W.iso(rest.length)}`)}</h3><ul>${rest.map(li).join('')}</ul></div>` : ''}`; };
   const nav = (n, next) => `<div class="nav">${n ? `<button type="button" class="btn" data-step="${n - 1}">${L('Back', 'السابق')}</button>` : ''}<span class="pips" role="img" aria-label="${n + 1} / 3">${[0, 1, 2].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="btn main" data-step="${n + 1}">${next}</button></div>`;
@@ -46,21 +52,33 @@
   ];
 
   // ---------------------------------------------------------------- the list
-  const row = (c) => { const i = M.live.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}"><b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${facts(c)}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
+  const side = (c) => (isOld(c) ? `<b>${esc(expired(c))}</b><small>${esc(short_(c.past))}</small>${(after(c).length ? after(c) : [L('Nothing since', 'لا شيء بعده')]).map((t) => `<small>${esc(t)}</small>`).join('')}` : `<b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}`);
+  const row = (c) => { const i = EVERY.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}">${side(c)}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${facts(c)}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
+  const parts = (l) => [0, 1].map((g) => l.filter((c) => c.group === g)).map((l2, g) => (l2.length ? `<h3 class="gh">${E((guide.groups || [])[g])} <span>${l2.length}</span></h3>${l2.map(row).join('')}` : '')).join('');
+  const shown = () => (S.view === 'past' ? M.past.list : S.view === 'all' ? M.live : M.list);
+  function head (title) {
+    const seg = (v, t, k) => `<button type="button" data-view="${v}" aria-pressed="${S.view === v}">${t} ${W.iso(k)}</button>`;
+    return `<h2>${title}</h2><div class="bar"><div class="seg" role="group">${seg('list', L('Valuable', 'كبار العملاء'), M.list.length)}${seg('all', L('All waiting', 'كل المنتظرين'), M.live.length)}${two ? seg('past', L('Expired', 'انتهى طلبهم'), M.past.list.length) : ''}</div>${cfg.copy && shown().length ? `<div class="seg"><button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button><button type="button" class="btn" id="file">${L('Download Excel', 'تنزيل Excel')}</button></div>` : ''}</div>`;
+  }
+  const foot = (notes) => `${notes.filter(Boolean).map((t) => `<p class="s">${esc(t)}</p>`).join('')}${(P.missing || []).length ? `<p class="warn">${L('Not on the data sheet: ', 'غير موجود في شيت البيانات: ')}<bdi>${esc(P.missing.join(', '))}</bdi></p>` : ''}`;
+  function old () {
+    const l = M.past.list; const title = l.length ? L('Valuable customers whose request expired. Go back to them.', 'كبار عملاء انتهى طلبهم. ارجع إليهم.') : L(`No valuable customer has an expired request in the last ${W.days(DAYS)}`, `لا يوجد عميل كبير انتهى طلبه خلال آخر ${W.days(DAYS)}`);
+    return `${head(title)}${parts(l)}${foot([L(`Requests that expired in the last ${W.days(DAYS)}. Left out: customers who have asked again and are waiting or got an answer, and those who already have the limit.`, `طلبات انتهت خلال آخر ${W.days(DAYS)}. غير معروض: من طلب مرة أخرى وما زال ينتظر أو جاءه رد، ومن حصل على الحد بالفعل.`), L('The signs are as they were when the customer asked.', 'العلامات كما كانت وقت طلب العميل.'), P.asof ? L(`Data of ${when(P.asof)}.`, `بيانات ${when(P.asof)}.`) : ''])}`;
+  }
   function list () {
-    const n = people(M.list); const more = M.list.length > n ? L(`, with ${W.asks(M.list.length)}`, `، ولهم ${W.asks(M.list.length)}`) : ''; const parts = [0, 1].map((g) => M.list.filter((c) => c.group === g)); const soon = M.rest.filter((c) => c.days !== null && c.days < 1).length; const seg = (v, t, k) => `<button type="button" data-all="${v}" aria-pressed="${S.all === !!v}">${t} ${W.iso(k)}</button>`;
-    const notes = [!S.all && M.rest.length ? L(`${M.rest.length} more ${M.rest.length === 1 ? 'request is' : 'requests are'} waiting outside this list${soon ? `, and ${soon} of them ${soon === 1 ? 'has' : 'have'} less than a day left` : ''}.`, `خارج هذه القائمة ينتظر أيضًا ${W.asks(M.rest.length)}${soon ? `، منها ${W.iso(soon)} باقٍ لها أقل من يوم` : ''}.`) : '', M.gone ? L(`${W.asks(M.gone)} ended since the data was refreshed.`, `انتهى ${W.asks(M.gone)} منذ آخر تحديث للبيانات.`) : '', P.asof ? L(`Data of ${when(P.asof)}. A request answered after that stays here until the next refresh.`, `بيانات ${when(P.asof)}. الطلب الذي تم الرد عليه بعدها يبقى هنا حتى التحديث القادم.`) : ''].filter(Boolean);
-    return `<h2>${n ? L(`${W.who(n)} waiting${more}. Start at the top.`, `${W.who(n)} في الانتظار${more}. ابدأ من الأعلى.`) : L('No valuable customer is waiting', 'لا أحد من كبار العملاء في الانتظار')}</h2>
-      <div class="bar"><div class="seg" role="group">${seg(0, L('Valuable', 'كبار العملاء'), M.list.length)}${seg(1, L('All waiting', 'كل المنتظرين'), M.live.length)}</div>${cfg.copy && M.live.length ? `<div class="seg"><button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button><button type="button" class="btn" id="file">${L('Download Excel', 'تنزيل Excel')}</button></div>` : ''}</div>
-      ${S.all ? M.live.map(row).join('') : parts.map((l, g) => (l.length ? `<h3 class="gh">${E((guide.groups || [])[g])} <span>${l.length}</span></h3>${l.map(row).join('')}` : '')).join('')}${notes.map((t) => `<p class="s">${esc(t)}</p>`).join('')}${(P.missing || []).length ? `<p class="warn">${L('Not on the data sheet: ', 'غير موجود في شيت البيانات: ')}<bdi>${esc(P.missing.join(', '))}</bdi></p>` : ''}`;
+    if (S.view === 'past') return old();
+    const n = people(M.list); const more = M.list.length > n ? L(`, with ${W.asks(M.list.length)}`, `، ولهم ${W.asks(M.list.length)}`) : ''; const soon = M.rest.filter((c) => c.days !== null && c.days < 1).length;
+    const notes = [S.view === 'list' && M.rest.length ? L(`${M.rest.length} more ${M.rest.length === 1 ? 'request is' : 'requests are'} waiting outside this list${soon ? `, and ${soon} of them ${soon === 1 ? 'has' : 'have'} less than a day left` : ''}.`, `خارج هذه القائمة ينتظر أيضًا ${W.asks(M.rest.length)}${soon ? `، منها ${W.iso(soon)} باقٍ لها أقل من يوم` : ''}.`) : '', M.gone ? L(`${W.asks(M.gone)} ended since the data was refreshed.`, `انتهى ${W.asks(M.gone)} منذ آخر تحديث للبيانات.`) : '', P.asof ? L(`Data of ${when(P.asof)}. A request answered after that stays here until the next refresh.`, `بيانات ${when(P.asof)}. الطلب الذي تم الرد عليه بعدها يبقى هنا حتى التحديث القادم.`) : ''];
+    const title = n ? L(`${W.who(n)} waiting${more}. Start at the top.`, `${W.who(n)} في الانتظار${more}. ابدأ من الأعلى.`) : L('No valuable customer is waiting', 'لا أحد من كبار العملاء في الانتظار');
+    return `${head(title)}${S.view === 'all' ? M.live.map(row).join('') : parts(M.list)}${foot(notes)}`;
   }
   // the list as columns, for the clipboard and for the Excel file: a field that is not on the sheet has no column
   function columns () {
-    const of = (name, type, get) => ({ name, type, get }); const c0 = M.live[0] || {}; const type = (x) => ('day' in x ? 'date' : 'n' in x ? 'float' : 'string');
-    return [of(guide.id, 'string', (c) => c.id), of((guide.ask || {}).field || '', 'float', (c) => c.ask), of(guide.ends, 'date-time', (c) => c.end), ...guide.signs.map((s, i) => of(T(s.name), 'float', (c) => c.v[i])),
+    const of = (name, type, get) => ({ name, type, get }); const c0 = shown()[0] || {}; const type = (x) => ('day' in x ? 'date' : 'n' in x ? 'float' : 'string');
+    const times = S.view === 'past' ? [of(OLD.field, 'date-time', (c) => c.past), ...[['tried', OLD.tried], ['late', OLD.late]].map(([k, o]) => (o ? of(o.field, 'string', (c) => (c[k] ? 'Yes' : 'No')) : null))] : [of(guide.ends, 'date-time', (c) => c.end)];
+    return [of(guide.id, 'string', (c) => c.id), of((guide.ask || {}).field || '', 'float', (c) => c.ask), ...times, ...guide.signs.map((s, i) => of(T(s.name), 'float', (c) => c.v[i])),
       ...(guide.facts || []).map((f, i) => ((c0.facts || [])[i] ? of(T(f.name), type(c0.facts[i]), (c) => { const x = c.facts[i]; return x.day ?? x.n ?? (x.s || null); }) : null))].filter((c) => c && c.name);
   }
-  const shown = () => (S.all ? M.live : M.list);
   async function excel () { // the file takes a time as it reads in UTC: give it the clock of the data
     const cols = columns(); const utc = (t) => { const d = new Date(t); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes())); }; const file = TableFile.create('xlsx', { columns: cols, sheet: 'List' });
     await file.add(shown().map((c) => cols.map((k) => { const v = k.get(c); return v !== null && /^date/.test(k.type) ? utc(v) : v; }))); const d = new Date(); const a = document.createElement('a'); a.href = URL.createObjectURL(await file.finish());
@@ -89,7 +107,7 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (b.id === 'file') { b.disabled = true; let ok = true; try { await excel(); } catch (err) { ok = false; console.error(err); } b.disabled = false; b.textContent = ok ? L('Excel file sent', 'تم إرسال الملف') : L('Not allowed here: copy the list', 'غير مسموح هنا: انسخ القائمة'); return; }
     if (d.copy) { const ok = await copyText(d.copy === 'all' ? table() : $('say').textContent.replace(/[\u2066\u2069]/g, '')); if (!ok && d.copy === 'one') getSelection().selectAllChildren($('say')); b.textContent = ok ? L('Copied', 'تم النسخ') : d.copy === 'one' ? L('Selected: press Ctrl + C', 'تم التحديد: اضغط Ctrl + C') : L('Copying is not allowed here', 'النسخ غير مسموح هنا'); return; }
-    if (d.step) { S.step = +d.step; draw(); $('main').scrollTop = 0; focus('.btn.main, .hd'); } else if (d.all) { S.all = d.all === '1'; S.open = -1; draw(); focus(`[data-all="${d.all}"]`); } else if (d.row) { S.open = S.open === +d.row ? -1 : +d.row; draw(); focus(`[data-row="${d.row}"]`); }
+    if (d.step) { S.step = +d.step; draw(); $('main').scrollTop = 0; focus('.btn.main, .hd'); } else if (d.view) { S.view = d.view; S.open = -1; draw(); focus(`[data-view="${d.view}"]`); } else if (d.row) { S.open = S.open === +d.row ? -1 : +d.row; draw(); focus(`[data-row="${d.row}"]`); }
   });
   $('how').addEventListener('click', () => { S.step = 0; draw(); $('main').scrollTop = 0; focus('.btn.main'); });
   $('lang').addEventListener('click', () => { lang = ar() ? 'en' : 'ar'; memory.set('lang', lang); draw(); });

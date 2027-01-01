@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Take Care</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.1.0"></script>
-  <script src="../../shared/copy-text.js?v=1.1.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
-  <script src="./sample.js?v=1.1.0"></script>
-  <script src="./format.js?v=1.1.0" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.0"></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
+  <script src="./sample.js?v=1.2.0"></script>
+  <script src="./format.js?v=1.2.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -76,6 +76,11 @@
           <label class="fx-check"><input type="checkbox" name="split" /> Say how many are in each part of the list</label>
           <label class="fx-check"><input type="checkbox" name="dots" /> A dot for every waiting customer</label>
           <label class="fx-check"><input type="checkbox" name="button" /> The label "See who"</label>
+        </section>
+        <section>
+          <h2>Second half: expired requests</h2>
+          <label class="fx-check"><input type="checkbox" name="pastHalf" /> Show who has an expired request <small>(needs the fields for it on the data sheet)</small></label>
+          <label class="fx-field">Title of the second half <input type="text" name="pastTitle" maxlength="60" /></label>
         </section>
         <section>
           <h2>Look</h2>

@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.1.0" />
+  <meta name="ext-version" content="1.2.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Take Care</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.2.0" />
 </head>
 <body>
   <main>
@@ -28,9 +28,18 @@
     <p>The first time, the window explains itself in three short pages. Later they are behind <b>How do we choose?</b></p>
     <img class="w760" src="guide-images/steps.png" width="760" alt="Three pages: one customer and the days left, the rule with two customers side by side, and what the list does not know." />
 
+    <h2 id="past">Go back to them: the second half</h2>
+    <p>A request that runs out of time disappears from the first list, and the customer got nothing. If the sheet also has those requests, the card gets a second half. Say that a buyer asked for $80,000, nobody answered, and three days ago the request ran out: the right half counts them, and a click on it opens the list, the latest first.</p>
+    <img class="w760" src="guide-images/past.png" width="760" alt="The card in two halves: who waits now in red, and whose request ran out in navy. Under it, the list that the second half opens." />
+    <ul>
+      <li><b>The same rule</b> says who is valuable, with the signs as they were when the customer asked.</li>
+      <li><b>Your query decides who is in it,</b> for example: ran out in the last 30 days, and the customer has not asked again and does not have what was asked for.</li>
+      <li>Switch it off under <b>Format Extension → Card → Show who has an expired request</b>. The title of the half is set there too.</li>
+    </ul>
+
     <h2 id="data">2. One sheet</h2>
     <p>First, <a href="../../manifests/TakeCare.trex" download>download TakeCare.trex</a>. You can also <a href="dev/preview.html">try it in the browser</a>.</p>
-    <p>Make a new sheet named <code>Take Care Data</code>, with <b>one row for every request that waits for an answer</b> and nothing else. Put on <b>Detail</b>:</p>
+    <p>Make a new sheet named <code>Take Care Data</code>, with <b>one row for every request that waits for an answer</b> and, if you want the second list, one for every request in it. Put on <b>Detail</b>:</p>
     <div class="tbl"><table>
       <tr><th>What</th><th>In the sample</th><th>Needed?</th></tr>
       <tr><td>The customer</td><td><code>Buyer</code></td><td>Yes</td></tr>
@@ -41,6 +50,8 @@
       <tr><td>Facts about the customer: texts, numbers, or days as an <b>exact date</b></td><td><code>City</code>, <code>First Order</code>, <code>Shops</code></td><td>No</td></tr>
       <tr><td>True when something needs a second look</td><td><code>Sudden Spend</code></td><td>No</td></tr>
       <tr><td>When the data was refreshed, as an <b>exact date</b></td><td><code>Refreshed</code></td><td>No</td></tr>
+      <tr><td>Second list: when the request ran out, as an <b>exact date</b>. Empty while it waits</td><td><code>Lapsed On</code></td><td>No</td></tr>
+      <tr><td>Second list: true or false, said in the row when true</td><td><code>Asked Again</code>, <code>Agreed Late</code></td><td>No</td></tr>
     </table></div>
     <p><b>Exact date:</b> right-click the date on Detail and choose <b>Exact Date</b>. If a customer can have two requests, put the number of the request on Detail too.</p>
     <p>The signs often need a query of their own. A small data source just for this sheet keeps the rest of the dashboard fast. Refresh it together with the others, so that the counts agree.</p>
@@ -90,9 +101,9 @@
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
-  <script src="./sample.js?v=1.1.0"></script>
-  <script src="./style-codes.js?v=1.1.0"></script>
-  <script src="../../shared/copy-text.js?v=1.1.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.1.0"></script>
+  <script src="./sample.js?v=1.2.0"></script>
+  <script src="./style-codes.js?v=1.2.0"></script>
+  <script src="../../shared/copy-text.js?v=1.2.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.2.0"></script>
 </body>
 </html>
