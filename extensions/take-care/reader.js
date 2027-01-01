@@ -23,9 +23,9 @@
     const find = (n) => (n ? columns.find((c) => same(c.fieldName, n)) || columns.find((c) => same(bare(c.fieldName), n)) : undefined); const at = (n) => { const c = find(n); return (r) => (c ? r[c.index] : undefined); };
     [guide.id, guide.ends].forEach((n) => { if (!find(n)) throw new Error(`column|${n}`); }); if (!guide.signs.some((s) => find(s.field))) throw new Error(`column|${guide.signs[0].field}`);
     const extra = [(guide.ask || {}).field, (guide.more || {}).field, (guide.flag || {}).field, guide.asof]; const [ask, more, flag, asof] = extra.map(at); const facts = (guide.facts || []).map((f) => { const c = find(f.field); return c ? { c, read: factOf(c) } : null; }); const id = at(guide.id); const end = at(guide.ends); const signs = guide.signs.map((s) => at(s.field));
-    const names = [old.field, (old.tried || {}).field, (old.late || {}).field]; const [past, tried, late] = names.map(at);
-    return { missing: [...guide.signs.map((s) => s.field), ...extra, ...(guide.facts || []).map((f) => f.field), ...names].filter((n) => n && !find(n)), asof: time(asof(rows[0])), hasPast: !!(old.field && find(old.field)),
-      cases: rows.map((r) => ({ id: word(id(r)), ask: num(ask(r)), end: time(end(r)), past: time(past(r)), tried: yes(tried(r)), late: yes(late(r)), v: signs.map((f) => num(f(r))), more: num(more(r)), facts: facts.map((f) => f && f.read(r[f.c.index])), flag: yes(flag(r)) })) };
+    const names = [old.field, (old.tried || {}).field, (old.late || {}).field]; const [past, tried, late] = names.map(at); const number = (guide.request || {}).field; const req = at(number);
+    return { missing: [...guide.signs.map((s) => s.field), ...extra, ...(guide.facts || []).map((f) => f.field), ...names, number].filter((n) => n && !find(n)), asof: time(asof(rows[0])), hasPast: !!(old.field && find(old.field)),
+      cases: rows.map((r) => ({ id: word(id(r)), req: word(req(r)).trim(), ask: num(ask(r)), end: time(end(r)), past: time(past(r)), tried: yes(tried(r)), late: yes(late(r)), v: signs.map((f) => num(f(r))), more: num(more(r)), facts: facts.map((f) => f && f.read(r[f.c.index])), flag: yes(flag(r)) })) };
   }
   const sheetOf = (dashboard, name) => { const s = dashboard.worksheets.find((w) => same(w.name, name)); if (!s) throw new Error(`sheet|${name}`); return s; };
   async function read (dashboard, cfg, guide) {

@@ -14,6 +14,7 @@ button { font: inherit; color: inherit; cursor: pointer; } [hidden] { display: n
 header { flex: none; display: flex; gap: 10px; align-items: center; padding: 12px 14px 12px 24px; border-bottom: 1px solid var(--line); } [dir=rtl] header { padding: 12px 24px 12px 14px; } header strong { flex: 1; font-size: 18px; }
 main { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 30px; }
 .btn { min-height: 42px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 0 16px; font-weight: 700; } .btn:hover { border-color: var(--accent); } .btn.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ink { background: var(--ink); border-color: var(--ink); color: #fff; } .btn.ink:hover { filter: brightness(1.15); }
 /* the three pages */
 .step { max-width: 760px; margin: auto; } .step p { margin: 10px 0; font-size: 17px; max-width: 70ch; } .step p.s { font-size: 15px; }
 .nav { display: flex; align-items: center; gap: 12px; margin-top: 22px; } .pips { display: flex; gap: 7px; margin-inline-end: auto; } .pips i { width: 9px; height: 9px; border-radius: 5px; background: #d5dae3; } .pips .on { width: 26px; background: var(--accent); }
@@ -31,5 +32,12 @@ main { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24
 .hd { display: grid; grid-template-columns: 170px minmax(0, 1fr) 168px; gap: 14px; align-items: center; width: 100%; padding: 11px 14px; border: 0; border-radius: 14px; background: none; text-align: start; } .hd:hover { background: #1f2a4408; }
 .who bdi { display: block; font-weight: 700; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .who small, .lf small { display: block; font-size: 14px; color: var(--soft); line-height: 1.5; } .lf b { display: block; color: var(--tx); line-height: 1.4; }
 .fh { margin: 14px 0 6px; } .facts { max-width: 720px; margin-bottom: 14px; } .facts b { color: var(--ink); overflow-wrap: anywhere; }
+/* messaging: a box to tick beside each row, and what was copied */
+.row.pick { display: grid; grid-template-columns: auto minmax(0, 1fr); } .row.pick .more { grid-column: 1 / -1; }
+.row.pick .hd { grid-template-columns: 150px minmax(0, 1fr) 152px; gap: 10px; padding-inline-start: 10px; }
+.tick { display: flex; align-items: center; padding-inline: 14px 0; cursor: pointer; } .tick input { width: 20px; height: 20px; accent-color: var(--ink); cursor: pointer; }
+.sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 8px 14px; border-radius: 14px; background: #f1f3f7; } .sel b { flex: 1; min-width: 200px; padding: 5px 0; }
+#sent { flex: none; max-height: 60%; overflow-y: auto; padding: 14px 24px 18px; border-top: 1px solid var(--line); box-shadow: 0 -10px 26px #1f2a4418; } #sent pre { margin: 8px 0 10px; padding: 10px 14px; border-radius: 12px; background: #f1f3f7; font: inherit; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+a.btn { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .more { padding: 2px 14px 16px; } .more p { max-width: 84ch; margin-bottom: 10px; }
 @media (max-width: 760px) { h2 { font-size: 23px; } main { padding: 16px 16px 30px; } header { flex-wrap: wrap; } header strong { flex-basis: 100%; } .two { grid-template-columns: 1fr; } .hd { grid-template-columns: minmax(0, 1fr) 160px; } .hd .tiles { grid-column: 1 / -1; grid-row: 2; } .tiles { grid-template-columns: 1fr 1fr; } }

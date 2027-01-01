@@ -8,6 +8,7 @@
   const cfg = TakeCare.read(tableau); const guide = TakeCare.guideOf(cfg); const { memory, people } = TakeCare; const langs = cfg.langs === 'both' ? ['en', 'ar'] : [cfg.langs]; const LIFE = Math.max(1, Math.round(+guide.life) || 7);
   let lang = langs.includes(memory.get('lang')) ? memory.get('lang') : langs.includes(cfg.firstLang) ? cfg.firstLang : langs[0]; let W = TakeCare.words(lang === 'ar');
   const M = TakeCare.sort(P.cases || [], guide); const two = !!(cfg.pastHalf && P.hasPast); const S = { step: 3, view: two && P.open === 'past' ? 'past' : 'list', open: -1 };
+  const PEOPLE = cfg.send && Array.isArray(cfg.people) ? cfg.people.filter((p) => p && (String(p.button || '').trim() || String(p.name || '').trim())) : []; const picked = new Set(); // who can be messaged, and which rows are ticked
   const EVERY = [...M.live, ...M.past.list]; const OLD = guide.past || {}; const DAYS = Math.round(+OLD.days) || 30; // every row that can be opened
   const lit = (c) => c.on.filter(Boolean).length; const A = [...M.list].sort((a, b) => lit(b) - lit(a))[0]; const B = [...M.rest].sort((a, b) => lit(a) - lit(b) || (a.v[0] ?? 0) - (b.v[0] ?? 0))[0]; const canExplain = cfg.steps && A && B;
   if (canExplain && S.view !== 'past' && memory.get('seen') !== '1') S.step = 0;
@@ -51,14 +52,40 @@
       <div class="no"><h3>${L('What it does not know', 'ما لا تعرفه')}</h3><ul>${(guide.limits || []).map((x) => `<li>${E(x)}</li>`).join('')}<li>${L('Answers given after the last refresh of the data.', 'الردود التي صدرت بعد آخر تحديث للبيانات.')}</li></ul></div></div>${nav(2, L('Show the list', 'اعرض القائمة'))}`
   ];
 
+  // ---------------------------------------------------------------- a message to a person: copied here, sent by the reader
+  const WEEK = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] };
+  const REQ = guide.request || {}; const amount = (v) => fill(guide.unit || '{v}', { v: W.iso(short(v)) });
+  function lines (c, person) {
+    const waited = c.part === null ? 0 : Math.max(0, Math.floor(LIFE - c.part));
+    const values = { request: c.req || '', type: REQ.about ? T(REQ.about) : '', amount: c.ask === null ? '' : amount(c.ask), customer: c.id, waiting: !waited ? '' : ar() && waited === 2 ? 'يومين' : W.days(waited), left: c.end === null ? '' : W.left(c), ends: c.end === null ? '' : `${WEEK[lang][new Date(c.end).getDay()]} ${when(c.end)}` };
+    const signs = cfg.sendSigns ? guide.signs.map((s, i) => (c.v[i] === null ? '' : `${T(s.name)} ${tile(s, c.v[i])}`)).filter(Boolean).join(' · ') : '';
+    return [TakeCare.row(String(person.row || '').trim() || TakeCare.ROW[ar() ? 1 : 0], values), signs].filter(Boolean).join('\n');
+  }
+  function message (cases, person) {
+    const say = (ar() && txt(person.sayAr)) || txt(person.say) || (cases.length > 1 ? L('Please look at these first.', 'من فضلك انظر إلى هؤلاء أولًا.') : L('Please look at this one first.', 'من فضلك انظر إلى هذا أولًا.'));
+    return [say, ...cases.map((c) => lines(c, person)), String(cfg.shareLink || '').trim() ? `${L('Dashboard', 'الداشبورد')}: ${String(cfg.shareLink).trim()}` : ''].filter(Boolean).join('\n\n').replace(/[\u2066\u2069]/g, '');
+  }
+  const txt = (v) => String(v || '').trim(); const who = (p) => (ar() && txt(p.nameAr)) || txt(p.name) || txt(p.button); // each text may have its Arabic
+  const label = (p) => { const own = ar() ? txt(p.buttonAr) || (txt(p.nameAr) ? '' : txt(p.button)) : txt(p.button); return own ? `<bdi>${esc(own)}</bdi>` : `${L('Message', 'راسل')} <bdi>${esc(who(p))}</bdi>`; };
+  const buttons = (what, n) => PEOPLE.map((p, i) => `<button type="button" class="btn ink" data-send="${what}:${i}">${label(p)}${n > 1 ? ` (${W.iso(n)})` : ''}</button>`).join('');
+  async function send (data) {
+    const [what, i] = data.split(':'); const person = PEOPLE[+i]; const cases = what === 'sel' ? EVERY.filter((c, k) => picked.has(k)) : [EVERY[+what]]; if (!cases.length) return;
+    const text = message(cases, person); const link = TakeCare.chatLink(person.link); const copied = copyText(text); // both at once, while the click still counts
+    if (link) { const w = window.open(link, '_blank'); if (w) try { w.opener = null; } catch (e) { /* another address */ } }
+    const ok = await copied; const box = $('sent'); box.hidden = false;
+    box.innerHTML = `<p><b>${ok ? L('Copied.', 'تم النسخ.') : L('Select the message and press Ctrl + C.', 'حدد الرسالة واضغط Ctrl + C.')}</b> ${L(`Paste it in Slack to <bdi>${esc(who(person))}</bdi> and send it. Nothing was sent from here.`, `الصقها في Slack إلى <bdi>${esc(who(person))}</bdi> ثم أرسلها. لم يُرسل شيء من هنا.`)}</p><pre dir="auto">${esc(text)}</pre><div class="seg">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${L('Open Slack', 'افتح Slack')}</a>` : ''}<button type="button" class="btn" data-shut="1">${L('Done', 'تم')}</button></div>`;
+    if (!ok) getSelection().selectAllChildren(box.querySelector('pre'));
+  }
+
   // ---------------------------------------------------------------- the list
   const side = (c) => (isOld(c) ? `<b>${esc(expired(c))}</b><small>${esc(short_(c.past))}</small>${(after(c).length ? after(c) : [L('Nothing since', 'لا شيء بعده')]).map((t) => `<small>${esc(t)}</small>`).join('')}` : `<b>${esc(W.left(c))}</b>${track(c)}${c.end === null ? '' : `<small>${L('ends', 'ينتهي')} ${esc(when(c.end))}</small>`}`);
-  const row = (c) => { const i = EVERY.indexOf(c); const on = S.open === i; return `<div class="row${c.group >= 0 ? ' big' : ''}"><button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}">${side(c)}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${facts(c)}${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}</div>` : ''}</div>`; };
+  const row = (c) => { const i = EVERY.indexOf(c); const on = S.open === i; const may = PEOPLE.length > 0 && !isOld(c); return `<div class="row${c.group >= 0 ? ' big' : ''}${may ? ' pick' : ''}">${may ? `<label class="tick"><input type="checkbox" data-pick="${i}"${picked.has(i) ? ' checked' : ''} aria-label="${L('Choose', 'اختر')} ${esc(c.id)}" /></label>` : ''}<button type="button" class="hd" data-row="${i}" aria-expanded="${on}"><span class="who"><bdi>${esc(c.id)}</bdi><small>${ask(c)}</small></span>${tiles(c)}<span class="lf ${tone(c)}">${side(c)}</span></button>${on ? `<div class="more"><p id="say">${esc(sentence(c))}</p>${guide.more && c.more !== null ? `<p>${esc(fill(guide.more.say, { v: money(c.more), p: c.ask ? W.iso(Math.round(c.more / c.ask * 100) + '%') : '–' }))}</p>` : ''}${c.flag && guide.flag ? `<p class="warn">${E(guide.flag.say)}</p>` : ''}${facts(c)}<div class="seg">${cfg.copy ? `<button type="button" class="btn main" data-copy="one">${L('Copy the sentence', 'انسخ الجملة')}</button>` : ''}${may ? buttons(i, 1) : ''}</div></div>` : ''}</div>`; };
   const parts = (l) => [0, 1].map((g) => l.filter((c) => c.group === g)).map((l2, g) => (l2.length ? `<h3 class="gh">${E((guide.groups || [])[g])} <span>${l2.length}</span></h3>${l2.map(row).join('')}` : '')).join('');
   const shown = () => (S.view === 'past' ? M.past.list : S.view === 'all' ? M.live : M.list);
   function head (title) {
     const seg = (v, t, k) => `<button type="button" data-view="${v}" aria-pressed="${S.view === v}">${t} ${W.iso(k)}</button>`;
-    return `<h2>${title}</h2><div class="bar"><div class="seg" role="group">${seg('list', L('Valuable', 'كبار العملاء'), M.list.length)}${seg('all', L('All waiting', 'كل المنتظرين'), M.live.length)}${two ? seg('past', L('Expired', 'انتهى طلبهم'), M.past.list.length) : ''}</div>${cfg.copy && shown().length ? `<div class="seg"><button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button><button type="button" class="btn" id="file">${L('Download Excel', 'تنزيل Excel')}</button></div>` : ''}</div>`;
+    const pick = PEOPLE.length && S.view !== 'past' && shown().length ? `<div class="sel"><b>${picked.size ? L(`${picked.size} selected`, `المختار: ${W.iso(picked.size)}`) : L('Tick customers, or open one, to message someone', 'اختر عملاء، أو افتح واحدًا، لتراسل أحدًا')}</b>${picked.size ? buttons('sel', picked.size) : ''}</div>` : '';
+    return `<h2>${title}</h2><div class="bar"><div class="seg" role="group">${seg('list', L('Valuable', 'كبار العملاء'), M.list.length)}${seg('all', L('All waiting', 'كل المنتظرين'), M.live.length)}${two ? seg('past', L('Expired', 'انتهى طلبهم'), M.past.list.length) : ''}</div>${cfg.copy && shown().length ? `<div class="seg"><button type="button" class="btn" data-copy="all">${L('Copy this list', 'انسخ القائمة')}</button><button type="button" class="btn" id="file">${L('Download Excel', 'تنزيل Excel')}</button></div>` : ''}</div>${pick}`;
   }
   const foot = (notes) => `${notes.filter(Boolean).map((t) => `<p class="s">${esc(t)}</p>`).join('')}${(P.missing || []).length ? `<p class="warn">${L('Not on the data sheet: ', 'غير موجود في شيت البيانات: ')}<bdi>${esc(P.missing.join(', '))}</bdi></p>` : ''}`;
   function old () {
@@ -98,17 +125,20 @@
   }
 
   function draw () {
-    W = TakeCare.words(ar()); document.documentElement.lang = lang; document.documentElement.dir = ar() ? 'rtl' : 'ltr'; $('title').textContent = cfg.title; $('close').textContent = L('Close', 'إغلاق'); $('lang').textContent = ar() ? 'English' : 'العربية'; $('lang').hidden = langs.length < 2; $('lang').lang = ar() ? 'en' : 'ar';
+    W = TakeCare.words(ar()); $('sent').hidden = true; document.documentElement.lang = lang; document.documentElement.dir = ar() ? 'rtl' : 'ltr'; $('title').textContent = cfg.title; $('close').textContent = L('Close', 'إغلاق'); $('lang').textContent = ar() ? 'English' : 'العربية'; $('lang').hidden = langs.length < 2; $('lang').lang = ar() ? 'en' : 'ar';
     $('how').textContent = L('How do we choose?', 'كيف نختار؟'); $('how').hidden = !canExplain || S.step < 3 || !!P.problem; if (S.step > 2 && canExplain && !P.problem) memory.set('seen', '1');
     $('main').innerHTML = P.problem ? problem() : S.step < 3 ? `<div class="step">${STEPS[S.step]()}</div>` : list();
   }
   const focus = (q) => { const e = $('main').querySelector(q); if (e) e.focus({ preventScroll: true }); };
   $('main').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.send) { await send(d.send); return; }
     if (b.id === 'file') { b.disabled = true; let ok = true; try { await excel(); } catch (err) { ok = false; console.error(err); } b.disabled = false; b.textContent = ok ? L('Excel file sent', 'تم إرسال الملف') : L('Not allowed here: copy the list', 'غير مسموح هنا: انسخ القائمة'); return; }
     if (d.copy) { const ok = await copyText(d.copy === 'all' ? table() : $('say').textContent.replace(/[\u2066\u2069]/g, '')); if (!ok && d.copy === 'one') getSelection().selectAllChildren($('say')); b.textContent = ok ? L('Copied', 'تم النسخ') : d.copy === 'one' ? L('Selected: press Ctrl + C', 'تم التحديد: اضغط Ctrl + C') : L('Copying is not allowed here', 'النسخ غير مسموح هنا'); return; }
     if (d.step) { S.step = +d.step; draw(); $('main').scrollTop = 0; focus('.btn.main, .hd'); } else if (d.view) { S.view = d.view; S.open = -1; draw(); focus(`[data-view="${d.view}"]`); } else if (d.row) { S.open = S.open === +d.row ? -1 : +d.row; draw(); focus(`[data-row="${d.row}"]`); }
   });
+  $('main').addEventListener('change', (e) => { const k = e.target.dataset.pick; if (k === undefined) return; if (e.target.checked) picked.add(+k); else picked.delete(+k); const at = $('main').scrollTop; draw(); $('main').scrollTop = at; focus(`[data-pick="${k}"]`); });
+  $('sent').addEventListener('click', (e) => { if (e.target.closest('[data-shut]')) $('sent').hidden = true; });
   $('how').addEventListener('click', () => { S.step = 0; draw(); $('main').scrollTop = 0; focus('.btn.main'); });
   $('lang').addEventListener('click', () => { lang = ar() ? 'en' : 'ar'; memory.set('lang', lang); draw(); });
   const shut = () => tableau.extensions.ui.closeDialog(''); $('close').addEventListener('click', shut); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });

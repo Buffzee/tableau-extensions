@@ -1,5 +1,5 @@
 /* Format Extension dialog for Take Care. The common parts are in shared/format-dialog.js */
-/* global FormatDialog, TAKE_CARE_SAMPLE */
+/* global FormatDialog, TakeCare, TAKE_CARE_SAMPLE */
 'use strict';
 
 (function () {
@@ -13,6 +13,18 @@
       box.querySelector('span').textContent = `${first(s.name)}, from`; n.value = s.from; c.checked = !!s.alone; number(n, (g, v) => { g.signs[i].from = v; }, -Infinity); c.addEventListener('change', () => { own().signs[i].alone = c.checked; fd.schedule(); }); return box;
     })); $('need').value = guide().need || 1; $('life').value = guide().life || 7;
   }
+  function persons () {
+    const list = Array.isArray(fd.cfg.people) ? fd.cfg.people : [];
+    $('people').replaceChildren(...list.map((p, i) => {
+      const box = document.createElement('fieldset'); box.className = 'person';
+      box.innerHTML = '<div class="fx-grid"><label class="fx-field">Button text <input type="text" data-k="button" maxlength="40" /></label><label class="fx-field">Who gets it <input type="text" data-k="name" maxlength="40" /></label></div><label class="fx-field">Slack link <input type="text" data-k="link" maxlength="300" placeholder="https://….slack.com/team/U…" /></label><label class="fx-field">First line of the message <input type="text" data-k="say" maxlength="200" placeholder="Please look at this one first." /></label><label class="fx-field">Lines for each request <textarea data-k="row" rows="3" maxlength="600"></textarea></label><div class="arabic"><p class="fx-hint">In Arabic, optional: used when the window is in Arabic.</p><div class="fx-grid"><label class="fx-field">Who gets it, in Arabic <input type="text" data-k="nameAr" maxlength="40" dir="auto" /></label><label class="fx-field">Button text, in Arabic <input type="text" data-k="buttonAr" maxlength="40" dir="auto" /></label></div><label class="fx-field">First line, in Arabic <input type="text" data-k="sayAr" maxlength="200" dir="auto" /></label></div><p class="fx-hint err" hidden>This is not a Slack link, so it will not be opened.</p><button type="button" class="fx-btn ghost add">Remove</button>';
+      const usual = TakeCare.ROW[fd.cfg.firstLang === 'ar' || fd.cfg.langs === 'ar' ? 1 : 0]; const hintFor = () => { box.querySelector('[data-k=button]').placeholder = `Message ${p.name || '…'}`; };
+      const warn = box.querySelector('.err'); const check = () => { warn.hidden = !p.link || !!TakeCare.chatLink(p.link); };
+      box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; el.value = p[k] || (k === 'row' ? usual : ''); el.addEventListener('input', () => { p[k] = k === 'row' && el.value.trim() === usual ? '' : el.value; check(); hintFor(); fd.schedule(); }); }); hintFor();
+      box.querySelector('button').addEventListener('click', () => { fd.cfg.people.splice(i, 1); persons(); fd.schedule(); });
+      box.querySelector('.arabic').hidden = fd.cfg.langs === 'en'; check(); return box;
+    }));
+  }
   const fd = FormatDialog.start({
     prefix: 'TC1', name: 'Take Care', nums: ['textSize'],
     looks: [
@@ -23,10 +35,11 @@
     ],
     refresh (cfg) { $('firstField').hidden = cfg.langs !== 'both'; },
     fill (cfg, ctx) {
-      $('sheets').replaceChildren(...(ctx.sheets || []).map((v) => Object.assign(document.createElement('option'), { value: v }))); signs();
-      $('which').textContent = (cfg.guide.signs || []).length ? `Reads ${[cfg.guide.id, (cfg.guide.ask || {}).field, cfg.guide.ends, ...cfg.guide.signs.map((s) => s.field), ...(cfg.guide.facts || []).map((f) => f.field), ...['field', 'tried', 'late'].map((k) => (k === 'field' ? (cfg.guide.past || {}).field : ((cfg.guide.past || {})[k] || {}).field))].filter(Boolean).join(', ')}.` : 'These are the buyers of a made-up shop. Paste a style code to bring in your own fields.';
+      $('sheets').replaceChildren(...(ctx.sheets || []).map((v) => Object.assign(document.createElement('option'), { value: v }))); signs(); persons();
+      $('which').textContent = (cfg.guide.signs || []).length ? `Reads ${[cfg.guide.id, (cfg.guide.ask || {}).field, cfg.guide.ends, ...cfg.guide.signs.map((s) => s.field), ...(cfg.guide.facts || []).map((f) => f.field), (cfg.guide.request || {}).field, ...['field', 'tried', 'late'].map((k) => (k === 'field' ? (cfg.guide.past || {}).field : ((cfg.guide.past || {})[k] || {}).field))].filter(Boolean).join(', ')}.` : 'These are the buyers of a made-up shop. Paste a style code to bring in your own fields.';
     }
   });
+  $('addPerson').addEventListener('click', () => { fd.cfg.people = [...(Array.isArray(fd.cfg.people) ? fd.cfg.people : []), { button: '', name: '', link: '', say: '', row: '' }]; persons(); $('people').lastElementChild.querySelector('input').focus(); fd.schedule(); });
   // the other way to bring in a code, for a window that does not let you paste
   $('openCode').addEventListener('click', () => $('codeFile').click());
   $('codeFile').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const text = await f.text(); e.target.value = ''; $('pasteCode').click(); $('presetCode').value = text; $('useCode').click(); });

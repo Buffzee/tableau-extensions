@@ -15,8 +15,13 @@
     accent: '#c93a26', fontFamily: 'lato', textSize: 0, // 0 = follows the size of the card
     pastHalf: true, pastTitle: 'Go back to them', // the second half of the card: whose request ran out of time
     windowSize: 'large', // large | medium
-    steps: true, copy: true // the three pages that explain the list, and the copy buttons
+    steps: true, copy: true, // the three pages that explain the list, and the copy buttons
+    send: true, people: [], // the message buttons, each { button, name, link, say, row, buttonAr, nameAr, sayAr }; none, no buttons
+    shareLink: '', sendSigns: false // a link to add to the message; and whether the numbers of the signs go with it
   };
+  // the lines a message has for each request, until a button has its own. A part between dots is left out when it has nothing to say
+  const ROW = ['Request {request} · {type} · asks for {amount}\nCustomer {customer}\nWaiting {waiting} · {left} · ends {ends}', 'الطلب {request} · {type} · يطلب {amount}\nالعميل {customer}\nينتظر منذ {waiting} · {left} · ينتهي {ends}'];
+  const row = (template, values) => String(template).split('\n').map((line) => line.split(' · ').filter((part) => (part.match(/\{\w+\}/g) || []).every((k) => values[k.slice(1, -1)] !== '')).map((part) => part.replace(/\{(\w+)\}/g, (k, n) => values[n] ?? k)).join(' · ')).filter((line) => line.trim()).join('\n');
   const SIZES = { large: { width: 1060, height: 780 }, medium: { width: 860, height: 640 } }; const DAY = 864e5;
   function read (tableau) { try { return { ...DEFAULTS, ...JSON.parse(tableau.extensions.settings.get('config') || '{}') }; } catch (e) { return { ...DEFAULTS }; } }
   const guideOf = (cfg) => ((cfg.guide.signs || []).length ? cfg.guide : window.TAKE_CARE_SAMPLE);
@@ -36,6 +41,8 @@
     return { live, list: [...live.filter((c) => c.group === 0), ...live.filter((c) => c.group === 1)], rest: live.filter((c) => c.group < 0), gone: all.length - live.length, past };
   }
   const people = (l) => new Set(l.map((c) => c.id)).size; // one customer can have two requests
+  // only a link into Slack is ever opened
+  const chatLink = (s) => { const t = String(s || '').trim(); return /^(https:\/\/([a-z0-9-]+\.)*slack\.com\/|slack:\/\/)/i.test(t) ? t : ''; };
 
   // {v} is the number; {v|year|years} also picks the word. Arabic has four: one, two, 3 to 10, more. One and two are said without the number
   function fill (text, o, ar) {
@@ -58,5 +65,5 @@
       asks: (n) => (ar ? (n === 1 ? 'طلب واحد' : n === 2 ? 'طلبان' : n > 10 ? `${iso(n)} طلبًا` : `${iso(n)} طلبات`) : `${n} request${n === 1 ? '' : 's'}`)
     };
   }
-  window.TakeCare = { DEFAULTS, SIZES, read, guideOf, memory, key, same, sort, people, fill, words };
+  window.TakeCare = { DEFAULTS, SIZES, read, guideOf, memory, key, same, sort, people, fill, words, chatLink, ROW, row };
 })();

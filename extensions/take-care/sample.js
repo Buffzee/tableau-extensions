@@ -23,6 +23,7 @@
  * how      optional: one more sentence under the rule
  * more     optional, { field, say }: a line in the details; {p} is its share of the amount asked for
  * flag     optional, { field, say }: a caution in the details when that field is true
+ * request  optional, { field, about }: the number of the request, and what kind of request it is; both can go into a message
  * past     optional: a second list, of requests that ran out of time without an end result. The card then has two halves.
  *   field             the day and time when it ran out. Filled = the row belongs to the second list, empty = it still waits
  *   asked             the words before the amount, in the past
@@ -45,6 +46,7 @@ window.TAKE_CARE_SAMPLE = {
   more: { field: 'Spend Last Month', say: ['Spend last month: {v}, which is {p} of the amount asked for.', 'الإنفاق في الشهر الماضي: {v}، أي {p} من المبلغ المطلوب.'] },
   flag: { field: 'Sudden Spend', say: ['Most of this spend came shortly before the request.', 'معظم هذا الإنفاق جاء قبل الطلب بوقت قصير.'] },
   facts: [{ field: 'City', name: ['City', 'المدينة'] }, { field: 'First Order', name: ['First order', 'أول طلب'] }, { field: 'Shops', name: ['Shops', 'الفروع'], show: ['{v|shop|shops}', '{v|فرع واحد|فرعان|فروع|فرعًا}'] }],
+  request: { field: 'Request No', about: ['Credit request', 'طلب ائتمان'] },
   past: { field: 'Lapsed On', asked: ['asked for', 'طلب'], tried: { field: 'Asked Again', say: ['Tried again, did not finish', 'حاول مرة أخرى ولم يُكمل'] }, late: { field: 'Agreed Late', say: ['Agreed, but it had expired', 'تمت الموافقة لكن الطلب كان قد انتهى'] }, days: 30 },
   limits: [['Whether an invoice is in dispute. The decision stays with the credit team.', 'هل توجد فاتورة محل خلاف. القرار يبقى عند فريق الائتمان.']]
 };

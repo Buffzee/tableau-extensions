@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.2.0" />
+  <meta name="ext-version" content="1.3.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Take Care</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.2.0" />
-  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.2.0"></script>
-  <script src="../../shared/copy-text.js?v=1.2.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.2.0"></script>
-  <script src="./sample.js?v=1.2.0"></script>
-  <script src="./format.js?v=1.2.0" defer></script>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.3.0" />
+  <script src="../../shared/lib/tableau.extensions.1.latest.min.js?v=1.3.0"></script>
+  <script src="../../shared/copy-text.js?v=1.3.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.3.0"></script>
+  <script src="./sample.js?v=1.3.0"></script>
+  <script src="./settings.js?v=1.3.0"></script>
+  <script src="./format.js?v=1.3.0" defer></script>
+  <style>.person { margin: 10px 0; padding: 4px 12px 10px; border: 1px solid #e1e5ec; border-radius: 10px; }</style>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -21,6 +23,7 @@
         <button type="button" data-tab="data" class="on">Data</button>
         <button type="button" data-tab="rule">Rule</button>
         <button type="button" data-tab="card">Card</button>
+        <button type="button" data-tab="send">Send</button>
       </nav>
     </header>
     <main class="fx-body">
@@ -91,6 +94,22 @@
             <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label>
             <label class="fx-field">Text size <select name="textSize"><option value="0">Follows the size</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
           </div>
+        </section>
+      </div>
+
+      <div class="fx-tab" data-pane="send" hidden>
+        <section>
+          <h2>Message buttons</h2>
+          <p class="fx-hint">Each button is for one person. It copies a message about the request and opens Slack; the reader pastes it and sends it. Nothing is sent by this page.</p>
+          <label class="fx-check"><input type="checkbox" name="send" /> Message buttons in the list</label>
+          <div id="people"></div>
+          <button type="button" id="addPerson" class="fx-btn ghost add">Add a button</button>
+        </section>
+        <section>
+          <h2>The message</h2>
+          <p class="fx-hint">In the lines for each request you can use {request} {type} {amount} {customer} {waiting} {left} {ends}. Type your own words around them. A part between dots ( · ) is left out when it has nothing to show. Empty the box to go back to the standard lines.</p>
+          <label class="fx-field">Link to add at the end <input type="text" name="shareLink" maxlength="400" placeholder="The address of this dashboard" /></label>
+          <label class="fx-check"><input type="checkbox" name="sendSigns" /> Add the numbers of the signs <small>(customer data leaves the dashboard: only if that is allowed)</small></label>
         </section>
       </div>
     </main>
