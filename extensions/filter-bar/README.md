@@ -39,6 +39,7 @@ The shared code comes from [tableau-extensions](https://github.com/munshi4533/ta
 
 ## Version history
 
+- **1.2.1**: A name straight from the database is written as people write it: order_date shows as Order Date. A label you typed, and a name with capitals, stay as they are.
 - **1.2.0**: Parameters in the bar: a list parameter as a drop-down, a text parameter as a box to type in (Filters → Parameters of the workbook).
 - **1.1.3**: In a low bar (under about 75 px), a drop-down shows all its values and the slider of a date.
 - **1.1.2**: Put the filters in order by dragging them, or type a position number. The arrows are gone.
