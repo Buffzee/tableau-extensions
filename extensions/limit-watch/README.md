@@ -43,7 +43,7 @@ Needs Tableau 2024.2 or later.
 - **A row opens its whole day** when the data has the other transactions of that customer: rows with a customer and an empty Limit Passed. They never count as cases or days.
 - **The age of a customer or an account** is a number of days on Details. An optional mark shows who is new.
 - **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
-- **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit.
+- **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit. The story starts with the limit at the start of the day.
 - **One row for a customer on a day,** at the payment that passed the limit. The later ones are in the open row, marked as already above. A setting brings back one row per case.
 - **To be checked:** rows that are above a limit only because of an amount that is not sure. They have a line and a list of their own and never count. A list of reasons can do the same for data without such rows.
 - **Short names:** a column Type beside a long code (`*_ATM_* = ATM`).
