@@ -45,7 +45,7 @@ Needs Tableau 2024.2 or later.
 - **Reasons and the own counter:** the list can show what the company itself had counted, a few words and one sentence that explain a case.
 - **An opened row tells what happened, with the times:** what was spent before a limit started, when it started, what came after, and the total. Between the payments, one line marks the new limit. The story starts with the limit at the start of the day.
 - **One row for a customer on a day,** at the payment that passed the limit. The later ones are in the open row, marked as already above. A setting brings back one row per case.
-- **To be checked:** rows that are above a limit only because of an amount that is not sure. They have a line and a list of their own and never count. A list of reasons can do the same for data without such rows.
+- **To be checked:** rows that are above a limit only because of an amount that is not sure. They never count. A tick (**Cases to be checked**, off at the start) gives them a line and a list of their own. A list of reasons can do the same for data without such rows.
 - **Short names:** a column Type beside a long code (`*_ATM_* = ATM`).
 - **Our count / own count:** a switch above the list shows the same rows with the total of the company's own counter instead of ours. It has names of your own, a ? that shows both numbers as bars, and it can be fixed to one count.
 - **A ? beside each column title** explains the column. Its text is a setting of the column.
