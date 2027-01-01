@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="../" />
+  <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
+  <meta charset="utf-8" />
+  <meta name="ext-version" content="1.0.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Format Welcome Card (preview)</title>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
+  <style>.ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; } .err { color: #b02a2a; }</style>
+  <script>window.tableau = window.parent.__mockDialogTableau;</script>
+  <script src="../../shared/copy-text.js?v=1.0.0"></script>
+  <script src="../../shared/member-colors.js?v=1.0.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
+  <script src="./moment.js?v=1.0.0"></script>
+  <script src="./person.js?v=1.0.0"></script>
+  <script src="./format.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <form id="form" class="fx" autocomplete="off">
+    <header class="fx-top">
+      <h1>Format Welcome Card</h1>
+      <p>Changes preview live on the sheet.</p>
+      <nav class="fx-tabs" id="tabs">
+        <button type="button" data-tab="card" class="on">Card</button>
+        <button type="button" data-tab="photos">Photos</button>
+        <button type="button" data-tab="look">Look</button>
+        <button type="button" data-tab="presets">Presets</button>
+      </nav>
+    </header>
+    <main class="fx-body">
+      <div class="fx-tab" data-pane="card">
+        <section>
+          <h2>Greeting</h2>
+          <label class="fx-check"><input type="checkbox" name="showAvatar" /> Circle with the initials <small>(or the photo, if there is one)</small></label>
+          <label class="fx-check"><input type="checkbox" name="showName" /> Greeting and name</label>
+          <div class="fx-grid"><label class="fx-field">Greeting <input type="text" name="hello" dir="auto" maxlength="30" /></label><label class="fx-field">Name <select name="nameHow"><option value="first">First name</option><option value="full">The full name</option></select></label></div>
+        </section>
+        <section>
+          <h2>Data until</h2>
+          <label class="fx-check"><input type="checkbox" name="showUntil" /> Show the last day in the data</label>
+          <label class="fx-field">Label <input type="text" name="untilText" dir="auto" maxlength="30" /></label>
+          <p class="fx-hint" id="untilNow"></p>
+        </section>
+        <section>
+          <h2>Last refresh</h2>
+          <label class="fx-check"><input type="checkbox" name="showRefresh" /> Show the last refresh</label>
+          <label class="fx-field">Label <input type="text" name="refreshText" dir="auto" maxlength="30" /></label>
+          <div class="fx-grid"><label class="fx-field">Late after <small>(time of day, e.g. 08:00)</small><input type="text" name="due" maxlength="5" placeholder="00:00" /></label>
+          <label class="fx-field">The times are in <select name="zone"><option value="">The viewer's own time zone</option><option value="Asia/Riyadh">Riyadh</option><option value="Asia/Dubai">Dubai</option><option value="Africa/Cairo">Cairo</option><option value="Asia/Kolkata">India</option><option value="Europe/London">London</option><option value="Europe/Berlin">Berlin</option><option value="America/New_York">New York</option><option value="UTC">UTC</option></select></label></div>
+          <p class="fx-hint">Every day needs a refresh by this time. Until then, the one of yesterday still counts as on time.</p>
+          <p class="fx-hint" id="refreshNow"></p>
+        </section>
+      </div>
+      <div class="fx-tab" data-pane="photos" hidden>
+        <section>
+          <h2>Photos <small>(optional)</small></h2>
+          <p class="fx-hint">Without a photo the circle shows the initials. A photo is made small and kept in this workbook, not on any website. Anyone who can download the workbook can take it out, so ask the person first.</p>
+          <div id="photos"></div>
+          <div class="fx-grid"><label class="fx-field">User name in Tableau <input type="text" id="newUser" maxlength="120" /></label><label class="fx-field">Photo <input type="file" id="newPhoto" accept="image/*" style="display:block;margin-top:8px;max-width:100%" /></label></div>
+          <p class="fx-hint" id="photoMsg" aria-live="polite"></p>
+          <p class="fx-hint" id="youAre"></p>
+        </section>
+      </div>
+      <div class="fx-tab" data-pane="look" hidden>
+        <section>
+          <h2>Shape</h2>
+          <label class="fx-check"><input type="checkbox" name="box" /> White bar behind it</label>
+          <label class="fx-check"><input type="checkbox" name="colors" /> Color the last refresh <small>(on time or late)</small></label>
+          <label class="fx-check"><input type="checkbox" name="ring" /> The same color around the circle</label>
+          <div class="fx-grid"><label class="fx-field">Place in the sheet <select name="side"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+          <label class="fx-field">Font <select name="fontFamily"><option value="lato">Lato (default)</option><option value="segoe">Segoe UI</option><option value="tableau">Tableau (Benton Sans)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="georgia">Georgia</option><option value="device">The computer's own font</option></select></label></div>
+          <p class="fx-hint">The card grows and shrinks with the sheet.</p>
+        </section>
+        <section>
+          <h2>Colors</h2>
+          <div class="fx-grid"><label class="fx-color"><input type="color" name="goodColor" /> On time</label><label class="fx-color"><input type="color" name="lateColor" /> Late</label><label class="fx-color"><input type="color" name="avatarColor" /> Circle</label><label class="fx-color"><input type="color" name="inkColor" /> Text</label><label class="fx-color"><input type="color" name="iconColor" /> Icons</label></div>
+          <div class="fx-grid"><label class="fx-field">Background of the sheet <select name="background"><option value="transparent">Transparent</option><option value="custom">Custom color</option></select></label><label class="fx-color" id="bgColorField"><input type="color" name="bgColor" /> Background</label></div>
+        </section>
+        <section>
+          <h2>Info text</h2>
+          <label class="fx-field">Info text <small>(optional, shown when the mouse rests on the card)</small><textarea name="info" rows="2" dir="auto"></textarea></label>
+        </section>
+      </div>
+      <div class="fx-tab" data-pane="presets" hidden>
+        <section>
+          <h2>Ready-made looks</h2>
+          <div class="looks" id="looks"></div>
+        </section>
+        <section>
+          <h2>Use this setup on another sheet</h2>
+          <div class="preset-row">
+            <button type="button" id="copyCode" class="fx-btn ghost">Copy style code</button>
+            <button type="button" id="pasteCode" class="fx-btn ghost">Paste style code…</button>
+          </div>
+          <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
+          <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
+          <p class="fx-hint" id="presetMsg">The code holds everything, the photos too. Do not share a code with photos outside your company.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="fx-foot">
+      <button type="button" id="reset" class="fx-btn ghost">Reset to defaults</button>
+      <span class="fx-spacer"></span>
+      <button type="button" id="cancel" class="fx-btn ghost">Cancel</button>
+      <button type="button" id="ok" class="fx-btn primary">OK</button>
+    </footer>
+  </form>
+</body>
+</html>
