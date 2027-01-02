@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How to use Welcome Card</title>
   <link rel="icon" href="icon.png" />
-  <link rel="stylesheet" href="../../shared/site/site.css?v=1.0.0" />
+  <link rel="stylesheet" href="../../shared/site/site.css?v=1.1.0" />
 </head>
 <body>
   <main>
@@ -26,7 +26,7 @@
       <tr><td><code>Viewer Name</code></td><td><code>FULLNAME()</code></td></tr>
       <tr><td><code>Data Until</code></td><td><code>STR(MAX([Order Date]))</code></td></tr>
       <tr><td><code>Last Refresh</code></td><td><code>STR(MAX([refreshed_at]))</code></td></tr>
-      <tr><td><code>Viewer User</code> (only for photos)</td><td><code>USERNAME()</code></td></tr>
+      <tr><td><code>Viewer User</code> (optional, for People)</td><td><code>USERNAME()</code></td></tr>
     </table></div>
     <p><code>STR</code> sends the time as text, so no computer can move it to another time zone. <code>MAX</code> is also right when the extract is refreshed in parts.</p>
 
@@ -59,22 +59,26 @@
       <p><b>The times are in</b> is the time zone of the column, so that Today is right for a reader anywhere.</p></div>
     </div>
 
-    <h2 id="photos">4. Photos (optional)</h2>
+    <h2 id="photos">4. People: photo, title, name (all optional)</h2>
     <div class="split">
-      <img src="guide-images/format-photos.png" width="520" alt="Format window, Photos tab, with one drawn portrait in the list." />
-      <div><p>Without a photo the circle shows the first letters of the first two names. To add one, drag <code>Viewer User</code> to <b>User</b>, then open <b>Photos</b>, write the user name as Tableau has it, and choose a picture.</p>
-      <p>The picture is made small (128 by 128, a few KB) and kept in the settings of the sheet, inside the workbook. It is never uploaded anywhere. Anyone who can download the workbook can take it out, so ask the person first.</p></div>
+      <img src="guide-images/format-photos.png" width="520" alt="Format window, People tab, with three made-up people in the list." />
+      <div><p>Everybody is greeted without being in the list. Add a person only for a photo, a title under the name, or a better name than Tableau has. Who has no title shows only the name.</p>
+      <p><b>Many at once:</b> press <b>Paste a list…</b> and paste three columns from Excel: user name, name, title. Then press <b>Add photos…</b> and choose all pictures together. The file name says whose photo it is: <code>sara.adams.jpg</code> or <code>Sara Adams.jpg</code>.</p>
+      <p><b>Change one:</b> write over the user name, name or title in its row. Click the circle to choose another photo.</p></div>
     </div>
+    <p>A person is found by the user name, if <code>USERNAME()</code> is on <b>User</b>, and by the full name otherwise. Small differences do not matter: <code>COMPANY\Sara.Adams</code>, <code>sara.adams</code> and <i>Sara Adams</i> are one person.</p>
+    <p>A picture is made small (128 by 128, a few KB) and kept in the settings of the sheet, inside the workbook, like the names and titles. Nothing is uploaded anywhere. Anyone who can download the workbook can take them out, so ask the person first.</p>
 
     <h2 id="place">5. On every dashboard</h2>
-    <p>One sheet can stand on many dashboards, so you set it up once. For dashboards on another data source, make a second sheet on that source and bring the look over with a style code (Presets → <b>Copy style code</b>). The code carries the photos too: do not share it outside your company.</p>
+    <p>One sheet can stand on many dashboards, so you set it up once. For dashboards on another data source, make a second sheet on that source and bring the look over with a style code (Presets → <b>Copy style code</b>). The code carries the people too: do not share it outside your company.</p>
+    <p><b>When only the people change:</b> on the first sheet, People → <b>Copy this list</b>. On the other sheet, People → <b>Paste a list…</b> → <b>Use this list</b>. The list there becomes the same, and the rest of that sheet stays as it is.</p>
     <p>The card grows and shrinks with its place. 490 by 72 pixels is a good start.</p>
 
     <h2 id="settings">Settings</h2>
     <div class="tbl"><table>
       <tr><th>Tab</th><th>What you set</th></tr>
       <tr><td>Card</td><td>Show or hide each part, the words, first or full name, when a refresh is late</td></tr>
-      <tr><td>Photos</td><td>A photo per user name</td></tr>
+      <tr><td>People</td><td>A photo, a title and a better name per person, many at once</td></tr>
       <tr><td>Look</td><td>The white bar, colors, side, font, background, Info text</td></tr>
       <tr><td>Presets</td><td>Ready-made looks, and a style code for another sheet</td></tr>
     </table></div>
@@ -95,9 +99,9 @@
     </table></div>
     <footer>Uses shared code from <a href="https://github.com/munshi4533/tableau-extensions">tableau-extensions</a> by Munshi Muntasir Islam. All pictures use made-up data.</footer>
   </main>
-  <script src="./style-codes.js?v=1.0.0"></script>
-  <script src="../../shared/copy-text.js?v=1.0.0"></script>
-  <script src="../../shared/site/style-code.js?v=1.0.0"></script>
+  <script src="./style-codes.js?v=1.1.0"></script>
+  <script src="../../shared/copy-text.js?v=1.1.0"></script>
+  <script src="../../shared/site/style-code.js?v=1.1.0"></script>
   <script>document.getElementById('ext').textContent = new URL('./', location.href).href;</script>
 </body>
 </html>

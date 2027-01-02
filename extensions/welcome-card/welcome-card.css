@@ -14,3 +14,6 @@
 .state { height: 56px; border-radius: 28px; padding: 0 20px 0 16px; margin-left: 4px; background: var(--state-bg); } .state small, .state b { color: var(--state-ink); }
 .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--state); flex: none; }
 .card em { font-size: 13px; color: #b42318; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+/* three lines when the person has a title */
+.card .job { display: block; max-width: 230px; font-style: normal; font-size: 13px; line-height: 16px; font-weight: 700; color: var(--title); overflow: hidden; text-overflow: ellipsis; }
+.who:has(.job) small { font-size: 13px; line-height: 15px; } .who:has(.job) .nm { font-size: 20px; line-height: 23px; }

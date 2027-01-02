@@ -4,18 +4,22 @@
   <base href="../" />
   <!-- GENERATED preview (tools/build.py): sample data instead of Tableau -->
   <meta charset="utf-8" />
-  <meta name="ext-version" content="1.0.0" />
+  <meta name="ext-version" content="1.1.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Format Welcome Card (preview)</title>
-  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.0.0" />
-  <style>.ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; } .err { color: #b02a2a; }</style>
+  <link rel="stylesheet" href="../../shared/format-dialog.css?v=1.1.0" />
+  <style>.ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; } .err { color: #b02a2a; }
+    button.ph { border: 0; padding: 0; cursor: pointer; background: #1f2a44; color: #fff; font: 700 13px Lato, Arial, sans-serif; overflow: hidden; } button.ph:hover { box-shadow: 0 0 0 3px #cfe0f6; } button.ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .file { position: relative; overflow: hidden; display: inline-block; } .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 60px; } .file:focus-within { outline: 2px solid #9cc2ec; outline-offset: 1px; }
+    .it-head label { flex: 1; min-width: 0; color: var(--ink-3); font-size: 11px; } .it-head label input { font-size: 12px !important; margin-top: 2px; }
+    #listText { display: block; width: 100%; font: inherit; padding: 6px 9px; border: 1px solid var(--field); border-radius: 6px; margin-top: 8px; }</style>
   <script>window.tableau = window.parent.__mockDialogTableau;</script>
-  <script src="../../shared/copy-text.js?v=1.0.0"></script>
-  <script src="../../shared/member-colors.js?v=1.0.0"></script>
-  <script src="../../shared/format-dialog.js?v=1.0.0"></script>
-  <script src="./moment.js?v=1.0.0"></script>
-  <script src="./person.js?v=1.0.0"></script>
-  <script src="./format.js?v=1.0.0" defer></script>
+  <script src="../../shared/copy-text.js?v=1.1.0"></script>
+  <script src="../../shared/member-colors.js?v=1.1.0"></script>
+  <script src="../../shared/format-dialog.js?v=1.1.0"></script>
+  <script src="./moment.js?v=1.1.0"></script>
+  <script src="./person.js?v=1.1.0"></script>
+  <script src="./format.js?v=1.1.0" defer></script>
 </head>
 <body>
   <form id="form" class="fx" autocomplete="off">
@@ -24,7 +28,7 @@
       <p>Changes preview live on the sheet.</p>
       <nav class="fx-tabs" id="tabs">
         <button type="button" data-tab="card" class="on">Card</button>
-        <button type="button" data-tab="photos">Photos</button>
+        <button type="button" data-tab="photos">People</button>
         <button type="button" data-tab="look">Look</button>
         <button type="button" data-tab="presets">Presets</button>
       </nav>
@@ -55,12 +59,24 @@
       </div>
       <div class="fx-tab" data-pane="photos" hidden>
         <section>
-          <h2>Photos <small>(optional)</small></h2>
-          <p class="fx-hint">Without a photo the circle shows the initials. A photo is made small and kept in this workbook, not on any website. Anyone who can download the workbook can take it out, so ask the person first.</p>
-          <div id="photos"></div>
-          <div class="fx-grid"><label class="fx-field">User name in Tableau <input type="text" id="newUser" maxlength="120" /></label><label class="fx-field">Photo <input type="file" id="newPhoto" accept="image/*" style="display:block;margin-top:8px;max-width:100%" /></label></div>
+          <h2>People <small>(optional)</small></h2>
+          <p class="fx-hint">Everybody gets a greeting without being in this list. Add a person only for a photo, a title under the name, or a better name than the one Tableau has. Change anything here in its place; click the circle to change the photo.</p>
+          <div class="preset-row">
+            <label class="fx-btn primary file" for="newPhotos">Add photos…<input type="file" id="newPhotos" accept="image/*" multiple /></label>
+            <button type="button" id="pasteList" class="fx-btn ghost">Paste a list…</button>
+            <button type="button" id="copyList" class="fx-btn ghost">Copy this list</button>
+          </div>
+          <p class="fx-hint">Choose many photos at once. The name of each file says whose it is: <b>sara.adams.jpg</b> or <b>Sara Adams.jpg</b>.</p>
+          <div id="listBox" hidden>
+            <textarea id="listText" rows="5" dir="auto" aria-label="List of people" placeholder="sara.adams, Sara Adams, Head of Sales&#10;omar.hill, Omar Hill"></textarea>
+            <div class="preset-row"><button type="button" id="useList" class="fx-btn primary">Use this list</button><button type="button" id="closeList" class="fx-btn ghost">Close</button></div>
+            <p class="fx-hint" id="listHint"></p>
+          </div>
           <p class="fx-hint" id="photoMsg" aria-live="polite"></p>
+          <div id="photos"></div>
+          <input type="file" id="onePhoto" accept="image/*" hidden aria-label="New photo" />
           <p class="fx-hint" id="youAre"></p>
+          <p class="fx-hint">Photos are made small and kept in this workbook, not on any website. Anyone who can download the workbook can take them out, so ask the person first.</p>
         </section>
       </div>
       <div class="fx-tab" data-pane="look" hidden>
@@ -75,7 +91,7 @@
         </section>
         <section>
           <h2>Colors</h2>
-          <div class="fx-grid"><label class="fx-color"><input type="color" name="goodColor" /> On time</label><label class="fx-color"><input type="color" name="lateColor" /> Late</label><label class="fx-color"><input type="color" name="avatarColor" /> Circle</label><label class="fx-color"><input type="color" name="inkColor" /> Text</label><label class="fx-color"><input type="color" name="iconColor" /> Icons</label></div>
+          <div class="fx-grid"><label class="fx-color"><input type="color" name="goodColor" /> On time</label><label class="fx-color"><input type="color" name="lateColor" /> Late</label><label class="fx-color"><input type="color" name="avatarColor" /> Circle</label><label class="fx-color"><input type="color" name="inkColor" /> Text</label><label class="fx-color"><input type="color" name="titleColor" /> Title</label><label class="fx-color"><input type="color" name="iconColor" /> Icons</label></div>
           <div class="fx-grid"><label class="fx-field">Background of the sheet <select name="background"><option value="transparent">Transparent</option><option value="custom">Custom color</option></select></label><label class="fx-color" id="bgColorField"><input type="color" name="bgColor" /> Background</label></div>
         </section>
         <section>
@@ -96,7 +112,7 @@
           </div>
           <textarea id="presetCode" rows="3" hidden placeholder="Paste a style code here, then press Apply code" aria-label="Style code"></textarea>
           <div class="preset-row" id="codeRow" hidden><button type="button" id="useCode" class="fx-btn primary">Apply code</button></div>
-          <p class="fx-hint" id="presetMsg">The code holds everything, the photos too. Do not share a code with photos outside your company.</p>
+          <p class="fx-hint" id="presetMsg">The code holds everything, the people and photos too. To bring only the people: People → Copy this list. Do not share a code with photos outside your company.</p>
         </section>
       </div>
     </main>

@@ -1,4 +1,4 @@
-/* The initials of a name, and the photo of a user, if the author added one. The name itself is tidied by StoryViewer. */
+/* The initials of a name, and the people the author added: a photo, a better name. The name itself is tidied by StoryViewer. */
 (function () {
   'use strict';
   const HALF = /^(abd|abdul|abdel|abdal|abdur|abu|abo|bin|ibn|umm|عبد|أبو|ابو|أم|بن|ابن)$/i; // half of a name: "Abdul Rahman"
@@ -10,6 +10,26 @@
   }
   const key = (u) => String(u ?? '').trim().toLowerCase();
   const ok = (src) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src || '');
-  function photo (photos, users) { for (const u of users) { if (!key(u)) continue; const k = Object.keys(photos || {}).find((x) => key(x) === key(u)); if (k && ok((photos[k] || {}).src)) return photos[k].src; } return ''; }
-  window.WelcomePerson = { initials, photo, ok };
+  // "D360\Sara.Adams", "sara.adams@company.com", "Sara Adams" and "sara_adams" are the same person
+  const plain = (u) => String(u ?? '').trim().replace(/^.*\\/, '').replace(/@.*$/, '').replace(/[._-]+/g, ' ').trim();
+  const loose = (u) => plain(u).toLowerCase().replace(/\s+/g, '');
+  // the name in the list of the first of these users. The very same name wins over a similar one
+  function find (people, users) { const all = Object.keys(people || {}); for (const f of [key, loose]) for (const u of users) { const v = f(u); const k = v && all.find((x) => f(x) === v || (f === loose && loose(people[x].name) === v)); if (k) return k; } return ''; }
+  const person = (people, users) => { const p = (people || {})[find(people, users)] || {}; return { src: ok(p.src) ? p.src : '', name: String(p.name || ''), title: String(p.title || '') }; };
+  // "sara.adams (1).jpg" → sara.adams
+  const fromFile = (f) => String(f).replace(/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?)$/i, '').replace(/(\s*\(\d+\)|\s+-\s+copy|\s+copy)+$/i, '').trim() || 'photo';
+  const PREFIX = 'WC1:';
+  const toCode = (photos) => PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify({ photos }))));
+  // what was pasted: a code of another sheet (the whole list), or lines "user name, name, title"
+  function readList (text) {
+    const at = text.indexOf(PREFIX);
+    if (at >= 0) {
+      let v; try { v = JSON.parse(decodeURIComponent(escape(atob(text.slice(at + PREFIX.length).replace(/\s+/g, ''))))).photos; } catch (e) { return { error: 'Only a part of the code arrived. Copy all of it.' }; }
+      if (!v || typeof v !== 'object' || !Object.keys(v).length) return { error: 'This code has no people in it.' };
+      const all = {}; Object.keys(v).forEach((u) => { const p = v[u] || {}; if (key(u)) all[u] = { ...(ok(p.src) && { src: p.src }), ...(p.name && { name: String(p.name) }), ...(p.title && { title: String(p.title) }) }; }); return { all };
+    }
+    const rows = text.split(/\r?\n/).map((l) => { const cut = /\t/.test(l) ? /\t/ : /;/.test(l) ? /;/ : /[,،]/; const c = l.split(cut); return [c[0], c[1] || '', c.slice(2).join(', ').replace(/\s+,/g, ',').replace(/,\s+/g, ', ')].map((x) => x.replace(/^[\s"]+|[\s",;]+$/g, '')); }).filter(([u]) => u && !/^user ?name$/i.test(u));
+    return rows.length ? { rows } : { error: 'Write at least one line: the user name, a comma, the name, a comma, the title.' };
+  }
+  window.WelcomePerson = { initials, person, find, key, plain, fromFile, toCode, readList, ok };
 })();

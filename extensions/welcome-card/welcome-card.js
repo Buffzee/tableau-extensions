@@ -4,7 +4,7 @@
 
 (function () {
   const defaults = {
-    box: true, side: 'right', fontFamily: 'lato', avatarColor: '#1f2a44', inkColor: '#1f2a44', iconColor: '#e8503a', goodColor: '#2f9f5f', lateColor: '#e79a26', background: 'transparent', bgColor: '#ffffff',
+    box: true, side: 'right', fontFamily: 'lato', avatarColor: '#1f2a44', inkColor: '#1f2a44', iconColor: '#e8503a', titleColor: '#c8432e', goodColor: '#2f9f5f', lateColor: '#e79a26', background: 'transparent', bgColor: '#ffffff',
     showAvatar: true, ring: true, showName: true, nameHow: 'first', hello: 'Welcome', showUntil: true, untilText: 'Data until', showRefresh: true, refreshText: 'Last refresh', colors: true,
     due: '', zone: '', info: '', photos: {}
   };
@@ -24,11 +24,11 @@
     r.setProperty('--surface', cfg.background === 'custom' ? MemberColors.hex(cfg.bgColor) || '#ffffff' : 'transparent'); if (!m) return;
     if (m.need || m.error) { app.className = 'msg'; app.style.transform = ''; app.innerHTML = m.error ? `<span>Could not read the data. ${esc(m.error)}</span>` : '<span>Drag <b>FULLNAME()</b> to <b>Name</b>, then the dates to <b>Data until</b> and <b>Last refresh</b>.</span>'; return; }
     const now = WelcomeMoment.now(cfg.zone); const late = m.refresh && WelcomeMoment.late(m.refresh, now, cfg.due); const state = color(late ? 'lateColor' : 'goodColor'); const tint = m.refresh && cfg.colors;
-    r.setProperty('--avatar', color('avatarColor')); r.setProperty('--ink', color('inkColor')); r.setProperty('--icon', color('iconColor')); r.setProperty('--state', state); r.setProperty('--state-bg', MemberColors.mix(state, '#ffffff', late ? 0.8 : 0.88)); r.setProperty('--state-ink', MemberColors.mix(state, '#14171f', late ? 0.55 : 0.5));
-    const full = StoryViewer.name(m.name, 'full'); const shown = StoryViewer.name(m.name, cfg.nameHow); const src = WelcomePerson.photo(cfg.photos, [m.user, m.name]); const letters = WelcomePerson.initials(full);
+    r.setProperty('--avatar', color('avatarColor')); r.setProperty('--ink', color('inkColor')); r.setProperty('--icon', color('iconColor')); r.setProperty('--title', color('titleColor')); r.setProperty('--state', state); r.setProperty('--state-bg', MemberColors.mix(state, '#ffffff', late ? 0.8 : 0.88)); r.setProperty('--state-ink', MemberColors.mix(state, '#14171f', late ? 0.55 : 0.5));
+    const { src, name, title } = WelcomePerson.person(cfg.photos, [m.user, m.name]); const full = name || StoryViewer.name(m.name, 'full'); const shown = name && cfg.nameHow === 'full' ? name : StoryViewer.name(name || m.name, cfg.nameHow) || name; const letters = WelcomePerson.initials(full);
     const cell = (cls, icon, label, value, tip) => `<div class="cell ${cls}" title="${esc(tip)}">${icon}<span><small dir="auto">${esc(label)}</small><b dir="auto">${esc(value)}</b></span></div>`; const parts = [];
     if (cfg.showAvatar) parts.push(`<i class="av${tint && cfg.ring ? ' ring' : ''}${letters || src ? '' : ' who'}" title="${esc(full)}">${src ? `<img src="${esc(src)}" alt="">` : letters ? `<b>${esc(letters)}</b>` : WHO}</i>`);
-    if (cfg.showName && (cfg.hello || shown)) parts.push(`<div class="who" title="${esc(full)}">${cfg.hello && shown ? `<small dir="auto">${esc(cfg.hello)}</small>` : ''}<b class="nm" dir="auto">${esc(shown || cfg.hello)}</b></div>`);
+    if (cfg.showName && (cfg.hello || shown)) parts.push(`<div class="who" title="${esc(full)}">${cfg.hello && shown ? `<small dir="auto">${esc(cfg.hello)}</small>` : ''}<b class="nm" dir="auto">${esc(shown || cfg.hello)}</b>${title ? `<em class="job" dir="auto" title="${esc(title)}">${esc(title)}</em>` : ''}</div>`);
     const cells = [];
     if (cfg.showUntil && m.until) cells.push(cell('', CAL, cfg.untilText, WelcomeMoment.dayText(m.until.day), WelcomeMoment.dayText(m.until.day, true)));
     if (cfg.showRefresh && m.refresh) cells.push(cell(tint ? 'state' : '', tint ? '<i class="dot"></i>' : SPIN, cfg.refreshText, WelcomeMoment.age(m.refresh, now), `${WelcomeMoment.dayText(m.refresh.day, true)} ${WelcomeMoment.clock(m.refresh)}${late ? '. A newer refresh is expected.' : ''}`));

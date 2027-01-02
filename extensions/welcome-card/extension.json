@@ -1,7 +1,7 @@
 {
   "name": "Welcome Card",
   "manifestName": "WelcomeCard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Greets the person who opened the dashboard by name, and says how fresh the data is: the last day in it and the last refresh, green on time and amber when late.",
   "entry": "index.html",
   "icon": "icon.png",
@@ -12,7 +12,7 @@
     { "id": "name", "name": "Name", "roles": ["discrete-dimension", "discrete-measure"], "maxCount": 1, "icon": "letter-x", "tooltip": "A calculated field with FULLNAME() in it." },
     { "id": "until", "name": "Data until", "roles": ["discrete-dimension", "continuous-dimension", "discrete-measure", "continuous-measure"], "maxCount": 1, "icon": "metric", "tooltip": "The last day in the data, e.g. STR(MAX([Order Date]))." },
     { "id": "refresh", "name": "Last refresh", "roles": ["discrete-dimension", "continuous-dimension", "discrete-measure", "continuous-measure"], "maxCount": 1, "icon": "grid", "tooltip": "When the data was read, e.g. STR(MAX([refreshed_at]))." },
-    { "id": "user", "name": "User", "roles": ["discrete-dimension", "discrete-measure"], "maxCount": 1, "tooltip": "Optional, only for photos: a calculated field with USERNAME() in it." }
+    { "id": "user", "name": "User", "roles": ["discrete-dimension", "discrete-measure"], "maxCount": 1, "tooltip": "Optional, to find a person of the People list: a calculated field with USERNAME() in it." }
   ],
   "summary": "A greeting for the top of a dashboard: the name and initials of the person who opened it, the last day in the data, and the last refresh, green on time and amber when late.",
   "image": "guide-images/hero.png",
