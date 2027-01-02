@@ -7,7 +7,7 @@
   const { F, T, nth, dec, shown, member, ordered, colors, clip, pill, pillWide } = VizCard; const { text, number, cleanName, same, esc } = VizSheet;
   const DEFAULTS = {
     view: 'people', format: 'auto', headline: '{topShare} {top}', shape: 'person', coin: 0, capText: '', line: '', partLine: '', numberWords: '', compare: true, chip: true, order: 'data', // data | value | place
-    aside: '', framed: '', // steps: a group that is only written in the corner; rows: a group with a frame around it
+    aside: '', framed: '', flags: false, // steps: a group that is only written in the corner, a small flag beside a country; rows: a group with a frame around it
     unit: 'request', insight: ''
   };
   const SETS = { people: ['#1f2a44', '#e8503a', '#2f9fd0', '#f0a43a', '#7c8db5', '#22a35a'], rows: ['#e8503a', '#1f2a44', '#c9cdd6', '#f0a43a', '#7c8db5', '#22a35a'], sides: ['#1f2a44', '#e8503a'], coins: ['#c9cdd6', '#b7c0d6', '#f0a43a', '#f0a43a', '#e8503a'], steps: ['#f6b8a9', '#f29784', '#ee7460', '#e8503a', '#c63b27'], tiles: ['#c63b27', '#e8503a', '#ee7460', '#f29784', '#f6b8a9', '#f9d3c9', '#fbe3dd'] };
@@ -86,13 +86,25 @@
       s += wrap('g:' + i, i, `${shown(cfg, x.name)}: ${say(m, cfg, x.v)}`, hit(cx - cw / 2 + 2, 0, cw - 4, H), o); }); return s;
   }
   // ---------------------------------------------------------------- steps
+  // a small round flag for the groups that are a country, by the name in the data or the name shown. The files are in flags/
+  const FLAGS = { 'saudi arabia': 'sa', saudi: 'sa', india: 'in', bangladesh: 'bd', pakistan: 'pk', egypt: 'eg', yemen: 'ye', 'european + eu': 'eu', 'european union': 'eu', europe: 'eu', 'rest of the world': 'world', 'other countries': 'world', other: 'world' };
+  const flagOf = (cfg, x) => (cfg.flags ? FLAGS[x.name.trim().toLowerCase()] || FLAGS[shown(cfg, x.name).trim().toLowerCase()] || null : null);
+  const flag = (code, x, y, d) => `<image href="flags/${code}.svg" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid slice" clip-path="url(#vcflag)"/><circle cx="${(x + d / 2).toFixed(1)}" cy="${(y + d / 2).toFixed(1)}" r="${(d / 2).toFixed(1)}" fill="none" stroke="#141b2d" stroke-opacity=".14"/>`;
   // the words under the number: {value} is the full number, {share} its share of all
   const capOf = (cfg, x, m) => String(cfg.capText || '').replace(/\{value\}/gi, F.full(x.v)).replace(/\{share\}/gi, F.percent(m.total ? x.v / m.total : 0));
   function steps (m, cfg, { W, H, fs, wide }) {
-    const c = palette(m, cfg); const cw = W / m.list.length; const lines = m.list.map((x) => member(cfg, x.name).sub || words(cfg.line, x)); const has = lines.some(Boolean); const foot = fs + 12 + (has ? fs + 6 : 0); const big = Math.min(26, cw * 0.22, fs + 11); const top = big + (cfg.capText ? fs + 6 : 0) + 10; const base0 = H - foot; let s = ''; const cap = kind(m, cfg) === 'percent' && m.max <= 1 ? 1 : m.max;
-    m.list.forEach((x, i) => { const X = cw * i; const w = cw - 6; const h = Math.max(3, (base0 - top) * x.v / cap); const y = base0 - h; const cx = X + w / 2; const r = Math.min(10, h); const o = `<path d="M${X.toFixed(1)} ${base0}V${(y + r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${-r}h${(w - 2 * r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${base0}Z" fill="${c.get(x.name)}"/>${T(cx, y - (cfg.capText ? fs + 10 : 9), say(m, cfg, x.v), { a: 'middle', c: 'h', s: big })}${cfg.capText ? T(cx, y - 8, clip(capOf(cfg, x, m), w, fs - 1, 700), { a: 'middle', c: 'ax' }) : ''}${T(cx, base0 + fs + 7, clip(shown(cfg, x.name), w, fs + 0.5, 700), { a: 'middle', c: 'b', s: fs + 0.5 })}${lines[i] ? T(cx, base0 + fs * 2 + 11, clip(lines[i], w, fs - 1, 400), { a: 'middle', c: 'm' }) : ''}`; s += wrap('g:' + i, i, `${shown(cfg, x.name)}: ${say(m, cfg, x.v)}`, hit(X, 0, cw, H), o); });
+    const c = palette(m, cfg); const cw = W / m.list.length; const lines = m.list.map((x) => member(cfg, x.name).sub || words(cfg.line, x)); const has = lines.some(Boolean);
+    // the flag stands before the name when every name leaves room for it, else above the names, all in one line
+    const codes = m.list.map((x) => flagOf(cfg, x)); const any = codes.some(Boolean); const beside = any && m.list.every((x, i) => !codes[i] || wide(shown(cfg, x.name), fs + 0.5, 700) + fs + 11 <= cw - 6); const d = !any ? 0 : beside ? fs + 5 : Math.round(Math.max(16, Math.min(fs * 2, cw * 0.4))); const over = any && !beside ? d + 5 : 0;
+    const foot = fs + 12 + (has ? fs + 6 : 0) + over + (beside ? 3 : 0); const big = Math.min(26, cw * 0.22, fs + 11); const top = big + (cfg.capText ? fs + 6 : 0) + 10; const base0 = H - foot; let s = ''; const cap = kind(m, cfg) === 'percent' && m.max <= 1 ? 1 : m.max;
+    const name = (x, i, cx, w) => {
+      const label = clip(shown(cfg, x.name), w, fs + 0.5, 700); const o = { a: 'middle', c: 'b', s: fs + 0.5 }; if (!codes[i]) return T(cx, base0 + over + (beside ? 3 : 0) + fs + 7, label, o);
+      if (!beside) return flag(codes[i], cx - d / 2, base0 + 6, d) + T(cx, base0 + over + fs + 7, label, o);
+      const left = cx - (d + 5 + wide(label, fs + 0.5, 700)) / 2; return flag(codes[i], left, base0 + 5, d) + T(left + d + 5, base0 + fs + 10, label, { c: 'b', s: fs + 0.5 });
+    };
+    m.list.forEach((x, i) => { const X = cw * i; const w = cw - 6; const h = Math.max(3, (base0 - top) * x.v / cap); const y = base0 - h; const cx = X + w / 2; const r = Math.min(10, h); const o = `<path d="M${X.toFixed(1)} ${base0}V${(y + r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${-r}h${(w - 2 * r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${base0}Z" fill="${c.get(x.name)}"/>${T(cx, y - (cfg.capText ? fs + 10 : 9), say(m, cfg, x.v), { a: 'middle', c: 'h', s: big })}${cfg.capText ? T(cx, y - 8, clip(capOf(cfg, x, m), w, fs - 1, 700), { a: 'middle', c: 'ax' }) : ''}${name(x, i, cx, w)}${lines[i] ? T(cx, base0 + over + (beside ? 3 : 0) + fs * 2 + 11, clip(lines[i], w, fs - 1, 400), { a: 'middle', c: 'm' }) : ''}`; s += wrap('g:' + i, i, `${shown(cfg, x.name)}: ${say(m, cfg, x.v)}`, hit(X, 0, cw, H), o); });
     const off = m.aside ? T(W - 4, fs, `${m.adds ? `${F.full(m.aside.v)} ${cfg.unit}${m.aside.v === 1 ? '' : 's'}` : say(m, cfg, m.aside.v)}: ${shown(cfg, m.aside.name)}`, { a: 'end', c: 'ax' }) : '';
-    return `${s}<path d="M0 ${base0}H${W}" stroke="#c9cdd6" stroke-width="1.5"/>${off}`;
+    return `${any ? '<defs><clipPath id="vcflag" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>' : ''}${s}<path d="M0 ${base0}H${W}" stroke="#c9cdd6" stroke-width="1.5"/>${off}`;
   }
   // ---------------------------------------------------------------- tiles
   function squarify (list, X, Y, W, H) {
